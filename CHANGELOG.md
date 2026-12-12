@@ -4,6 +4,12 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ## [Unreleased]
 
+## [0.11.1] — 2026-12-12
+
+### Changed
+
+- Trimmed the `SKILL.md` frontmatter description from 107 to about 55 words. All trigger phrases and the Do-NOT-use list are kept.
+
 ## [0.11.0] — 2026-11-13
 
 ### Added
