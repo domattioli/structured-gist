@@ -13,6 +13,10 @@ Open an issue first for anything that changes behavior: a new rule, a render-mod
 - `skills/structured-gist/SKILL.md` is the complete specification. Read it before changing linter behavior.
 - Linter: `python3 skills/structured-gist/tests/lint_outline.py < your_output.md` (16 rules, stdlib only, zero dependencies).
 - Tests: `pytest skills/structured-gist/tests/`. Run before every PR.
+- Smoke test: `bash skills/structured-gist/tests/smoke.sh`.
+- The linter checks a 64-column budget unless told otherwise. To lint a terminal reply rendered at another width, pass it, for example `--width 92`.
+- Before a release, run `bash skills/structured-gist/scripts/validate_plugin.sh`. It validates the marketplace and plugin layouts and checks that the skill and plugin versions agree when the Claude CLI is available.
+- The plugin skill entry under `plugins/structured-gist/` is a symlink to `skills/structured-gist/`; do not duplicate the skill there.
 - Any rule change needs a fixture pair (`good_*.md` / `bad_*.md`) and a test asserting both.
 
 ## Releasing to Zenodo

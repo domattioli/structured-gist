@@ -194,6 +194,8 @@ Preserve source hedges with the claim they govern, collapsed output included. He
 - code / commit messages / bot-template fixed fields (A–G) / footers / markers
 - explicit prose request → prose that turn
 
+Rendering on GitHub: issue, PR and comment bodies use the `responsive` form, never `block`. The API default stays `block`; this is a surface rule for the caller, set by passing `responsive` explicitly.
+
 *Which* GitHub surfaces render as `responsive` outlines, and which template/footer scaffolding stays verbatim = consuming repo's authoring **policy**, not a rule of this skill. Skill supplies only the `responsive` render mechanism (`## Render modes`).
 
 ## Drill-down
