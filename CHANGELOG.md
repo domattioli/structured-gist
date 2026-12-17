@@ -4,6 +4,24 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ## [Unreleased]
 
+## [0.12.0] — 2026-12-16
+
+### Added
+
+- Label style for terminal replies in `responsive` mode (#51). Each attribute is one inline-code span that covers the whole item, so a terminal that colours inline code can show the labels in its accent colour. The host theme picks the colour; the skill does not promise one. Tool-posted bodies, committed files, `block` mode and unknown surfaces keep the bold form. The default mode stays `block`.
+- Render-mode resolution order in `SKILL.md`: a mode word in the activation, then a mode that an AGENTS.md file pins for the surface, then `block`.
+- `Needs operator` attribute for the summary preset, the report preset and free recaps, in every mode. It is the first attribute under its parent concept and lists only the items that the source says the operator must act on, most blocking first.
+- Linter: the parser reads a label-style outline as `responsive` and applies the existing rules to each label. No rule is added; the count stays at 16. A command that has children and is wrapped in two backticks per side is never read as a label.
+- Fixtures `good_label_style.md`, `bad_label_style_wordy.md` and `good_needs_operator.md`, with tests and smoke checks.
+
+### Fixed
+
+- `test_claim_list_cli.py` and `test_drilldown.py` no longer hard-code the release version; they read it from `SKILL.md`. The controlled-benchmark pin names 0.12.0, which clears the four tests that the 0.11.1 bump left failing.
+
+### Evidence
+
+- Linter violations on `good_label_style.md`: 2 with the 0.11.1 linter, 0 with this one. The colour check (SC-007) is not measured; it needs the operator to confirm the colour in a live terminal.
+
 ## [0.11.1] — 2026-12-12
 
 ### Changed

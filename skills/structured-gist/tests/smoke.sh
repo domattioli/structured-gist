@@ -841,6 +841,27 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Label style and Needs operator fixtures (spec 009)
+# ---------------------------------------------------------------------------
+for fx in good_label_style good_needs_operator; do
+  fixture_file="$SKILL_DIR/tests/fixtures/$fx.md"
+  if [ -f "$fixture_file" ]; then
+    python3 "$SKILL_DIR/tests/lint_outline.py" "$fixture_file" >/dev/null 2>&1; rc=$?
+    [ "$rc" -eq 0 ] && assert "$fx.md lints clean (exit 0)" 0 || assert "$fx.md lints clean (exit 0)" 1
+  else
+    assert "$fx.md exists" 1
+  fi
+done
+
+fixture_file="$SKILL_DIR/tests/fixtures/bad_label_style_wordy.md"
+if [ -f "$fixture_file" ]; then
+  python3 "$SKILL_DIR/tests/lint_outline.py" "$fixture_file" >"$smoke_tmp/label_wordy.out" 2>&1; rc=$?
+  [ "$rc" -eq 1 ] && grep -q "\[R7\]" "$smoke_tmp/label_wordy.out" && assert "bad_label_style_wordy.md fails with R7" 0 || assert "bad_label_style_wordy.md fails with R7" 1
+else
+  assert "bad_label_style_wordy.md exists" 1
+fi
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo

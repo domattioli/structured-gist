@@ -54,6 +54,12 @@ def _looks_like_ladder_marker(s: str) -> bool:
 
 _BOLD_ONLY = re.compile(r'^\*\*[^*].*\*\*$')
 
+# Label style (SKILL.md `## Render modes`): an attribute written as one
+# single-backtick span. A double-backtick span is the escape for a command
+# that carries children, so it is never read as a label.
+_CODE_ONLY = re.compile(r'^`[^`]+`$')
+_DOUBLE_CODE_ONLY = re.compile(r'^``([^`]+)``$')
+
 
 def _auto_width() -> int:
     """
@@ -141,6 +147,34 @@ def _looks_like_bold_attr(s: str) -> bool:
     return bool(_BOLD_ONLY.match(s.strip()))
 
 
+def _label_style_rows(raw_lines: List[str]) -> set:
+    """
+    Indexes (into raw_lines) of the label-style attributes, or an empty set.
+
+    An unfenced outline is in the label style when it holds no marked
+    attribute (no bold-only item at depth >= 1, no `▸` item). In such an
+    outline, a list item at depth >= 1 whose whole content is one
+    single-backtick span is an attribute when the next list item is deeper.
+    With no deeper next item it is an explanation leaf and is not returned.
+    Lines that are not list items are skipped in the look-ahead.
+    """
+    items = []  # (raw index, depth, content)
+    for idx, line in enumerate(raw_lines):
+        m = _RESPONSIVE_ITEM.match(line)
+        if m:
+            items.append((idx, len(m.group(1)) // 2, m.group(2).strip()))
+    for _idx, depth, content in items:
+        if content.startswith('▸ ') or (depth >= 1 and _looks_like_bold_attr(content)):
+            return set()
+    rows = set()
+    for pos, (idx, depth, content) in enumerate(items):
+        if depth < 1 or not _CODE_ONLY.match(content):
+            continue
+        if pos + 1 < len(items) and items[pos + 1][1] > depth:
+            rows.add(idx)
+    return rows
+
+
 def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     """
     Extract outline lines from text.
@@ -184,8 +218,11 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     # content itself starts with a non-dash ladder glyph — a shape `inline`
     # mode never produces (see `_looks_like_ladder_marker`).
     raw_lines = [line for line in lines if line.strip()]
-    is_responsive = False
+    label_rows = _label_style_rows(raw_lines)
+    is_responsive = bool(label_rows)
     for line in raw_lines:
+        if is_responsive:
+            break
         m = _RESPONSIVE_ITEM.match(line)
         if not m:
             continue
@@ -210,17 +247,27 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     # either — re-add the `▸ ` glyph here so family/R1 validation treats
     # it as 'attr', same as block/inline mode would.
     rewritten = []
-    for line in raw_lines:
+    for idx, line in enumerate(raw_lines):
         m = _RESPONSIVE_ITEM.match(line)
         if not m:
             rewritten.append(line)
             continue
         indent_str, content = m.group(1), m.group(2)
         depth = len(indent_str) // 2
-        if _looks_like_ladder_marker(content):
+        if idx in label_rows:
+            # Label-style attribute: drop the backticks so R7, R9, R12, R13
+            # and R14 read the label text as they read a bold label.
+            rewritten.append(' ' * (depth * 4) + '▸ ' + content.strip()[1:-1])
+        elif _looks_like_ladder_marker(content):
             rewritten.append(' ' * (depth * 4) + content)
         elif depth >= 1 and _looks_like_bold_attr(content):
             rewritten.append(' ' * (depth * 4) + '▸ ' + content)
+        elif depth >= 1 and _DOUBLE_CODE_ONLY.match(content.strip()):
+            # A command with children, written as a double-backtick span so
+            # it is never a label. The rules strip only single-backtick
+            # spans, so rewrite it to one.
+            inner = _DOUBLE_CODE_ONLY.match(content.strip()).group(1)
+            rewritten.append(' ' * (depth * 4) + '↪ `' + inner + '`')
         elif depth >= 1:
             # Glyph-free responsive-mode explanation leaf (SKILL.md v0.3.9):
             # plain prose item, no literal `↪`. Re-add it so family/R1
