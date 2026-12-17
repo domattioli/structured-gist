@@ -20,7 +20,7 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ### Evidence
 
-- Linter violations on `good_label_style.md`: 2 with the 0.11.1 linter, 0 with this one. The colour check (SC-007) is not measured; it needs the operator to confirm the colour in a live terminal.
+- Linter violations on `good_label_style.md`: 2 with the 0.11.1 linter, 0 with this one. The operator confirmed the label colour in one live Claude Code terminal (SC-007, 2026-12-16). Model behaviour on real recaps is not measured.
 
 ## [0.11.1] — 2026-12-12
 
