@@ -62,9 +62,9 @@ In Python, `from structured_gist.lint_outline import lint_text`.
 /structured-gist [block [width N|auto]|responsive]
 ```
 
-Output uses one granularity level, `standard`. The `skim` and `deep` levels are archived (see [Future work](#7-future-work)). No mode given defaults to `block` on all surfaces; pick `responsive` explicitly for a real GFM nested list on a markdown-rendering surface. The `block` line budget is 64 columns for files, committed fences and tool-posted bodies; terminal replies follow the terminal-width hint as `width auto`. `width auto` sizes it to the terminal (terminal width minus 8, clamped to 32-120), and `width N` sets it exactly with no cap.
+Output uses one granularity level, `standard`. The `skim` and `deep` levels are archived (see [Future work](#7-future-work)). No mode given defaults to `block` on all surfaces; pick `responsive` explicitly for a real GFM nested list on a markdown-rendering surface. In a terminal reply, `responsive` writes each attribute label as inline code, so a theme that colours inline code can show the labels in its accent colour; other surfaces keep bold labels. A mode word wins, then a mode that an AGENTS.md file pins for the surface, then `block`. The `block` line budget is 64 columns for files, committed fences and tool-posted bodies; terminal replies follow the terminal-width hint as `width auto`. `width auto` sizes it to the terminal (terminal width minus 8, clamped to 32-120), and `width N` sets it exactly with no cap.
 
-Two opt-in presets are also available: the summary preset (`/structured-gist summary`, alias `session-summary`) and the report preset (`/structured-gist report`, alias `findings`).
+Two opt-in presets are also available: the summary preset (`/structured-gist summary`, alias `session-summary`) and the report preset (`/structured-gist report`, alias `findings`). Recaps list what only the operator can settle under a first `Needs operator` attribute.
 
 Trigger phrases: "structured-gist", "sg", "gist mode", "gist this", "outline this", "notes mode", "structure this", "distill this", "sg report", "sg summary".
 
@@ -288,7 +288,7 @@ accepted - launch decision is mine.
 
 ## 7. Future work
 
-Status and roadmap at 0.11.0:
+Status and roadmap at 0.12.0:
 
 - **Now:** hedge-fidelity axis, waiting on review of the hedge lexicon ([#17](https://github.com/domattioli/structured-gist/issues/17)).
 - **Next:** run the pre-registered controlled benchmark that compares five rendering methods.

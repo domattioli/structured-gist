@@ -13,7 +13,17 @@ Open an issue first for anything that changes behavior: a new rule, a render-mod
 - `skills/structured-gist/SKILL.md` is the complete specification. Read it before changing linter behavior.
 - Linter: `python3 skills/structured-gist/tests/lint_outline.py < your_output.md` (16 rules, stdlib only, zero dependencies).
 - Tests: `pytest skills/structured-gist/tests/`. Run before every PR.
+- Smoke test: `bash skills/structured-gist/tests/smoke.sh`.
+- The linter checks a 64-column budget unless told otherwise. To lint a terminal reply rendered at another width, pass it, for example `--width 92`.
+- Before a release, run `bash skills/structured-gist/scripts/validate_plugin.sh`. It validates the marketplace and plugin layouts and checks that the skill and plugin versions agree when the Claude CLI is available.
+- The plugin skill entry under `plugins/structured-gist/` is a symlink to `skills/structured-gist/`; do not duplicate the skill there.
 - Any rule change needs a fixture pair (`good_*.md` / `bad_*.md`) and a test asserting both.
+
+## Releasing to Zenodo
+
+- Keep the Zenodo GitHub switch for this repository off. The `zenodo-concept` job in `.github/workflows/release.yml` deposits each release as a new version under concept DOI `10.5281/zenodo.22670068` (`tools/zenodo_deposit.py`, then `tools/check_zenodo_concept.py`).
+- The repository secret `ZENODO_TOKEN` is required. Without it the job fails and nothing is published.
+- The job does nothing when the version is already archived under the concept. It refuses when the version sits under another concept.
 
 ## Good patterns
 

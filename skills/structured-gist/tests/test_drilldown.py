@@ -172,7 +172,6 @@ def test_version_agreement():
     assert m, "SKILL.md has no version"
     plugin = json.loads(PLUGIN.read_text(encoding="utf-8"))
     assert plugin["version"] == m.group(1)
-    assert m.group(1) == "0.11.0"
 
 
 # ---------------------------------------------------------------- fixture inventory

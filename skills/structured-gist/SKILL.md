@@ -1,8 +1,8 @@
 ---
 name: structured-gist
-version: "0.11.0"
+version: "0.12.0"
 benchmark: fact_retention_delta
-description: 'Rewrite explanatory or process-recap prose as a nested lecture-note outline on a fixed marker ladder (concept → attribute → enumerator → `↪` explanation; no plain bullets). Use for agent "what I did and why" recaps, concept / trade-off / cause-chain explanations, session handoffs (`/structured-gist summary`), and finding-first reports (`/structured-gist report`, alias `findings`). Triggers: "structured-gist", "sg", "gist this", "outline this", "notes mode", "sg report", "sg summary", or any request to restructure explanatory text into a skimmable hierarchy. Do NOT use for code, commit messages, bot-template fields or footers, single-fact answers, security or irreversible-action warnings, or when plain prose is requested. Changes structure only, never wording (independent of caveman).'
+description: 'Rewrite explanatory or process-recap prose as a nested lecture-note outline on a fixed marker ladder (concept → attribute → enumerator → `↪` explanation). Triggers: "structured-gist", "sg", "gist this", "outline this", "notes mode", "sg report", "sg summary". Do NOT use for code, commit messages, bot-template fields, single-fact answers, security or irreversible-action warnings, or plain-prose requests. Structure only, never wording.'
 ---
 
 # structured-gist — hierarchical lecture-note output
@@ -11,7 +11,7 @@ Replace paragraph printouts (esp. "what I did + my reasoning" recaps) with neste
 
 ## Activation
 
-On-demand: `/structured-gist [block [width N|auto]|responsive]`. Granularity: `standard` only. No mode → `block` (default, all surfaces). `responsive` = explicit opt-in for GitHub issue/PR/comment bodies or chat-app replies needing real GFM nested list.
+On-demand: `/structured-gist [block [width N|auto]|responsive]`. Granularity: `standard` only. Mode, first match wins: (1) mode word in the activation; (2) mode an AGENTS.md pins for that surface in a plain sentence naming both (nearest file wins); (3) `block`. Drill-down keeps its own rule. `responsive` = explicit opt-in for GitHub issue/PR/comment bodies or chat-app replies needing real GFM nested list.
 
 Drill-down: naming one node of a rendered outline and asking for more detail or its source → see `## Drill-down`.
 
@@ -31,6 +31,9 @@ Off: "stop structured-gist" / explicit prose request.
 
 ```text
 - Session summary
+    ▸ Needs operator
+        i. <action only the operator can take>
+            ↪ <command, link or one fact>
     ▸ Changed
         a. <area> — <what changed>
     ▸ Decisions
@@ -48,7 +51,7 @@ Off: "stop structured-gist" / explicit prose request.
 
 **Preset-omission contract (every preset, summary included).** Branch names optional, not required slots; omit any the source does not support. Preset never changes marker ladder or adds a role.
 
-**Report preset: `/structured-gist report` (alias `findings`).** Finding-first. One top concept per supported finding; findings = peers, never one packaging root. Never invent a finding. Optional branches — Question, Method, Observed, Inferred, Next — only when source-supported. No generic Intro/Background/Conclusion heading; context nests under its finding. Under Method: ordered steps → lowercase ordinal (`i.`/`ii.`); unordered components → lowercase nominal (`a.`/`b.`). Method itself = named `▸` branch, never ordinal node. Granularity, render mode apply unchanged; no new marker roles.
+**Report preset: `/structured-gist report` (alias `findings`).** Finding-first. One top concept per supported finding; findings = peers, never one packaging root. Never invent a finding. Optional branches — Needs operator (first under its finding), Question, Method, Observed, Inferred, Next — only when source-supported. No generic Intro/Background/Conclusion heading; context nests under its finding. Under Method: ordered steps → lowercase ordinal (`i.`/`ii.`); unordered components → lowercase nominal (`a.`/`b.`). Method itself = named `▸` branch, never ordinal node. Granularity, render mode apply unchanged; no new marker roles.
 
 ```text
 - <finding>
@@ -59,6 +62,8 @@ Off: "stop structured-gist" / explicit prose request.
     ▸ Next
         ↪ <follow-up action>
 ```
+
+**`Needs operator` (any preset or free recap, every mode).** First attribute under its parent concept; sibling enumerators move under a named attribute such as `Next`. Items: lowercase ordinals, most-blocking first, ≤6 words, one `↪` leaf at most (command, link or fact, verbatim). Only what the source says the operator must act on, decide, approve or supply. No named actor → `Open questions` (`Question` in report). Agent-only step → `Next`. One branch per item. No item → omit. Detail: `reference/render-modes.md`.
 
 **Activation is verify-don't-assume (same bar as caveman).** Attempt real Skill call (`/structured-gist`, or mode in effect); success → say so. On `Unknown skill` (skill not loaded at container start) emit exactly one line — `structured-gist NOT loaded → emulating from SKILL.md` — then apply outline rules manually from this file. NEVER claim "structured-gist active" without successful Skill call. Missing skill never blocks the turn — emulate, continue.
 
@@ -194,6 +199,8 @@ Preserve source hedges with the claim they govern, collapsed output included. He
 - code / commit messages / bot-template fixed fields (A–G) / footers / markers
 - explicit prose request → prose that turn
 
+Rendering on GitHub: issue, PR and comment bodies use the `responsive` form, never `block`. The API default stays `block`; this is a surface rule for the caller, set by passing `responsive` explicitly.
+
 *Which* GitHub surfaces render as `responsive` outlines, and which template/footer scaffolding stays verbatim = consuming repo's authoring **policy**, not a rule of this skill. Skill supplies only the `responsive` render mechanism (`## Render modes`).
 
 ## Drill-down
@@ -218,8 +225,10 @@ Same outline, two active containers, **scoped by surface**; only wrapper differs
 | surface | mode |
 |---|---|
 | monospace/terminal + committed `.md` fences, faithful spacing, copy-paste clean | `block` — ONE fenced ` ```text ` code block, whole outline; R11 hard-wrap applies |
-| **any markdown-rendering surface** — GitHub issue/PR/comment bodies AND chat-app replies (Claude Code app/web, or any variable-viewport renderer) — **opt-in via explicit `responsive` mode; `block` is the default everywhere** | `responsive` — real GFM list items, 2-space/rung real list nesting, no fence; **glyph-free since v0.3.9**: the renderer already draws a bullet per item, so carrying `▸`/`↪` inside the content produced `• ▸` double markers (render-layer R10). Role moves to typography — attribute → `- **Bold Name**`, enumerator → literal label content (`- a. tool execution`), explanation leaf → plain prose item (no `↪`). The renderer wraps to its own box width — R11 does NOT apply |
+| **any markdown-rendering surface** — GitHub issue/PR/comment bodies AND chat-app replies (Claude Code app/web, or any variable-viewport renderer) — **opt-in via explicit `responsive` mode; `block` is the default everywhere** | `responsive` — real GFM list items, 2-space/rung real list nesting, no fence; **glyph-free since v0.3.9**: the renderer already draws a bullet per item, so carrying `▸`/`↪` inside the content produced `• ▸` double markers (render-layer R10). Role moves to typography — attribute → `- **Bold Name**` (terminal replies: label style below), enumerator → literal label content (`- a. tool execution`), explanation leaf → plain prose item (no `↪`). The renderer wraps to its own box width — R11 does NOT apply |
 | ~~GitHub prose via literal-glyph 4-space rungs~~ | `inline` — **DEPRECATED (v0.3.8).** Its ≥6-space (depth-2+) rungs render as **indented code blocks** on GFM (wide, non-wrapping, horizontal-scroll boxes) and its depth-1 `▸` lines as emoji-led paragraphs — the exact GitHub-rendering mess `responsive` fixes. Retained only so pre-v0.3.8 committed outlines still lint; never pick it for a new GitHub body. |
+
+**Label style (`responsive`, terminal replies only).** Attribute = item whose whole content is one inline-code span; the host theme picks the colour, none is promised. Concepts stay bold, enumerators and leaves plain. Attribute without a child → whole outline bold. Never mix bold and inline-code attributes. Command leaf with children → two backticks per side. Tool-posted bodies, files, unknown surfaces: bold. Detail: `reference/render-modes.md`.
 
 `inline` = deprecated, lint-only; never pick it for new output. Full spec (fence-tag rationale, per-mode cost tradeoffs, block-mode wrapping, responsive worked example, why `inline` breaks on GFM): `reference/render-modes.md`.
 
@@ -263,6 +272,17 @@ Same "Agentic harness" tree, two ways. `Capabilities` = attribute; its parts enu
   - III. harness executes
     - side effects hit the real world: files, shell, network
   - IV. repeat until done / budget cap
+```
+
+**`responsive`, label style (terminal reply, no fence):**
+
+```
+- **Release 0.12.0**
+  - `Needs operator`
+    - i. approve the admin merge
+      - `gh pr merge 52 --squash --admin`
+  - `State`
+    - a. branch development
 ```
 
 **Do not mix them.** `block` glyphs in `responsive` double with renderer bullet (`• ▸`); 4-space rungs render as GFM code blocks past depth 1. Detail: `reference/render-modes.md` `## Responsive mode`.

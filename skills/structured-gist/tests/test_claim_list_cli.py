@@ -1,12 +1,20 @@
 """CLI tests for claim_list: --help, --version and a stdin round trip."""
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 RENDER = Path(__file__).resolve().parent.parent / "render"
 TESTS = Path(__file__).resolve().parent
+SKILL = TESTS.parent / "SKILL.md"
+
+
+def _skill_version():
+    m = re.search(r'^version:\s*"?([0-9][^"\s]*)"?\s*$', SKILL.read_text(encoding="utf-8"), re.M)
+    assert m, "SKILL.md has no version"
+    return m.group(1)
 
 
 def _run(args, stdin=""):
@@ -29,7 +37,7 @@ def test_help_exits_zero():
 def test_version_exits_zero():
     result = _run(["--version"])
     assert result.returncode == 0, result.stderr
-    assert "0.11.0" in result.stdout
+    assert _skill_version() in result.stdout
 
 
 def test_stdin_round_trip_one_record():

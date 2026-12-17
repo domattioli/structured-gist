@@ -854,3 +854,225 @@ class TestR17Advisory:
         assert '[R17]' not in plain.stdout
         assert '[R17] (advisory):' in advisory.stdout
         assert advisory.returncode == plain.returncode
+
+
+# ---------------------------------------------------------------------------
+# Label style (spec 009): attributes written as one inline-code span
+# ---------------------------------------------------------------------------
+
+from lint_outline import extract_outline_from_text, parse_line  # noqa: E402
+
+_SG_ROOT = Path(__file__).parent.parent
+_FIXTURES = Path(__file__).parent / 'fixtures'
+
+
+def _rows(text):
+    """Rewritten outline lines parsed to (depth, family, text) rows."""
+    lines, _block = extract_outline_from_text(text)
+    return [parse_line(line, unit=4) for line in lines]
+
+
+def _as_bold(text):
+    """Rewrite each label-style attribute (code-only item with a deeper next
+    item) to its bold twin; a childless code item stays as written."""
+    lines = text.split('\n')
+    out = []
+    for i, line in enumerate(lines):
+        m = re.match(r'^(\s+)- `([^`]+)`$', line)
+        if m and i + 1 < len(lines):
+            nxt = re.match(r'^(\s*)- ', lines[i + 1])
+            if nxt and len(nxt.group(1)) > len(m.group(1)):
+                line = f'{m.group(1)}- **{m.group(2)}**'
+        out.append(line)
+    return '\n'.join(out)
+
+
+def _rule_set(text):
+    return sorted((v[0], v[1]) for v in lint_text(text))
+
+
+def _unfenced_forms(path):
+    """Fenced blocks of a document that hold the unfenced label-style form."""
+    text = path.read_text(encoding='utf-8')
+    blocks = re.findall(r'```(?:text)?\n(.*?)```', text, re.S)
+    return [b for b in blocks if re.search(r'(?m)^\s+- `Needs operator`$', b)]
+
+
+def _block_forms(path):
+    text = path.read_text(encoding='utf-8')
+    blocks = re.findall(r'```text\n(.*?)```', text, re.S)
+    return [b for b in blocks if '▸ Needs operator' in b]
+
+
+class TestLabelStyle:
+    """The linter reads `- `Label`` with children as an attribute."""
+
+    def test_good_label_style_passes(self):
+        text = (_FIXTURES / 'good_label_style.md').read_text(encoding='utf-8')
+        assert lint_text(text) == []
+
+    def test_bad_label_style_wordy_breaks_r7_only(self):
+        text = (_FIXTURES / 'bad_label_style_wordy.md').read_text(encoding='utf-8')
+        assert {v[1] for v in lint_text(text)} == {'R7'}
+
+    def test_bad_label_style_same_rule_as_bold_twin(self):
+        text = (_FIXTURES / 'bad_label_style_wordy.md').read_text(encoding='utf-8')
+        assert _rule_set(text) == _rule_set(_as_bold(text))
+
+    def test_childless_code_item_is_explanation_leaf(self):
+        rows = _rows((_FIXTURES / 'good_label_style.md').read_text(encoding='utf-8'))
+        leaf = [r for r in rows if r[2] == '`gh pr merge 52 --squash --admin`']
+        assert leaf and leaf[0][1] == 'arrow'
+
+    def test_parent_code_item_is_attribute(self):
+        rows = _rows((_FIXTURES / 'good_label_style.md').read_text(encoding='utf-8'))
+        attrs = [r[2] for r in rows if r[1] == 'attr']
+        assert attrs == ['Needs operator', 'State', 'Decisions']
+
+    def test_code_leaf_has_no_word_cap(self):
+        text = ("- **Topic**\n  - `Detail`\n    - a. one\n"
+                "  - `Detail two`\n    - a. one\n      - `echo one two three four five six seven`\n")
+        assert lint_text(text) == []
+
+    def test_depth_zero_code_item_stays_concept(self):
+        rows = _rows("- `Topic`\n  - `Detail`\n    - a. one\n")
+        assert rows[0][1] == 'dash'
+
+    def test_bold_outline_keeps_code_item_with_children_as_leaf(self):
+        text = "- **Topic**\n  - **Detail**\n    - `tool run`\n      - a. step\n"
+        fam = [r[1] for r in _rows(text)]
+        assert fam[2] == 'arrow'
+
+    def test_marked_attribute_outline_not_in_label_style(self):
+        text = "- Topic\n  - ▸ Detail\n    - `tool run`\n      - a. step\n"
+        fam = [r[1] for r in _rows(text)]
+        assert fam[2] == 'arrow'
+
+    @pytest.mark.parametrize('label, rule', [
+        ('Items that block the release', 'R7'),
+        ('Scope: user dir more words', 'R9'),
+        ('Fix because wrong', 'R12'),
+        ('Topic', 'R13'),
+        ('Why it failed', 'R14'),
+    ])
+    def test_rule_parity_with_bold_label(self, label, rule):
+        code = f"- Topic\n  - `{label}`\n    - a. item\n"
+        bold = f"- Topic\n  - **{label}**\n    - a. item\n"
+        assert _rule_set(code) == _rule_set(bold)
+        assert rule in {v[1] for v in lint_text(code)}
+
+    def test_double_backtick_command_with_children_is_not_a_label(self):
+        text = ("- Plan\n  - I. prepare\n    - ``echo a; echo b; echo c``\n"
+                "      - a. detail\n")
+        rows = _rows(text)
+        assert [r[1] for r in rows][2] == 'arrow'
+        assert lint_text(text) == []
+
+    def test_claim_texts_match_bold_twin(self):
+        sys.path.insert(0, str(_SG_ROOT / 'render'))
+        from claim_list import render_claim_list
+        import json
+        text = (_FIXTURES / 'good_label_style.md').read_text(encoding='utf-8')
+
+        def claims(t):
+            return [json.loads(l)['claim'].replace('**', '')
+                    for l in render_claim_list(t).splitlines() if l.strip()]
+        assert claims(text) == claims(_as_bold(text))
+
+    @pytest.mark.parametrize('doc', ['SKILL.md', 'reference/render-modes.md'])
+    def test_documented_unfenced_form_lints_clean(self, doc):
+        forms = _unfenced_forms(_SG_ROOT / doc)
+        assert forms, f"{doc} has no unfenced label-style form"
+        for form in forms:
+            assert lint_text(form) == [], form
+
+    @pytest.mark.parametrize('doc', ['SKILL.md', 'reference/render-modes.md'])
+    def test_documented_block_form_lints_clean(self, doc):
+        forms = _block_forms(_SG_ROOT / doc)
+        assert forms, f"{doc} has no block form with the Needs operator branch"
+        for form in forms:
+            assert lint_text('```text\n' + form + '```') == [], form
+
+
+# Source text with the actor marked on each item (spec 009, SC-005).
+_OPERATOR_SOURCE = """\
+[operator] approve the admin merge | gh pr merge 52 --squash --admin
+[operator] publish the Zenodo draft | the draft waits at https://example.org/draft/1
+[agent] tag the release
+[agent] run the sweep
+[unknown] which tag name the release takes
+"""
+
+
+def _source_items(source, actor):
+    return [l.split('] ', 1)[1].split(' | ')[0]
+            for l in source.splitlines() if l.startswith(f'[{actor}]')]
+
+
+def _branch_items(recap, branch):
+    """Enumerator texts directly under the named attribute of a block recap."""
+    rows = _rows(recap)
+    out, inside, attr_depth = [], False, None
+    for depth, fam, text in rows:
+        if fam == 'attr':
+            inside = text == branch
+            attr_depth = depth
+        elif inside and depth == attr_depth + 1 and fam in ('lroman', 'lalpha'):
+            out.append(text)
+        elif inside and depth <= attr_depth:
+            inside = False
+    return out
+
+
+class TestNeedsOperator:
+    """The `Needs operator` branch of a recap (FR-009 to FR-012)."""
+
+    @pytest.fixture
+    def recap(self):
+        text = (_FIXTURES / 'good_needs_operator.md').read_text(encoding='utf-8')
+        return text
+
+    def test_fixture_lints_clean(self, recap):
+        assert lint_text(recap) == []
+
+    def test_branch_is_first_attribute_under_concept(self, recap):
+        attrs = [r[2] for r in _rows(recap) if r[1] == 'attr']
+        assert attrs[0] == 'Needs operator'
+
+    def test_branch_uses_lowercase_ordinal_family(self, recap):
+        rows = _rows(recap)
+        start = next(i for i, r in enumerate(rows) if r[2] == 'Needs operator')
+        fams = []
+        for depth, fam, _t in rows[start + 1:]:
+            if fam == 'attr':
+                break
+            if fam in ('lroman', 'lalpha', 'uroman', 'ualpha'):
+                fams.append(fam)
+        assert fams and set(fams) == {'lroman'}
+
+    def test_branch_holds_exactly_the_operator_items(self, recap):
+        got = _branch_items(recap, 'Needs operator')
+        assert got == _source_items(_OPERATOR_SOURCE, 'operator')
+
+    def test_no_item_repeats_in_next_or_open_questions(self, recap):
+        operator = set(_source_items(_OPERATOR_SOURCE, 'operator'))
+        assert operator.isdisjoint(_branch_items(recap, 'Next'))
+        assert operator.isdisjoint(_branch_items(recap, 'Open questions'))
+        text = recap
+        for item in operator:
+            assert text.count(item) == 1
+
+    def test_next_holds_agent_items_only(self, recap):
+        assert _branch_items(recap, 'Next') == _source_items(_OPERATOR_SOURCE, 'agent')
+
+    def test_unknown_actor_item_goes_to_open_questions(self, recap):
+        unknown = _source_items(_OPERATOR_SOURCE, 'unknown')
+        assert unknown and unknown[0].split()[-1] in recap
+        assert 'Open questions' in recap
+
+    def test_branch_omitted_when_source_has_no_operator_item(self):
+        source = "[agent] tag the release\n[unknown] which tag name\n"
+        assert _source_items(source, 'operator') == []
+        recap = "```text\n- Session summary\n    ▸ Next\n        i. tag the release\n```\n"
+        assert 'Needs operator' not in recap
+        assert lint_text(recap) == []

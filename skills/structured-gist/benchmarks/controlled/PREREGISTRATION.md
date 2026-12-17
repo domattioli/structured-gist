@@ -49,9 +49,9 @@ Generator: `claude-opus-5-5` at `medium` effort, through the
 id; a resolved id that differs from the pinned id is refused and not scored
 (FR-021).
 
-Skill: `SKILL.md` version `0.11.0`, SHA-256
-`e8e259cc8bd15bd72cea8134d68f0fa354b72c1083e393b26dfd5481df7ea3ea`. `reference/render-modes.md` SHA-256
-`c9a84ae76f9f792ce64a0e3fe4c506b06cc2dacbf5db8f70c9f68ef1a47b0bb9`.
+Skill: `SKILL.md` version `0.12.0`, SHA-256
+`54b50489eae5bf09bc754c3693fd89dcddd4fdd652af880e684d16c904439888`. `reference/render-modes.md` SHA-256
+`ecb5ae00b4493cb701d401fc5332aec9e11a186e57df089e63029828bc220ca1`.
 
 Prompt files in `prompts/` (SHA-256 of the exact bytes):
 
@@ -352,3 +352,14 @@ in the next window with the same confirmed estimate.
   line were added. No linter rule logic changed. Results from runs against
   0.10.x do not carry over to this pin. No prompt, method, metric, threshold,
   case or judge id changed.
+- 2026-12-16. Change: skill arm re-pinned to `SKILL.md` version `0.12.0`
+  (SHA-256 `54b50489eae5...`, was `e8e259cc8bd1...` at `0.11.0`) and
+  `reference/render-modes.md` SHA-256 `ecb5ae00b449...` (was `c9a84ae76f9f...`).
+  Reason: release 0.11.1 (2026-12-12) trimmed the `SKILL.md` frontmatter
+  description and did not re-pin; release 0.12.0 added the terminal label
+  style, the render-mode resolution order and the `Needs operator` branch to
+  `SKILL.md`, and a `### Terminal label style` section to
+  `reference/render-modes.md`. The linter parser now reads the label style; no
+  linter rule was added or changed. Results from runs against 0.11.x do not
+  carry over to this pin. No prompt, method, metric, threshold, case or judge
+  id changed.

@@ -160,6 +160,53 @@ the depth-0 concept marker) before R1–R10 run, so every other rule —
 including R8 (no `▸` under `▸`) — validates identically regardless of which
 of the three modes the source outline used.
 
+### Terminal label style
+
+A terminal draws inline code in an accent colour that the host theme picks. It does not draw bold in that colour. A code fence defeats the accent, because backticks print literally inside a fence and the whole block takes one colour. The label style therefore applies to `responsive` mode only, and only when the reply is printed to the reader in a command-line host. Content passed to a tool (issue, pull request and comment bodies), a committed file, an app or web chat reply and an unknown surface keep the bold form. The default mode stays `block`; the label style needs the word `responsive` or an AGENTS.md pin for terminal replies.
+
+- **Attribute.** One inline-code span that covers the whole item, such as `` - `State` ``. Top concepts stay bold, enumerator labels stay plain text, and explanation leaves stay plain items. Labels are not padded.
+- **Attribute or leaf.** An inline-code-only item at depth 1 or deeper is an attribute when it has a child and an explanation leaf when it has none. A command with no child is therefore a leaf and has no word cap.
+- **No attribute without a child.** The style cannot express one. When an outline needs it, the whole outline uses the bold form. Never mix bold and inline-code attributes in one outline; the linter does not flag a mix, and reads the bold items as the attributes.
+- **A command with children.** Wrap it in two backticks on each side instead of one, for example two backticks, `tool run`, two backticks. Markdown renders it the same way and the linter never reads it as a label.
+- **A literal token in a label.** The whole label is one span with no backticks inside it. An item that mixes plain text and a span is not an attribute.
+
+The linter reads the label style per outline. An unfenced outline with no bold-only item and no `▸` item at depth 1 or deeper, and with one or more inline-code-only items that have a child, is in the label style. It reports that outline as `responsive`, rewrites each label to `▸` plus its text, and applies the same rules as for a bold label (R7, R9, R12, R13 and R14). No rule is added.
+
+The "Release 0.12.0" outline in the label style (the reply itself has no fence):
+
+```
+- **Release 0.12.0**
+  - `Needs operator`
+    - i. approve the admin merge
+      - `gh pr merge 52 --squash --admin`
+    - ii. publish the Zenodo draft
+      - the draft waits at https://example.org/draft/1
+  - `State`
+    - a. branch development
+    - b. pull request 52 open
+  - `Decisions`
+    - labels are inline code, and the host theme picks the colour
+```
+
+The same tree in `block` mode:
+
+```text
+- Release 0.12.0
+    ▸ Needs operator
+        i. approve the admin merge
+            ↪ gh pr merge 52 --squash --admin
+        ii. publish the Zenodo draft
+            ↪ the draft waits at https://example.org/draft/1
+    ▸ State
+        a. branch development
+        b. pull request 52 open
+    ▸ Decisions
+        ↪ labels are inline code, and the host theme picks the
+        colour
+```
+
+**Needs operator.** An attribute named `Needs operator`, available in every mode. It is the first attribute under its parent concept, after a branch-summary explanation when the concept starts with one. When the concept's other children are enumerators, they move under a named attribute such as `Next`, so that one marker family stays in the child-set. Its items are lowercase ordinal enumerators, with the item that blocks the most work first; when the source does not say what an item blocks, the source's order stands. Each item states the action in 6 words or fewer and has at most one explanation leaf, which holds the command, the link or the one fact the operator needs, verbatim and never hard-wrapped. In `block` mode, a command or link that does not fit the line budget goes in its own code block directly below the outline, and the leaf names it. An item enters the branch only when the source says that the operator must act, decide, approve or supply something. An unresolved point with no named actor, or one that waits on someone else, goes under `Open questions` (`Question` in the report preset). A step the agent takes with no operator action goes under `Next`. An item appears in one branch only. Leave the branch out when the source supports no item.
+
 ## Block-mode line wrapping
 
 A fenced line that overflows a narrow pane (phone portrait) soft-wraps back
