@@ -12,11 +12,11 @@ Reference fences: every ```text fence in kg-mode.md lints clean.
 """
 
 import json
-import os
 import pytest
 import subprocess
 import sys
 import re
+import os
 from pathlib import Path
 from typing import List
 
