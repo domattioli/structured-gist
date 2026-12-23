@@ -1,6 +1,6 @@
 # KG mode (experimental) — full specification
 
-Pointer target from `SKILL.md` `## KG mode (experimental)`. This file is the public reference. The original design spec
+KG mode is run through its scripts (see `## CLI`); `SKILL.md` does not mention it. This file is the public reference. The original design spec
 (spec-023) lives in a private upstream repo and is not needed to use KG mode.
 
 Fence policy in this file: ` ```text ` fences contain ONLY lint-clean outlines
