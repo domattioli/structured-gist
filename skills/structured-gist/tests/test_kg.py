@@ -277,6 +277,35 @@ class TestLintClean:
 
 
 # ============================================================================
+# Test 4b: Node text stays on its own line
+# ============================================================================
+
+class TestTextLineBreaks:
+    """The one text "Reads\\n- Writes" rendered as two concepts, with exit 0."""
+
+    @pytest.mark.parametrize("text", [
+        'Reads\nWrites', 'Reads\r\nWrites', 'Reads\u2028Writes', ' Reads  Writes ',
+    ])
+    def test_whitespace_in_text_is_one_space(self, text):
+        from kg_render import render
+        graph = {
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': text},
+                      {'id': 'p', 'type': 'unordered-part', 'text': text}],
+            'edges': [{'from': 'c', 'to': 'p', 'type': 'composed-of'}],
+        }
+        assert render(graph) == '```text\n- Reads Writes\n    A. Reads Writes\n```\n'
+
+    def test_text_cannot_add_a_node(self):
+        from kg_render import render
+        graph = {
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': 'Reads\n- Writes'}], 'edges': [],
+        }
+        assert render(graph) == '```text\n- Reads - Writes\n```\n'
+
+
+# ============================================================================
 # Test 5: Word count monotonicity
 # ============================================================================
 
