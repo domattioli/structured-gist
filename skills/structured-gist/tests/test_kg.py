@@ -11,6 +11,7 @@ Worked example: canonical.json renders byte-equal to SKILL.md ## Worked example.
 Reference fences: every ```text fence in kg-mode.md lints clean.
 """
 
+import json
 import pytest
 import subprocess
 import sys
@@ -193,6 +194,62 @@ class TestErrorFixtures:
             f"Missing: {expected_errors - fixture_errors}\n"
             f"Extra: {fixture_errors - expected_errors}"
         )
+
+
+# ============================================================================
+# Test 2b: Malformed input gets a named error
+# ============================================================================
+
+class TestMalformedGraphs:
+    """Each of these ended in "FATAL: <Python error>" with no error name."""
+
+    @pytest.mark.parametrize("change,error", [
+        (lambda g: [], 'ERR_SCHEMA'),
+        (lambda g: None, 'ERR_SCHEMA'),
+        (lambda g: g.pop('source_id') and g, 'ERR_SCHEMA'),
+        (lambda g: {**g, 'nodes': None}, 'ERR_SCHEMA'),
+        (lambda g: {**g, 'edges': {'from': 'c1'}}, 'ERR_SCHEMA'),
+        (lambda g: {**g, 'nodes': g['nodes'] + ['c3']}, 'ERR_SCHEMA'),
+        (lambda g: {**g, 'edges': g['edges'] + [None]}, 'ERR_SCHEMA'),
+        (lambda g: g['nodes'][0].update(id=['c1']) or g, 'ERR_SCHEMA'),
+        (lambda g: g['nodes'][0].update(text=5) or g, 'ERR_SCHEMA'),
+        (lambda g: g['nodes'][0].update(type=['concept']) or g, 'ERR_SCHEMA'),
+        (lambda g: g['edges'][0].update(to=['a1']) or g, 'ERR_SCHEMA'),
+        (lambda g: g['nodes'][9].update(rank='1') or g, 'ERR_RANK'),
+        (lambda g: g['nodes'][9].update(rank=[1]) or g, 'ERR_RANK'),
+    ])
+    def test_wrong_json_type(self, fixtures_dir, tmp_path, change, error):
+        graph = json.loads((fixtures_dir / 'canonical.json').read_text(encoding='utf-8'))
+        path = tmp_path / 'graph.json'
+        path.write_text(json.dumps(change(graph)), encoding='utf-8')
+        result = subprocess.run(
+            ['python3', str(scripts_dir / 'kg_render.py'), str(path)], capture_output=True, text=True
+        )
+        assert result.returncode == 2
+        assert result.stderr.startswith(f'KG-REJECT {error} '), result.stderr
+
+    def test_file_that_is_not_utf8(self, tmp_path):
+        path = tmp_path / 'graph.json'
+        path.write_bytes(b'{"schema": "\xff"}')
+        result = subprocess.run(
+            ['python3', str(scripts_dir / 'kg.py'), str(path)], capture_output=True, text=True
+        )
+        assert result.returncode == 2
+        assert result.stderr.startswith('KG-REJECT ERR_SCHEMA '), result.stderr
+
+    def test_text_ranks_do_not_sort_as_text(self):
+        """Ranks "1".."10" rendered in the order 1, 10, 2, ... with exit 0."""
+        from kg import GraphError
+        from kg_render import render
+        graph = {
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': 'Steps'}] + [
+                {'id': f'p{i}', 'type': 'ordered-part', 'text': f'step {i}', 'rank': str(i)}
+                for i in range(1, 11)],
+            'edges': [{'from': 'c', 'to': f'p{i}', 'type': 'composed-of'} for i in range(1, 11)],
+        }
+        with pytest.raises(GraphError, match='ERR_RANK'):
+            render(graph)
 
 
 # ============================================================================

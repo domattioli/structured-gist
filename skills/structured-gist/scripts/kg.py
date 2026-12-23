@@ -42,7 +42,7 @@ def load_graph(path: str) -> dict:
     try:
         with open(path, 'r', encoding='utf-8') as f:
             graph = json.load(f)
-    except (json.JSONDecodeError, IOError) as e:
+    except (ValueError, OSError) as e:  # ValueError: bad JSON or bad UTF-8
         raise GraphError('ERR_SCHEMA', detail=f"Failed to parse JSON: {e}")
 
     # Schema check happens in validate_graph (stage 1), not here
@@ -88,6 +88,35 @@ def _get_children(graph: dict) -> Tuple[Dict[str, List[Tuple[str, str]]], Dict[s
     return children, parent_of
 
 
+def _check_shape(graph: dict) -> None:
+    """
+    Reject JSON types the later stages cannot read. A missing 'type', 'text',
+    'from' or 'to' is left to the stage that has a more exact error for it.
+    """
+    if 'source_id' not in graph:
+        raise GraphError('ERR_SCHEMA', detail="Missing 'source_id'")
+
+    for key in ('nodes', 'edges'):
+        items = graph.get(key, [])
+        if not isinstance(items, list):
+            raise GraphError('ERR_SCHEMA', detail=f"'{key}' must be a list, got {type(items).__name__}")
+        for idx, item in enumerate(items):
+            if not isinstance(item, dict):
+                raise GraphError('ERR_SCHEMA', detail=f"{key}[{idx}] must be an object, got {type(item).__name__}")
+
+    for idx, node in enumerate(graph.get('nodes', [])):
+        if not isinstance(node.get('id'), (str, int)):
+            raise GraphError('ERR_SCHEMA', detail=f"nodes[{idx}] 'id' must be a string")
+        for key in ('type', 'text'):
+            if not isinstance(node.get(key, ''), str):
+                raise GraphError('ERR_SCHEMA', node=node['id'], detail=f"'{key}' must be a string")
+
+    for idx, edge in enumerate(graph.get('edges', [])):
+        for key in ('from', 'to', 'type'):
+            if not isinstance(edge.get(key, ''), (str, int)):
+                raise GraphError('ERR_SCHEMA', edge=idx, detail=f"'{key}' must be a string")
+
+
 def validate_graph(graph: dict) -> None:
     """
     Validate a knowledge graph according to kg-schema.md stages 1-6.
@@ -96,9 +125,12 @@ def validate_graph(graph: dict) -> None:
     """
 
     # ========== STAGE 1: Schema ==========
+    if not isinstance(graph, dict):
+        raise GraphError('ERR_SCHEMA', detail=f"Expected a JSON object, got {type(graph).__name__}")
     schema = graph.get('schema')
     if schema != 'nested-notes-kg/v1':
         raise GraphError('ERR_SCHEMA', detail=f"Expected 'nested-notes-kg/v1', got '{schema}'")
+    _check_shape(graph)
 
     # ========== STAGE 2: Identity ==========
     nodes = graph.get('nodes', [])
@@ -168,6 +200,10 @@ def validate_graph(graph: dict) -> None:
             if 'rank' not in node or node['rank'] is None:
                 raise GraphError('ERR_RANK', node=node_id,
                                detail="ordered-part node missing 'rank' field")
+            # Text ranks would sort as text: "10" before "2"
+            if isinstance(node['rank'], bool) or not isinstance(node['rank'], (int, float)):
+                raise GraphError('ERR_RANK', node=node_id,
+                               detail=f"rank must be a number, got {node['rank']!r}")
 
     # ========== STAGE 4: Edge fields (edge-list order) ==========
     valid_edge_types = {'has-attribute', 'composed-of', 'explains'}
