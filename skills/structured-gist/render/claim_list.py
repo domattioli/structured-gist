@@ -41,11 +41,6 @@ def _load_schema() -> Dict[str, Any]:
 _SCHEMA = _load_schema()
 
 
-# Branch names of the summary and report presets (SKILL.md) that hold a word
-# from the verb list below.
-_PRESET_LABELS = {'needs operator', 'open questions'}
-
-
 def _has_verb_predicate(text: str) -> bool:
     """
     Heuristic: determine if text contains a verb/predicate.
@@ -76,7 +71,9 @@ def _has_verb_predicate(text: str) -> bool:
     if cleaned.startswith('**') and cleaned.endswith('**'):
         cleaned = cleaned[2:-2].strip()
 
-    if len(cleaned.split()) < 2 or cleaned.lower() in _PRESET_LABELS:
+    # Preset branch names (SKILL.md) that hold a word from the verb list
+    preset_labels = {'needs operator', 'open questions'}
+    if len(cleaned.split()) < 2 or cleaned.lower() in preset_labels:
         return False
 
     # Common auxiliary and modal verbs
