@@ -23,11 +23,6 @@ except ImportError as e:
     sys.exit(2)
 
 
-# Markers the ladder has for one set of sibling parts. The linter reads roman
-# numerals up to X, and reads a ninth letter, "I.", as a numeral.
-MAX_PARTS = {'ordered-part': 10, 'unordered-part': 8}
-
-
 def compute_depths(graph: dict) -> Dict[str, int]:
     """
     Compute depth of each node by following parent chain.
@@ -526,6 +521,11 @@ def render(graph: dict, level: str = 'standard') -> str:
         raise GraphError('INTERNAL_LINT_FAILURE', detail=f'Self-lint found {len(violations)} violations')
 
     return output
+
+
+# Markers the ladder has for one set of sibling parts. The linter reads roman
+# numerals up to X, and reads a ninth letter, "I.", as a numeral.
+MAX_PARTS = {'ordered-part': 10, 'unordered-part': 8}
 
 
 def validate_renderable(graph: dict) -> None:
