@@ -1076,3 +1076,28 @@ class TestNeedsOperator:
         recap = "```text\n- Session summary\n    ▸ Next\n        i. tag the release\n```\n"
         assert 'Needs operator' not in recap
         assert lint_text(recap) == []
+
+
+class TestLongLetterList:
+    """I., V. and X. are letters inside a lettered list, romans elsewhere."""
+
+    @pytest.fixture
+    def fixtures_dir(self):
+        return Path(__file__).parent / 'fixtures'
+
+    def test_letters_after_h_u_and_w_stay_letters(self, fixtures_dir):
+        assert lint_file(str(fixtures_dir / 'good_long_letter_list.md')) == []
+
+    def test_roman_two_after_letter_h_is_still_a_mix(self, fixtures_dir):
+        violations = lint_file(str(fixtures_dir / 'bad_long_letter_list_roman.md'))
+        assert {rule for _, rule, _ in violations} == {'R6'}
+
+    @pytest.mark.parametrize('markers', [('A', 'I'), ('A', 'B', 'V'), ('H', 'I', 'II')])
+    def test_roman_that_does_not_follow_its_letter_is_still_a_mix(self, markers):
+        outline = '- Top\n' + ''.join(f'    {m}. item\n' for m in markers)
+        assert {rule for _, rule, _ in lint_text(outline)} == {'R6'}
+
+    def test_letter_list_does_not_reach_into_the_next_parent(self):
+        letters = ''.join(f'    {c}. item\n' for c in 'ABCDEFGH')
+        outline = f'- One\n{letters}- Two\n    I. first\n    A. second\n'
+        assert [v[0] for v in lint_text(outline) if v[1] == 'R6'] == [11, 12]
