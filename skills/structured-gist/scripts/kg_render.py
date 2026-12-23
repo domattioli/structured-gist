@@ -393,6 +393,13 @@ def render(graph: dict, level: str = 'standard') -> str:
         if non_leaf_explanation:
             render_node(non_leaf_explanation, indent_level)
 
+        # Emit leaf explanations in document order. They go before attributes:
+        # after one, an explanation reads as that attribute's own (linter R16).
+        # They go after parts, which carry no such reading.
+        if attributes:
+            for leaf_id in leaf_explanations:
+                render_node(leaf_id, indent_level)
+
         # Emit attributes in document order
         for attr_id in attributes:
             render_node(attr_id, indent_level)
@@ -408,9 +415,9 @@ def render(graph: dict, level: str = 'standard') -> str:
             for seq_num, part_id in enumerate(unordered_parts, 1):
                 emit_part(part_id, seq_num, False, indent_level)
 
-        # Emit leaf explanations in document order
-        for leaf_id in leaf_explanations:
-            render_node(leaf_id, indent_level)
+        if not attributes:
+            for leaf_id in leaf_explanations:
+                render_node(leaf_id, indent_level)
 
     def render_node(node_id: str, indent_level: int = 0) -> None:
         """Recursively render a node and its children."""

@@ -32,7 +32,8 @@ Node types map 1:1 to the role ladder: `concept` (root only, ≤3 words),
 
 Edge types: `has-attribute` (never from an attribute — R8), `composed-of`
 (parts; a part may have sub-parts only where they render at depth 2),
-`explains` (≤1 non-leaf explanation per parent, rendered first — R4). Roots
+`explains` (≤1 non-leaf explanation per parent, rendered first — R4; a leaf
+explanation renders before sibling attributes — R16 — and after sibling parts). Roots
 are parentless concepts; there is no grouping edge.
 
 Word budgets are uniform per role — deliberately tighter than linter R7 at

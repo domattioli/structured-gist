@@ -381,6 +381,33 @@ class TestCanonicalSkillMd:
 
 
 # ============================================================================
+# Test 6b: An explanation next to attributes
+# ============================================================================
+
+class TestExplanationBesideAttributes:
+    """An explanation after sibling attributes broke R16: INTERNAL_LINT_FAILURE."""
+
+    def test_explanation_renders_before_attributes(self):
+        from kg_render import render
+        graph = {
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [
+                {'id': 'c', 'type': 'concept', 'text': 'Cache'},
+                {'id': 'a1', 'type': 'attribute', 'text': 'Purpose'},
+                {'id': 'a2', 'type': 'attribute', 'text': 'Limits'},
+                {'id': 'x', 'type': 'explanation', 'text': 'holds recent reads'},
+            ],
+            'edges': [{'from': 'c', 'to': 'a1', 'type': 'has-attribute'},
+                      {'from': 'c', 'to': 'a2', 'type': 'has-attribute'},
+                      {'from': 'c', 'to': 'x', 'type': 'explains'}],
+        }
+        for level in ('standard', 'deep'):
+            assert render(graph, level) == (
+                '```text\n- Cache\n    ↪ holds recent reads\n    ▸ Purpose\n    ▸ Limits\n```\n'
+            )
+
+
+# ============================================================================
 # Test 7: Double render byte stability
 # ============================================================================
 
