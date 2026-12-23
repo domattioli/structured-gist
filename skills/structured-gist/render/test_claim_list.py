@@ -226,6 +226,20 @@ class TestClaimListAssertionVsBareLabelLogic:
             "Bare attribute text should not be emitted when a non-summary child exists"
         )
 
+    @pytest.mark.parametrize("outline_text", [
+        "- Cache\n  ▸ Purpose\n    ↪ keeps every reader fast\n",
+        "```text\n- Cache\n    ▸ Purpose\n        ↪ keeps every reader fast\n```\n",
+        "- **Cache**\n  - **Purpose**\n    - keeps every reader fast\n",
+    ], ids=["inline", "block", "responsive"])
+    def test_explanation_under_bare_label_emits_once(self, import_claim_list, outline_text):
+        """
+        One claim, one record, in every render mode. The 2-space form used to
+        emit this claim twice: once for the attribute, once for the ↪ child.
+        """
+        jsonl_output = import_claim_list.render_claim_list(outline_text)
+        claims = [json.loads(line)['claim'] for line in jsonl_output.splitlines()]
+        assert claims == ['keeps every reader fast']
+
     def test_concept_node_never_emits_record(self, import_claim_list):
         """
         T050a-4: A concept (-, dash family) node → NEVER emits a record,
