@@ -14,15 +14,14 @@ Refusals before anything changes on Zenodo: version already under another concep
 no token, .zenodo.json version or a file name in --dist disagrees with the tag, no files in
 --dist, newest record not under the concept, Zenodo query failed.
 
-An error after "new version" leaves a draft on Zenodo. The tool never deletes it: the FAIL
-line names the draft and says whether the publish request was already sent.
+An error from "new version" on can leave a draft on Zenodo. The tool never deletes it: the
+FAIL line names the draft and says whether the publish request was already sent.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -31,9 +30,14 @@ from pathlib import Path
 # Support direct execution from outside the repository, including the release job.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from tools.check_zenodo_concept import CONCEPT_DOI, CONCEPT_RECID, check_once
+from tools.check_zenodo_concept import CONCEPT_DOI, CONCEPT_RECID, check_once, normal_version
 
 API = "https://zenodo.org/api"
+
+
+def _mask(text: str, token: str) -> str:
+    """Hide the token. Masking a shorter one would only garble the message; real tokens are longer."""
+    return text.replace(token, "***") if len(token) >= 8 else text
 
 
 class Api:
@@ -54,7 +58,8 @@ class Api:
                 text = resp.read().decode() or "{}"
                 return json.loads(text)
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode(errors="replace")[:300]
+            # Mask before the cut: a token across it would leave its first part unmasked.
+            detail = _mask(exc.read().decode(errors="replace"), self.token)[:300]
             raise RuntimeError(f"{method} {url.split('?')[0]} -> HTTP {exc.code}: {detail}") from None
 
 
@@ -69,19 +74,12 @@ def latest_record_id(fetch) -> str:
     return str(parent["id"])
 
 
-def _built_version(version: str) -> str:
-    """Spell a tag version the way build tools do in file names: 0.5.0-beta.2 -> 0.5.0b2."""
-    short = {"alpha": "a", "beta": "b", "c": "rc", "pre": "rc", "preview": "rc"}
-    return re.sub(r"[-_.]?(alpha|a|beta|b|preview|pre|rc|c)[-_.]?(\d+)",
-                  lambda m: short.get(m[1], m[1]) + m[2], version.lower())
-
-
 def release_files(dist: Path, version: str) -> list[Path]:
     """The wheel and sdist of this version. A leftover file of another version is a refusal."""
     files = sorted(p for p in dist.iterdir() if p.suffix in (".whl", ".gz") and p.is_file())
     if not files:
         raise RuntimeError(f"no wheel or sdist in {dist}")
-    want = _built_version(version)
+    want = normal_version(version)
     wrong = [p.name for p in files if want not in p.name.removesuffix(".tar.gz").split("-")[1:2]]
     if wrong:
         raise RuntimeError(f"{dist} holds files that are not version {want}: {', '.join(wrong)}")
@@ -90,7 +88,7 @@ def release_files(dist: Path, version: str) -> list[Path]:
 
 def load_metadata(zenodo_json: Path, version: str) -> dict:
     meta = json.loads(zenodo_json.read_text(encoding="utf-8"))
-    if str(meta.get("version", "")).lstrip("v") != version:
+    if normal_version(str(meta.get("version", ""))) != normal_version(version):
         raise RuntimeError(f".zenodo.json version {meta.get('version')!r} does not match tag {version}")
     meta.setdefault("upload_type", "software")
     meta["publication_date"] = meta.get("publication_date") or _today()
@@ -113,10 +111,10 @@ def deposit(version: str, dist: Path, zenodo_json: Path, api: Api, fetch, log=pr
     meta = load_metadata(zenodo_json, version)
     parent = latest_record_id(fetch)
     log(f"new version of record {parent} under {CONCEPT_DOI}")
-    nv = api.call("POST", f"{API}/deposit/depositions/{parent}/actions/newversion")
-    draft_url = nv["links"]["latest_draft"]
-    publish_sent = False
+    draft_url, publish_sent = None, False
     try:
+        nv = api.call("POST", f"{API}/deposit/depositions/{parent}/actions/newversion")
+        draft_url = nv["links"]["latest_draft"]
         draft = api.call("GET", draft_url)
         if draft.get("conceptrecid") and str(draft["conceptrecid"]) != CONCEPT_RECID:
             raise RuntimeError(f"draft {draft.get('id')} sits under concept {draft['conceptrecid']}, "
@@ -136,6 +134,9 @@ def deposit(version: str, dist: Path, zenodo_json: Path, api: Api, fetch, log=pr
         if publish_sent:
             state = (f"The publish request for {draft_url} was sent, so the DOI may exist. "
                      "Look at the record on Zenodo before any retry")
+        elif draft_url is None:
+            state = (f"Nothing was published. A draft of a new version of record {parent} may exist on Zenodo. "
+                     "Look there before a retry")
         else:
             state = f"Nothing was published. A draft is left on Zenodo: {draft_url}. Delete it there before a retry"
         raise RuntimeError(f"{_describe(exc)}. {state}") from exc
@@ -179,10 +180,7 @@ def main(argv=None, api_factory=Api, fetch=None, env=None) -> int:
     try:
         url = deposit(version, Path(args.dist), Path(args.zenodo_json), api_factory(token), fetch)
     except Exception as exc:
-        text = _describe(exc)
-        if len(token) >= 8:  # masking a shorter one would only garble the message; real tokens are longer
-            text = text.replace(token, "***")
-        print(f"FAIL: {text}", file=sys.stderr)
+        print(f"FAIL: {_mask(_describe(exc), token)}", file=sys.stderr)
         return 1
     print(f"published {version} under {CONCEPT_DOI}: {url}")
     return 0

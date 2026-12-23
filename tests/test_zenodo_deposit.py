@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -22,6 +23,8 @@ DRAFT_URL = "https://zenodo.org/api/deposit/depositions/777"
 
 def fetch_for(concept_hits, repo_hits=()):
     def fetch(params):
+        if params.get("page", 1) > 1:
+            return []
         return list(concept_hits) if params["q"].startswith("conceptrecid:") else list(repo_hits)
     return fetch
 
@@ -192,6 +195,39 @@ class ZenodoDepositTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("bad token ***", err)
 
+    def test_token_across_the_cut_of_a_long_error_body_is_masked_whole(self):
+        ws, err, token = Workspace(), io.StringIO(), "s3cret-token"
+
+        def urlopen(req, timeout):
+            body = b"x" * (300 - len(token) // 2) + token.encode()
+            raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, io.BytesIO(body))
+        with mock.patch("urllib.request.urlopen", urlopen), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            rc = zd.main(ws.argv(), fetch=fetch_for([PARENT]), env={"ZENODO_TOKEN": token})
+        self.assertEqual(rc, 1)
+        self.assertIn("xxx***", err.getvalue())
+        self.assertNotIn(token[:4], err.getvalue())
+
+    def test_new_version_without_a_usable_reply_says_a_draft_may_exist(self):
+        rc, err, calls = self.failing_run("newversion", TimeoutError("timed out"))
+        self.assertEqual((rc, calls), (1, ["newversion"]))
+        self.assertIn("may exist on Zenodo", err)
+
+        class NoLinks(FakeApi):
+            def call(self, method, url, body=None, raw=False):
+                return {}
+        ws = Workspace()
+        with self.assertRaisesRegex(RuntimeError, "record 23910305 may exist on Zenodo"):
+            zd.deposit("0.11.0", ws.dist, ws.zj, NoLinks("t"), fetch_for([PARENT]), log=lambda *_: None)
+
+    def test_unreadable_record_list_refuses_without_api_calls(self):
+        def ignores_page(params):
+            return [PARENT]
+        ws, apis = Workspace(), []
+        rc, _, err = run(ws.argv(), ignores_page, apis, {"ZENODO_TOKEN": "t"})
+        self.assertEqual((rc, apis), (1, []))
+        self.assertIn("may be incomplete", err)
+
     def test_token_with_trailing_newline_is_stripped_and_never_printed(self):
         ws, seen = Workspace(), []
 
@@ -239,11 +275,13 @@ class ZenodoDepositTests(unittest.TestCase):
         self.assertIn("structured_gist-0.10.0.tar.gz", err)
         self.assertNotIn("structured_gist-0.11.0.tar.gz", err)
 
-    def test_pre_release_file_names_match_the_tag(self):
-        for tag in ("0.5.0b2", "0.5.0-beta.2", "0.5.0-BETA2"):
+    def test_file_names_and_metadata_match_the_tag_in_any_spelling(self):
+        for tag, built in (("0.5.0b2", "0.5.0b2"), ("0.5.0-beta.2", "0.5.0b2"), ("0.5.0-BETA2", "0.5.0b2"),
+                           ("0.13.0-beta", "0.13.0b0"), ("0.12.0-post1", "0.12.0.post1")):
             with self.subTest(tag=tag):
-                ws = Workspace(files=("structured_gist-0.5.0b2-py3-none-any.whl", "structured_gist-0.5.0b2.tar.gz"))
+                ws = Workspace(version=built, files=(f"structured_gist-{built}-py3-none-any.whl", f"structured_gist-{built}.tar.gz"))
                 self.assertEqual(len(zd.release_files(ws.dist, tag)), 2)
+                self.assertEqual(zd.load_metadata(ws.zj, tag)["version"], built)
 
 if __name__ == "__main__":
     unittest.main()
