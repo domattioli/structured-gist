@@ -11,6 +11,7 @@ Worked example: canonical.json renders byte-equal to SKILL.md ## Worked example.
 Reference fences: every ```text fence in kg-mode.md lints clean.
 """
 
+import json
 import pytest
 import subprocess
 import sys
@@ -409,6 +410,45 @@ class TestDoubleRenderStable:
         assert outputs[0] == outputs[1], (
             "Double render produced different outputs (SC-004 violated)"
         )
+
+
+# ============================================================================
+# Test 7b: --validate-only finds what rendering would refuse
+# ============================================================================
+
+class TestValidateOnlyMatchesRender:
+    """
+    --validate-only printed OK for these graphs. Rendering them then ended in
+    "INTERNAL_LINT_FAILURE node=- : Self-lint found 1 violations", or in a line
+    overflow.
+    """
+
+    @pytest.mark.parametrize("concept,attribute,explanation,expected", [
+        ('Four stages', 'Limits', 'fact', 'ERR_TEXT_RULE node=c edge=- : R15: '),
+        ('Cache', 'Why it fails', 'fact', 'ERR_TEXT_RULE node=a edge=- : R14: '),
+        ('Cache', 'Cache', 'fact', 'ERR_TEXT_RULE node=a edge=- : R13: '),
+        ('Cache', 'Limits', 'one fact; two facts; three facts', 'ERR_TEXT_RULE node=x edge=- : R9: '),
+        ('Cache', 'Limits', 'long lead text ' * 5 + 'one fact; two facts; three facts',
+         'ERR_TEXT_RULE node=x edge=- : R9: '),
+        ('Cache', 'Limits', 'x' * 60, 'ERR_RENDER_OVERFLOW node=x '),
+    ])
+    def test_named_error_in_both(self, tmp_path, concept, attribute, explanation, expected):
+        path = tmp_path / 'graph.json'
+        path.write_text(json.dumps({
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': concept},
+                      {'id': 'a', 'type': 'attribute', 'text': attribute},
+                      {'id': 'x', 'type': 'explanation', 'text': explanation}],
+            'edges': [{'from': 'c', 'to': 'a', 'type': 'has-attribute'},
+                      {'from': 'a', 'to': 'x', 'type': 'explains'}],
+        }), encoding='utf-8')
+        for args in (['--validate-only'], ['--level', 'standard']):
+            result = subprocess.run(
+                ['python3', str(scripts_dir / 'kg_render.py'), str(path), *args],
+                capture_output=True, text=True
+            )
+            assert result.returncode == 2
+            assert result.stderr.startswith(f'KG-REJECT {expected}'), result.stderr
 
 
 # ============================================================================

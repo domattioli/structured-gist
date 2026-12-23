@@ -65,7 +65,12 @@ Two layers, one fixed first-error-wins order (contract `## Validation order`):
 - **Render-level (kg_render.py, stage 7)**: arrow-rarity across all three
   granularity levels, part-nesting depth, and render overflow (a line that
   cannot fit the 64-char budget, including wrap points that would start a
-  continuation line with a marker-lookalike token).
+  continuation line with a marker-lookalike token). `ERR_TEXT_RULE` covers
+  linter rules about one node's wording that stages 1–6 do not check (R9 fact
+  chains in explanations, R12–R15). Its detail starts with the rule number.
+
+`--validate-only` runs both layers and renders all three levels, so a graph it
+accepts also renders.
 
 Rejection format: `KG-REJECT <ERR_NAME> node=<id|-> edge=<idx|-> : <detail>`
 on stderr, exit 2. `INTERNAL_LINT_FAILURE` is a bug sentinel — every
