@@ -127,31 +127,6 @@ def _has_verb_predicate(text: str) -> bool:
     return False
 
 
-def _is_summary(attr_text: str, child_text: str) -> bool:
-    """
-    Determine if a child's text is a near-verbatim restatement of the attribute.
-    A child is "summary" (excluded from emission) if it merely restates the parent
-    almost verbatim — use word overlap heuristic.
-
-    Returns True if >80% of words in child are present in attribute.
-    """
-    if not attr_text or not child_text:
-        return False
-
-    # Normalize both texts
-    attr_words = set(w.lower().rstrip('.,;:!?') for w in attr_text.split())
-    child_words = [w.lower().rstrip('.,;:!?') for w in child_text.split()]
-
-    if not child_words:
-        return False
-
-    # Count how many child words appear in attribute
-    overlap = sum(1 for w in child_words if w in attr_words)
-    overlap_ratio = overlap / len(child_words)
-
-    return overlap_ratio >= 0.8
-
-
 def _validate_record(record: Dict[str, Any]) -> List[str]:
     """
     Validate a claim record against the schema.
@@ -297,30 +272,12 @@ def render_claim_list(outline_text: str) -> str:
             should_emit = True
             claim_text = text
         elif family == 'attr':
-            # Attribute nodes emit only if:
-            # 1. Own text contains a verb/predicate, OR
-            # 2. Has a non-summary ↪ child
-
-            # Check for verb in own text
+            # Attribute nodes emit only if their own text holds a verb or
+            # predicate. A bare label emits nothing: its ↪ child, if any,
+            # already emits the claim, with this attribute as its parent.
             if _has_verb_predicate(text):
                 should_emit = True
                 claim_text = text
-            else:
-                # Check for non-summary arrow child
-                # A child is the next line at greater depth whose parent is this line
-                child_text = None
-                for j in range(i + 1, len(parsed)):
-                    child_line_idx, child_depth, child_family, child_text_raw, _ = parsed[j]
-                    if child_depth <= depth:
-                        # No more children
-                        break
-                    if child_depth == depth + 1 and child_family == 'arrow':
-                        # This is a direct child
-                        # Check if it's non-summary
-                        if not _is_summary(text, child_text_raw):
-                            should_emit = True
-                            claim_text = child_text_raw
-                            break
 
         # Build and validate record
         if should_emit and claim_text:
