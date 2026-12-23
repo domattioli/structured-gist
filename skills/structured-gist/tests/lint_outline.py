@@ -196,6 +196,10 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     outline_lines = []
     fence_pattern = re.compile(r'^```')
 
+    # A tab in the indent counts as 4 columns, as in Markdown. Left as a tab,
+    # the line has no known marker and folds into the node above it unchecked.
+    lines = [re.sub(r'^[ \t]+', lambda m: m.group(0).expandtabs(4), line) for line in lines]
+
     for line in lines:
         if fence_pattern.match(line):
             if not in_fence:

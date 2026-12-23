@@ -798,6 +798,28 @@ def _r17_outline(leaf: str) -> str:
     return f"```text\n- Topic\n    ▸ Detail\n        ↪ {leaf}\n```\n"
 
 
+class TestTabIndent:
+    """A tab-indented child is a node, not text of its parent."""
+
+    @pytest.mark.parametrize('child, rules', [
+        ('\tI. Build', []),
+        ('\ta. Build', ['R1']),
+        ('\t\ti. Build', ['R2']),
+        ('\t• Build', ['R1']),
+    ])
+    def test_block_mode(self, child, rules):
+        assert [rule for _, rule, _ in lint_text(f'```text\n- Plan\n{child}\n```\n')] == rules
+
+    def test_tabs_and_spaces_mix(self):
+        outline = '- Plan\n    ▸ Steps\n\t\ti. Build\n    \tii. Ship\n'
+        assert lint_text(outline) == []
+        assert [r for _, r, _ in lint_text(outline.replace('ii. Ship', 'b. Ship'))] == ['R6', 'R6']
+
+    def test_tab_inside_the_text_is_kept(self):
+        lines, _ = extract_outline_from_text('- Plan\n\tI. a\tb\n')
+        assert lines == ['- Plan', '    I. a\tb']
+
+
 class TestR17Advisory:
     """R17 (issue #9): 2+ commas in an explanation leaf, advisory-only."""
 
