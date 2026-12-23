@@ -283,7 +283,8 @@ def validate_graph(graph: dict) -> None:
             current = parent_of[current]
         return False
 
-    for node_id in node_ids:
+    # Node-list order: a set's order changes from run to run
+    for node_id in (node.get('id') for node in nodes):
         if has_cycle(node_id):
             raise GraphError('ERR_CYCLE', node=node_id,
                            detail="Cycle detected in parent pointer chain")
@@ -318,7 +319,7 @@ def validate_graph(graph: dict) -> None:
         return reachable
 
     reachable = reachable_from_roots()
-    for node_id in node_ids:
+    for node_id in (node.get('id') for node in nodes):
         if node_id not in reachable:
             raise GraphError('ERR_ORPHAN', node=node_id,
                            detail="Node is not reachable from any root concept")
