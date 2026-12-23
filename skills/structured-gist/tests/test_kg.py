@@ -432,6 +432,37 @@ class TestWordcountMonotonicity:
 
 
 # ============================================================================
+# Test 5b: More parts than the ladder has markers
+# ============================================================================
+
+class TestPartCount:
+    """
+    An 11th ordered part rendered as "11. text", which is not a ladder marker:
+    the linter read it as more text of part ten. A 9th unordered part got "I.",
+    a roman numeral, and ended in INTERNAL_LINT_FAILURE.
+    """
+
+    @staticmethod
+    def _graph(part_type, count):
+        return {
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': 'Parts'}] + [
+                {'id': f'p{i}', 'type': part_type, 'text': f'part {i}', 'rank': i} for i in range(count)],
+            'edges': [{'from': 'c', 'to': f'p{i}', 'type': 'composed-of'} for i in range(count)],
+        }
+
+    @pytest.mark.parametrize("part_type,limit", [('ordered-part', 10), ('unordered-part', 8)])
+    def test_limit(self, part_type, limit):
+        from kg import GraphError
+        from kg_render import render, validate_renderable
+        from lint_outline import extract_outline_from_text, parse_line
+        lines, _ = extract_outline_from_text(render(self._graph(part_type, limit)))
+        assert len({parse_line(line)[1] for line in lines[1:]}) == 1
+        with pytest.raises(GraphError, match='ERR_PART_COUNT node=c '):
+            validate_renderable(self._graph(part_type, limit + 1))
+
+
+# ============================================================================
 # Test 6: Canonical matches SKILL.md worked example
 # ============================================================================
 
