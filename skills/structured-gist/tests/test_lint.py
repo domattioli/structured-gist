@@ -765,6 +765,41 @@ def _extract_readme_section(readme_text: str, heading: str) -> str:
     return '\n'.join(lines)
 
 
+class TestRomanPastTen:
+    """XI. and later are nodes of their own, not text of the X. node."""
+
+    _ROMANS = ('I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX '
+               'XXI XXIX XXX XXXIX').split()
+
+    def test_every_numeral_parses_as_roman(self):
+        for numeral in self._ROMANS:
+            assert parse_line(f'{numeral}. step')[1:] == ('uroman', 'step')
+            assert parse_line(f'{numeral.lower()}. step')[1:] == ('lroman', 'step')
+
+    def test_letters_and_words_stay_what_they_were(self):
+        assert parse_line('L. item')[1] == parse_line('C. item')[1] == 'ualpha'
+        for text in ('IIII. x', 'VX. x', 'mix. x', '. x'):
+            assert parse_line(text)[1] == 'unknown', text
+
+    def test_long_ordered_list_lints_clean(self, tmp_path):
+        steps = ''.join(f'        {n.lower()}. short step\n' for n in self._ROMANS[:20])
+        assert lint_text(f'```text\n- Runbook\n    ▸ Steps\n{steps}```\n') == []
+
+    @pytest.mark.parametrize('eleventh, rule', [
+        ('xi. one two three four five six seven', 'R7'),
+        ('xi. rerun because it failed', 'R12'),
+        ('XI. wrong case', 'R1'),
+    ])
+    def test_eleventh_step_is_checked_on_its_own_line(self, eleventh, rule):
+        steps = ''.join(f'        {n.lower()}. step\n' for n in self._ROMANS[:10])
+        outline = f'- Runbook\n    ▸ Steps\n{steps}        {eleventh}\n'
+        assert (13, rule) in [v[:2] for v in lint_text(outline)]
+
+    def test_responsive_list(self):
+        items = ''.join(f'  - {n}. step\n' for n in self._ROMANS[:12])
+        assert lint_text(f'- **Runbook**\n{items}') == []
+
+
 class TestReadmeOutlines:
     """
     Lint the README's own live `responsive`-mode outlines directly — not a
