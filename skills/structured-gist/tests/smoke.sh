@@ -646,16 +646,17 @@ for fixture_file in fixture_files:
                 total_records += 1
             except json.JSONDecodeError:
                 validation_failures += 1
-    except Exception:
-        pass
+    except Exception as e: # render_claim_list raises on an invalid record
+        validation_failures += 1
+        print(f'SC-005 {fixture_file.name}: {type(e).__name__}: {e}')
 
 if validation_failures == 0:
     print(f'SC-005 claim-list sweep: {len(fixture_files)} fixtures, {total_records} records, 0 validation failures')
     sys.exit(0)
 else:
-    print(f'SC-005 claim-list sweep: {len(fixture_files)} fixtures, {total_records} records, {validation_failures} FAILURES', file=sys.stderr)
+    print(f'SC-005 claim-list sweep: {len(fixture_files)} fixtures, {total_records} records, {validation_failures} FAILURES')
     sys.exit(1)
-" 2>/dev/null; then
+"; then
   assert "T055: claim-list sweep validates all records (SC-005)" 0
 else
   assert "T055: claim-list sweep validates all records (SC-005)" 1
