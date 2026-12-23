@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -18,6 +19,15 @@ import urllib.request
 CONCEPT_RECID = "22670068"
 CONCEPT_DOI = "10.5281/zenodo.22670068"
 API = "https://zenodo.org/api/records"
+PAGE_SIZE = 25
+MAX_PAGES = 100
+
+_PEP440 = re.compile(
+    r"(\d+(?:\.\d+)*)"
+    r"(?:[-_.]?(alpha|a|beta|b|preview|pre|rc|c)[-_.]?(\d*))?"
+    r"(?:-(\d+)|[-_.]?(post|rev|r)[-_.]?(\d*))?"
+    r"(?:[-_.]?(dev)[-_.]?(\d*))?")
+_PRE = {"alpha": "a", "beta": "b", "c": "rc", "pre": "rc", "preview": "rc"}
 
 
 def _get(params: dict) -> list:
@@ -27,19 +37,55 @@ def _get(params: dict) -> list:
         return json.load(resp)["hits"]["hits"]
 
 
+def normal_version(version: str) -> str:
+    """Spell a version the way build tools do (PEP 440): v0.13.0-beta -> 0.13.0b0,
+    0.12.0-post1 -> 0.12.0.post1. Any other text comes back in lower case."""
+    version = version.strip().lower().lstrip("v")
+    m = _PEP440.fullmatch(version)
+    if not m:
+        return version
+    release, pre, pre_n, bare_post, post, post_n, dev, dev_n = m.groups()
+    if pre:
+        release += f"{_PRE.get(pre, pre)}{int(pre_n or 0)}"
+    if bare_post or post:
+        release += f".post{int(bare_post or post_n or 0)}"
+    if dev:
+        release += f".dev{int(dev_n or 0)}"
+    return release
+
+
 def _version(hit: dict) -> str:
-    return str(hit.get("metadata", {}).get("version", "")).strip().lstrip("v")
+    return normal_version(str(hit.get("metadata", {}).get("version", "")))
+
+
+def _concept_records(fetch):
+    """Yield every record under the concept. A version that is missed here looks "missing",
+    and the deposit tool would then publish it a second time. So only an empty page ends the
+    list (a server may cap pages below PAGE_SIZE), and a list that cannot be read to its end
+    is an error."""
+    seen = set()
+    for page in range(1, MAX_PAGES + 1):
+        hits = fetch({"q": f"conceptrecid:{CONCEPT_RECID}", "all_versions": "true",
+                      "size": PAGE_SIZE, "page": page})
+        if not hits:
+            return
+        new = [hit for hit in hits if hit.get("id") not in seen]
+        if not new:
+            raise RuntimeError(f"Zenodo sent the same records again as page {page}; the list may be incomplete")
+        seen.update(hit.get("id") for hit in new)
+        yield from new
+    raise RuntimeError(f"Zenodo lists more than {MAX_PAGES} pages under {CONCEPT_DOI}; the list may be incomplete")
 
 
 def check_once(version: str, fetch=_get) -> tuple[str, str]:
     """Return (status, message). status: ok, stray, missing."""
-    version = version.strip().lstrip("v")
-    for hit in fetch({"q": f"conceptrecid:{CONCEPT_RECID}", "all_versions": "true", "size": 25}):
+    version = normal_version(version)
+    for hit in _concept_records(fetch):
         if _version(hit) == version:
             if hit.get("conceptdoi") != CONCEPT_DOI:
                 return "stray", f"record {hit.get('id')} has conceptdoi {hit.get('conceptdoi')}, want {CONCEPT_DOI}"
             return "ok", f"record {hit.get('id')} version {version} under {CONCEPT_DOI}"
-    for hit in fetch({"q": "title:structured-gist", "all_versions": "true", "sort": "mostrecent", "size": 25}):
+    for hit in fetch({"q": "title:structured-gist", "all_versions": "true", "sort": "mostrecent", "size": PAGE_SIZE}):
         if _version(hit) == version and str(hit.get("conceptrecid")) != CONCEPT_RECID:
             return "stray", (f"record {hit.get('id')} version {version} sits under concept "
                              f"{hit.get('conceptdoi')}, not {CONCEPT_DOI}; see CONTRIBUTING.md")
