@@ -11,6 +11,8 @@ Worked example: canonical.json renders byte-equal to SKILL.md ## Worked example.
 Reference fences: every ```text fence in kg-mode.md lints clean.
 """
 
+import json
+import os
 import pytest
 import subprocess
 import sys
@@ -243,6 +245,33 @@ class TestGoldenByteEquality:
                     f"Expected:\n{repr(golden_content[:200])}\n"
                     f"Got:\n{repr(rendered_output[:200])}"
                 )
+
+
+# ============================================================================
+# Test 3b: The error names the same node on every run
+# ============================================================================
+
+class TestErrorOrder:
+    """First error wins, in node-list order. It used to follow the hash seed."""
+
+    @pytest.mark.parametrize("edges,error", [
+        ([], 'ERR_ORPHAN'),
+        ([('x0', 'x1'), ('x1', 'x2'), ('x2', 'x0')], 'ERR_CYCLE'),
+    ])
+    def test_first_node_in_the_list_is_named(self, tmp_path, edges, error):
+        path = tmp_path / 'graph.json'
+        path.write_text(json.dumps({
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': 'Cache'}] + [
+                {'id': f'x{i}', 'type': 'explanation', 'text': f'fact {i}'} for i in range(8)],
+            'edges': [{'from': a, 'to': b, 'type': 'explains'} for a, b in edges],
+        }), encoding='utf-8')
+        for seed in ('0', '1', '2', '3'):
+            result = subprocess.run(
+                ['python3', str(scripts_dir / 'kg.py'), str(path)],
+                capture_output=True, text=True, env={**os.environ, 'PYTHONHASHSEED': seed}
+            )
+            assert result.stderr.startswith(f'KG-REJECT {error} node=x0 '), result.stderr
 
 
 # ============================================================================
