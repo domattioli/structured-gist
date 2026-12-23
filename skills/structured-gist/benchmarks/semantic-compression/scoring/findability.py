@@ -295,8 +295,9 @@ def locate_evidence_in_rendering(evidence: str, rendering_tokens: List[str]) -> 
     return Span(min(starts), max(ends))
 
 
-def resolve_kind(uid: str) -> str:
-    return "relation" if uid.startswith("r") else "fact"
+def resolve_kind(uid: str, judged_level: dict) -> str:
+    """Look the id up; its first letter does not tell (fact "rationale_loss")."""
+    return "relation" if uid in judged_level.get("relations", {}) else "fact"
 
 
 def _verdict_bucket(judged_level: dict, kind: str) -> dict:
@@ -498,7 +499,7 @@ def score_question_view(
 
     reasons = []
     for uid in required_ids:
-        kind = resolve_kind(uid)
+        kind = resolve_kind(uid, judged_level)
         verdict = _verdict_bucket(judged_level, kind).get(uid, {})
         status = verdict.get("status", "omitted" if kind == "fact" else "lost")
         if status not in allowed_statuses[kind]:
@@ -766,7 +767,7 @@ def write_report(results: dict):
     )
 
     header = (
-        "| case | tier | level | qtype | support units | |R| | eligible (strict) | "
+        "| case | tier | level | qtype | support units | \\|R\\| | eligible (strict) | "
         "source EAC | gist EAC | delta EAC | source span | gist span | delta span |"
     )
     lines.append(header)
