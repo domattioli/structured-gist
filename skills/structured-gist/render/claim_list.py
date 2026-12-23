@@ -43,7 +43,7 @@ _SCHEMA = _load_schema()
 # Qualifier detection: polarity and modality of one claim.
 #
 # Lexical and deterministic, tuned for precision over recall. The rules and
-# their known limits are documented in README.md `## Modality and polarity`.
+# their known limits are documented in README.md, "Modality and polarity".
 # ---------------------------------------------------------------------------
 
 # Cue-word boundaries. A hyphen, slash or path dot also joins a word, so
