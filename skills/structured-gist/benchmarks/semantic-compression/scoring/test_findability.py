@@ -282,6 +282,15 @@ def test_empty_gist_representation_is_ineligible_not_a_crash():
     assert view["eligible"] is False
 
 
+def test_fact_id_that_starts_with_r_is_a_fact():
+    """deontic-modality has facts named rationale_accuracy and rationale_loss."""
+    gold = _gold([_fact("rationale_loss", "alpha beta")])
+    baseline = build_case_baseline(gold, tokenize("alpha beta"))
+    judged = _judged_level({"rationale_loss": ("retained", "alpha beta")})
+    raw = score_question_view(["rationale_loss"], judged, baseline, {"rationale_loss": Span(0, 2)}, STRICT_STATUSES)
+    assert finalize_view(raw, len(baseline.tokens), 2)["eligible"] is True
+
+
 def test_no_required_units_case_does_not_crash():
     baseline = CaseBaseline(tokens=[], unit_pos={}, unaligned_unit_ids=[], merged_span_count=0, ambiguous_unit_ids=[])
     raw = score_question_view([], {}, baseline, {}, STRICT_STATUSES)

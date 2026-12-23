@@ -54,6 +54,7 @@ preservation judgments.
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -260,6 +261,7 @@ def main(out_dir=None):
             if not blind_path.exists():
                 # No blinded annotation for this case -- excluded from SPR,
                 # never silently scored 0 or skipped without a trace.
+                print(f"WARNING: {case_id} has no blind_weights/{case_id}.json, left out of SPR", file=sys.stderr)
                 continue
             gold = load_json(gold_path)
             blind = load_json(blind_path)
@@ -290,7 +292,7 @@ def main(out_dir=None):
                         "conformance_violation_count": old.get("conformance_violation_count"),
                     }
 
-    out_dir.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "spr.json").write_text(
         json.dumps(spr_results, indent=2, sort_keys=True), encoding="utf-8"
     )
@@ -333,7 +335,7 @@ def write_spr_table(spr_results: dict, weight_comparison: dict, out_dir=None):
         "critical lost/partial/total | conform_viol |"
     )
     lines.append(header)
-    lines.append("|---" * 10 + "|")
+    lines.append("|---" * 11 + "|")
     for case_id, tiers in sorted(spr_results.items()):
         for tier, levels in tiers.items():
             if tier == "test_class":
