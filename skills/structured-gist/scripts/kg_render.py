@@ -23,6 +23,11 @@ except ImportError as e:
     sys.exit(2)
 
 
+# Markers the ladder has for one set of sibling parts. The linter reads roman
+# numerals up to X, and reads a ninth letter, "I.", as a numeral.
+MAX_PARTS = {'ordered-part': 10, 'unordered-part': 8}
+
+
 def compute_depths(graph: dict) -> Dict[str, int]:
     """
     Compute depth of each node by following parent chain.
@@ -530,6 +535,7 @@ def validate_renderable(graph: dict) -> None:
     Checks:
     - ERR_ARROW_RARITY: for each granularity level, check arrow count vs depth-1 siblings
     - ERR_PART_DEPTH: part-parented parts must render at depth 2 only
+    - ERR_PART_COUNT: more sibling parts than the ladder has markers
     - ERR_RENDER_OVERFLOW: unwrappable tokens or wrap-marker collision
     """
     nodes = graph.get('nodes', [])
@@ -604,6 +610,15 @@ def validate_renderable(graph: dict) -> None:
                 if child_depth != 2:
                     raise GraphError('ERR_PART_DEPTH', node=node_id,
                                    detail=f'Part-parented part must render at depth 2, got {child_depth}')
+
+    # ERR_PART_COUNT: every sibling part needs a marker of its own
+    for node in nodes:
+        child_types = [node_by_id[child_id].get('type') for _edge_type, child_id in children_map.get(node.get('id'), [])]
+        for part_type, limit in MAX_PARTS.items():
+            count = child_types.count(part_type)
+            if count > limit:
+                raise GraphError('ERR_PART_COUNT', node=node.get('id'),
+                               detail=f'{count} {part_type} children, the marker ladder has {limit}')
 
     # ERR_RENDER_OVERFLOW: check for unwrappable tokens
     # (This is complex to check without actual rendering; we check during render instead)

@@ -63,7 +63,8 @@ Two layers, one fixed first-error-wins order (contract `## Validation order`):
   attribute+part children on one node, multiple summary explanations,
   duplicate ranks).
 - **Render-level (kg_render.py, stage 7)**: arrow-rarity across all three
-  granularity levels, part-nesting depth, and render overflow (a line that
+  granularity levels, part-nesting depth, part count (at most 10 ordered or 8
+  unordered parts under one node, one ladder marker each), and render overflow (a line that
   cannot fit the 64-char budget, including wrap points that would start a
   continuation line with a marker-lookalike token).
 
