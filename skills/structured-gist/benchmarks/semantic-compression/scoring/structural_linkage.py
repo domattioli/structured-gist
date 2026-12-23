@@ -71,8 +71,12 @@ CASE_NAMES = {
 }
 TEST_CLASSES = ("pressure-tests", "regression")
 
-ROMAN_RE = re.compile(r"^(?P<marker>[IVXLCDMivxlcdm]+)\.\s+(?P<label>.+)$")
-LETTER_RE = re.compile(r"^(?P<marker>[A-Za-z]+)\.\s+(?P<label>.+)$")
+# Only a well-formed numeral (up to 39) or a single letter is a marker. Any word
+# would also match wrapped text such as "restart. Then retry" or "mix. Then stir".
+ROMAN_RE = re.compile(
+    r"^(?P<marker>X{0,3}(?:IX|IV|V?I{1,3}|V|X)|x{0,3}(?:ix|iv|v?i{1,3}|v|x))\.\s+(?P<label>.+)$"
+)
+LETTER_RE = re.compile(r"^(?P<marker>[A-Za-z])\.\s+(?P<label>.+)$")
 MARKED_RE = re.compile(r"^(?P<marker>-|▸|↪)\s+(?P<label>.+)$")
 
 
