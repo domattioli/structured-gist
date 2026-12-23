@@ -62,6 +62,7 @@ _QUOTE_MAP = str.maketrans({
 # bearing in a path. See WORDING_FIDELITY_FINDINGS.md "Why hyphens are not
 # in the punctuation-strip set".
 _EDGE_PUNCT = ".,;:!?()[]{}\"'"
+_LONE_DASHES = {"-", "--", "\u2013", "\u2014"}
 
 
 def normalize(text: str) -> str:
@@ -93,7 +94,7 @@ def tokenize(text: str) -> List[str]:
     out = []
     for word in normalized.split(" "):
         w = word.strip(_EDGE_PUNCT)
-        if w:
+        if w and w not in _LONE_DASHES:
             out.append(w.lower())
     return out
 
