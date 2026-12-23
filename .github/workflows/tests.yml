@@ -28,7 +28,9 @@ jobs:
         run: python -m pip install --quiet pytest
 
       - name: Run pytest
-        run: python -m pytest skills/structured-gist/tests/ -q
+        # Whole repo, so a new test directory is picked up without a workflow change.
+        # benchmark-deterministic.yml runs the ignored directory.
+        run: python -m pytest -q -rs --ignore=skills/structured-gist/benchmarks/controlled/tests
 
       - name: Run smoke tests
         run: bash skills/structured-gist/tests/smoke.sh
