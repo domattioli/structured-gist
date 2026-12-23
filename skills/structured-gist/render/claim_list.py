@@ -377,15 +377,18 @@ def main(argv=None):
                         version=f"%(prog)s {_package_version()}")
     args = parser.parse_args(argv)
 
-    if args.file is not None:
-        # Read from file
-        with open(args.file, 'r', encoding='utf-8') as f:
-            text = f.read()
-    else:
-        # Read from stdin
-        text = sys.stdin.read()
-
     try:
+        if args.file is not None:
+            # Read from file
+            with open(args.file, 'r', encoding='utf-8') as f:
+                text = f.read()
+        else:
+            # Read from stdin, as UTF-8 whatever the locale: in another
+            # encoding the outline markers do not parse
+            if hasattr(sys.stdin, 'reconfigure'):
+                sys.stdin.reconfigure(encoding='utf-8')
+            text = sys.stdin.read()
+
         jsonl = render_claim_list(text)
         print(jsonl, end='')
         sys.exit(0)
