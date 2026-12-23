@@ -423,6 +423,39 @@ def test_score_build_end_to_end(cfg, tmp_path, gold):
     assert sweep["resolved"][CASE]["haiku-low"]["task_weighted_fact_retention"] == 1.0
 
 
+def test_tiebreak_template_gains_new_disagreements(cfg, tmp_path, gold):
+    cases = generate.load_cases(cfg)
+    tb_path = tmp_path / "tiebreaks.json"
+    score.build(cfg, cases, tmp_path)  # nothing judged yet
+    assert json.loads(tb_path.read_text(encoding="utf-8")) == {}
+
+    def judged(cell, status):
+        make_run(tmp_path, cell=cell)
+        for j, st in (("fable", "retained"), ("astra", status)):
+            p = judge.judged_path(tmp_path, j, CASE, cell)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(full_verdict(gold, status=st)), encoding="utf-8")
+    fact_ids = {f["id"] for f in gold["facts"]}
+    judged("haiku-low", "partial")
+    score.build(cfg, cases, tmp_path)
+    tb = json.loads(tb_path.read_text(encoding="utf-8"))
+    assert tb == {CASE: {"haiku-low": {i: None for i in fact_ids}}}
+
+    # The operator's verdicts, and entries that match no disagreement, stay.
+    tb[CASE]["haiku-low"] = {i: "retained" for i in fact_ids}
+    tb["other-case"] = {"haiku-low": {"f1": "omitted"}}
+    tb_path.write_text(json.dumps(tb), encoding="utf-8")
+    judged("haiku-high", "omitted")
+    sweep = score.build(cfg, cases, tmp_path)
+    tb[CASE]["haiku-high"] = {i: None for i in fact_ids}
+    assert json.loads(tb_path.read_text(encoding="utf-8")) == tb
+    assert sweep["unresolved"]["by_cell"] == {"haiku-high": len(fact_ids)}
+
+    before = tb_path.read_bytes(), tb_path.stat().st_mtime_ns
+    score.build(cfg, cases, tmp_path)
+    assert (tb_path.read_bytes(), tb_path.stat().st_mtime_ns) == before
+
+
 # ------------------------------------------------------------------ plot
 
 def sample_sweep():

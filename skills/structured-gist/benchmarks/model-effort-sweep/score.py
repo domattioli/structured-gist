@@ -13,8 +13,9 @@ Judge disagreement, per item:
     fact status, relation status, question verdict, and `source_supported`
     for a hallucination claim both judges flagged (matched on normalised
     claim text). Every disagreement is listed in results/DISAGREEMENTS.md.
-    tiebreaks.json (in this folder, written as a template of nulls when
-    absent) is where the operator records a verdict:
+    tiebreaks.json (in this folder) is where the operator records a verdict.
+    Each run adds a null for every disagreement the file does not list yet
+    and never changes a value that is already there:
         {case: {cell: {item_id: verdict}}}
     where verdict is a fact/relation status, a question verdict, or
     true/false for a hallucination item.
@@ -41,7 +42,7 @@ Writes:
                               judge metrics over that view's judged runs.
     results/SWEEP_SCORES.md   generated tables
     results/DISAGREEMENTS.md  one row per disagreeing item
-    tiebreaks.json            only when absent
+    tiebreaks.json            when absent, or to add nulls for new disagreements
 """
 import argparse
 import copy
@@ -372,11 +373,12 @@ def build(cfg: dict, cases: list, root: Path) -> dict:
     write_json(results / "sweep.json", sweep)
     write_scores(results / "SWEEP_SCORES.md", sweep, cfg)
     write_disagreements(results / "DISAGREEMENTS.md", disagreements, judges)
-    if not tb_path.exists():
-        template = {}
-        for d in disagreements:
-            template.setdefault(d["case"], {}).setdefault(d["cell"], {})[d["item_id"]] = None
-        write_json(tb_path, template)
+    unlisted = [d for d in disagreements
+                if d["item_id"] not in tiebreaks.get(d["case"], {}).get(d["cell"], {})]
+    for d in unlisted:
+        tiebreaks.setdefault(d["case"], {}).setdefault(d["cell"], {})[d["item_id"]] = None
+    if unlisted or not tb_path.exists():
+        write_json(tb_path, tiebreaks)
     return sweep
 
 
