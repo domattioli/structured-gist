@@ -582,6 +582,19 @@ class TestDoubleRenderStable:
             "Double render produced different outputs (SC-004 violated)"
         )
 
+    def test_width_variable_does_not_matter(self, fixtures_dir, monkeypatch):
+        """
+        Output is always wrapped at 64 columns, but the self-lint read
+        STRUCTURED_GIST_WIDTH, so a narrow terminal rejected every long line.
+        """
+        from kg import load_graph
+        from kg_render import render
+        graph = load_graph(str(fixtures_dir / 'canonical.json'))
+        monkeypatch.delenv('STRUCTURED_GIST_WIDTH', raising=False)
+        expected = render(graph)
+        monkeypatch.setenv('STRUCTURED_GIST_WIDTH', '40')
+        assert render(graph) == expected
+
 
 # ============================================================================
 # Test 7b: --validate-only finds what rendering would refuse

@@ -540,8 +540,9 @@ def render(graph: dict, level: str = 'standard') -> str:
     output_lines = ['```text'] + lines + ['```']
     output = '\n'.join(output_lines) + '\n'
 
-    # Self-lint the output
-    violations = lint_text(output)
+    # Self-lint the output against the width it was wrapped to, not the
+    # reader's STRUCTURED_GIST_WIDTH
+    violations = lint_text(output, width=64)
     for lineno, rule, message in violations:
         if rule in TEXT_RULES:
             raise GraphError('ERR_TEXT_RULE', node=line_nodes[lineno - 1], detail=f'{rule}: {message}')
