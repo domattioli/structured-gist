@@ -584,6 +584,91 @@ class TestDoubleRenderStable:
 
 
 # ============================================================================
+# Test 7b: --validate-only finds what rendering would refuse
+# ============================================================================
+
+class TestValidateOnlyMatchesRender:
+    """
+    --validate-only printed OK for these graphs. Rendering them then ended in
+    "INTERNAL_LINT_FAILURE node=- : Self-lint found 1 violations", or in a line
+    overflow.
+    """
+
+    @pytest.mark.parametrize("concept,attribute,explanation,expected", [
+        ('Four stages', 'Limits', 'fact', 'ERR_TEXT_RULE node=c edge=- : R15: '),
+        ('Cache', 'Why it fails', 'fact', 'ERR_TEXT_RULE node=a edge=- : R14: '),
+        ('Cache', 'Cache', 'fact', 'ERR_TEXT_RULE node=a edge=- : R13: '),
+        ('Cache', 'Limits', 'one fact; two facts; three facts', 'ERR_TEXT_RULE node=x edge=- : R9: '),
+        ('Cache', 'Limits', 'long lead text ' * 5 + 'one fact; two facts; three facts',
+         'ERR_TEXT_RULE node=x edge=- : R9: '),
+        ('Cache', 'Slow since boot', 'fact', 'ERR_TEXT_RULE node=a edge=- : R12: '),
+        ('Cache', 'Limits', 'x' * 60, 'ERR_RENDER_OVERFLOW node=x '),
+    ])
+    def test_named_error_in_both(self, tmp_path, concept, attribute, explanation, expected):
+        path = tmp_path / 'graph.json'
+        path.write_text(json.dumps({
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [{'id': 'c', 'type': 'concept', 'text': concept},
+                      {'id': 'a', 'type': 'attribute', 'text': attribute},
+                      {'id': 'x', 'type': 'explanation', 'text': explanation}],
+            'edges': [{'from': 'c', 'to': 'a', 'type': 'has-attribute'},
+                      {'from': 'a', 'to': 'x', 'type': 'explains'}],
+        }), encoding='utf-8')
+        for args in (['--validate-only'], ['--level', 'standard']):
+            result = subprocess.run(
+                ['python3', str(scripts_dir / 'kg_render.py'), str(path), *args],
+                capture_output=True, text=True
+            )
+            assert result.returncode == 2
+            assert result.stderr.startswith(f'KG-REJECT {expected}'), result.stderr
+
+    @staticmethod
+    def _reject(tmp_path, nodes, edges, *args):
+        """Run the renderer on a graph it must refuse, return its message."""
+        path = tmp_path / 'graph.json'
+        path.write_text(json.dumps({
+            'schema': 'nested-notes-kg/v1', 'source_id': 's',
+            'nodes': [dict(zip(('id', 'type', 'text'), n)) for n in nodes],
+            'edges': [dict(zip(('from', 'to', 'type'), e)) for e in edges],
+        }), encoding='utf-8')
+        result = subprocess.run(
+            ['python3', str(scripts_dir / 'kg_render.py'), str(path), *args],
+            capture_output=True, text=True
+        )
+        assert result.returncode == 2, result.stdout
+        return result.stderr
+
+    @pytest.mark.parametrize("args", [['--validate-only'], ['--level', 'deep']])
+    def test_named_node_after_wrapped_nodes(self, tmp_path, args):
+        """Each wrapped node before the bad one moved the reported node back."""
+        long_text = 'reads are kept in memory for an hour and written to disk at night'
+        stderr = self._reject(tmp_path, [
+            ('c', 'concept', 'Cache'),
+            ('p', 'unordered-part', 'first part'), ('x', 'explanation', long_text),
+            ('q', 'unordered-part', 'second part'), ('y', 'explanation', long_text),
+            ('d', 'concept', 'Queue'), ('a', 'attribute', 'Why it fails'),
+            ('e', 'attribute', 'Limits'), ('z', 'explanation', 'last line'),
+        ], [
+            ('c', 'p', 'composed-of'), ('p', 'x', 'explains'),
+            ('c', 'q', 'composed-of'), ('q', 'y', 'explains'),
+            ('d', 'a', 'has-attribute'), ('d', 'e', 'has-attribute'), ('e', 'z', 'explains'),
+        ], *args)
+        assert stderr.startswith('KG-REJECT ERR_TEXT_RULE node=a edge=- : R14: '), stderr
+
+    def test_validate_only_covers_the_deep_level(self, tmp_path):
+        """The bad node sits under an explanation, so only the deep level shows it."""
+        stderr = self._reject(tmp_path, [
+            ('c', 'concept', 'Cache'), ('a', 'attribute', 'Limits'), ('b', 'attribute', 'Size'),
+            ('x', 'explanation', 'holds recent reads'), ('p', 'unordered-part', 'one part'),
+            ('y', 'explanation', 'one fact; two facts; three facts'),
+        ], [
+            ('c', 'a', 'has-attribute'), ('c', 'b', 'has-attribute'), ('a', 'x', 'explains'),
+            ('x', 'p', 'composed-of'), ('p', 'y', 'explains'),
+        ], '--validate-only')
+        assert stderr.startswith('KG-REJECT ERR_TEXT_RULE node=y edge=- : R9: '), stderr
+
+
+# ============================================================================
 # Test 8: Reference kg-mode.md fences are lint-clean
 # ============================================================================
 

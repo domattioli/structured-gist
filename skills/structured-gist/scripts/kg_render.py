@@ -23,6 +23,11 @@ except ImportError as e:
     sys.exit(2)
 
 
+# Linter rules about one node's wording. The graph's author can fix these. Any
+# other violation in rendered output is a renderer bug.
+TEXT_RULES = {'R9', 'R12', 'R13', 'R14', 'R15'}
+
+
 def compute_depths(graph: dict) -> Dict[str, int]:
     """
     Compute depth of each node by following parent chain.
@@ -360,6 +365,7 @@ def render(graph: dict, level: str = 'standard') -> str:
 
     # Traverse and render
     lines = []
+    line_nodes = []  # node IDs in render order; the linter counts a wrapped node as one line
 
     def render_children(node_id: str, indent_level: int) -> None:
         """Render children of a node in the specified order."""
@@ -477,6 +483,8 @@ def render(graph: dict, level: str = 'standard') -> str:
                         for cont_line in wrapped[1:]:
                             lines.append(indent_str + cont_line)
 
+        line_nodes.append(node_id)
+
         # Render children (all node types)
         render_children(node_id, indent_level + 1)
 
@@ -512,6 +520,8 @@ def render(graph: dict, level: str = 'standard') -> str:
                 for cont_line in wrapped[1:]:
                     lines.append(indent_str + cont_line)
 
+        line_nodes.append(node_id)
+
         # Render children of this part
         render_children(node_id, indent_level + 1)
 
@@ -532,8 +542,13 @@ def render(graph: dict, level: str = 'standard') -> str:
 
     # Self-lint the output
     violations = lint_text(output)
+    for lineno, rule, message in violations:
+        if rule in TEXT_RULES:
+            raise GraphError('ERR_TEXT_RULE', node=line_nodes[lineno - 1], detail=f'{rule}: {message}')
     if violations:
-        raise GraphError('INTERNAL_LINT_FAILURE', detail=f'Self-lint found {len(violations)} violations')
+        lineno, rule, message = violations[0]
+        raise GraphError('INTERNAL_LINT_FAILURE', node=line_nodes[lineno - 1],
+                       detail=f'Self-lint found {len(violations)} violations, first {rule}: {message}')
 
     return output
 
@@ -666,8 +681,11 @@ def main():
         validate_graph(graph)
 
         if args.validate_only:
-            # Run all validation stages (1-7)
+            # Run all validation stages (1-7). Line overflow and the text
+            # rules only show in the rendered lines, so render every level.
             validate_renderable(graph)
+            for level in ('skim', 'standard', 'deep'):
+                render(graph, level=level)
             print("OK")
             sys.exit(0)
 
