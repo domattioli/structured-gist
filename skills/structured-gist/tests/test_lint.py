@@ -577,6 +577,39 @@ class TestBadFixtures:
         assert resolve_width('auto') == DEFAULT_MAX_LINE_WIDTH
 
 
+class TestNewlinesAndByteOrderMark:
+    """CRLF line ends and a byte order mark never change a verdict."""
+
+    _FITS = '- Plan\n    I. Build\n        ↪ ' + 'x' * 54  # last line is exactly 64 wide
+    _TOO_WIDE = _FITS + 'x'
+
+    @staticmethod
+    def _fenced(outline):
+        return f'```text\n{outline}\n```\n\nText after the outline.\n'
+
+    def test_crlf_does_not_count_toward_the_width(self):
+        assert lint_text(self._fenced(self._FITS).replace('\n', '\r\n')) == []
+
+    def test_crlf_on_stdin_matches_the_file_verdict(self, tmp_path):
+        data = self._fenced(self._FITS).replace('\n', '\r\n').encode('utf-8')
+        path = tmp_path / 'outline.md'
+        path.write_bytes(data)
+        script = str(Path(__file__).parent / 'lint_outline.py')
+        from_file = subprocess.run([sys.executable, script, str(path)], capture_output=True)
+        from_stdin = subprocess.run([sys.executable, script], input=data, capture_output=True)
+        assert (from_file.returncode, from_stdin.returncode) == (0, 0), from_stdin.stdout
+
+    def test_byte_order_mark_does_not_hide_the_first_fence(self):
+        text = self._fenced(self._TOO_WIDE)
+        assert [rule for _, rule, _ in lint_text(text)] == ['R11']
+        assert lint_text('\ufeff' + text) == lint_text(text)
+
+    def test_byte_order_mark_does_not_hide_an_advisory(self):
+        text = self._fenced('- Plan\n    I. Build\n        ↪ one, two, three')
+        assert len(lint_advisories(text)) == 1
+        assert lint_advisories('\ufeff' + text) == lint_advisories(text)
+
+
 class TestNormativeBlocks:
     """Test that EVERY fenced block in normative files lints cleanly."""
 

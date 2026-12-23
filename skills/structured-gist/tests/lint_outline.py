@@ -175,6 +175,11 @@ def _label_style_rows(raw_lines: List[str]) -> set:
     return rows
 
 
+def _plain_newlines(text: str) -> str:
+    """Drop a byte order mark and turn CRLF/CR into LF: neither is outline content."""
+    return text.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n')
+
+
 def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     """
     Extract outline lines from text.
@@ -191,7 +196,7 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     SKILL.md `## Spacing` + `## Render modes`, so R11 does not apply to
     either).
     """
-    lines = text.split('\n')
+    lines = _plain_newlines(text).split('\n')
     in_fence = False
     outline_lines = []
     fence_pattern = re.compile(r'^```')
@@ -948,6 +953,7 @@ def lint_advisories(text: str, width: Optional[str] = None) -> List[Violation]:
     Returns:
         list of (lineno, rule_id, message) advisories
     """
+    text = _plain_newlines(text)
     fences = [m.group(0) for m in re.finditer(r'^```[^\n]*\n.*?^```', text, re.MULTILINE | re.DOTALL)]
     blocks = [(f"fence {k}: ", body) for k, body in enumerate(fences, 1)] or [('', text)]
 
