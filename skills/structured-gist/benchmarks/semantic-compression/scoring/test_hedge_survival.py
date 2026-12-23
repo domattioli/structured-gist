@@ -102,7 +102,7 @@ def test_binding_is_by_position_not_by_text(lex):
     source = "Alpha may fail. Beta may fail."
     r = _score(lex, source, {"f2": ("Beta may fail", "retained")}, "- Beta may fail")
     hits = [h for h in r["hits"] if h["axis"] == "epistemic"]
-    assert [h["fact_ids"] for h in hits] == [[], ["f2"]]
+    assert [(h["occurrence"], h["fact_ids"]) for h in hits] == [(1, []), (2, ["f2"])]
     assert r["axes"]["epistemic"]["hits"] == 1
     assert r["axes"]["epistemic"]["unbound"] == 1
 

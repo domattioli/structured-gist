@@ -292,6 +292,10 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
             details.append({
                 "axis": axis,
                 "term": hit.term,
+                # "likely" number 2 in the source: names this hit for good,
+                # whatever other terms the lexicon gains or loses.
+                "occurrence": sum(m.start() <= hit.start
+                                  for m in _term_pattern(hit.term).finditer(source.prose)),
                 "category": hit.categories[0],
                 "other_categories": list(hit.categories[1:]),
                 "source_context": _context(source.plain, hit.start, hit.end),
