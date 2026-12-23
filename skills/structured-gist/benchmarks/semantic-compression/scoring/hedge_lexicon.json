@@ -1,21 +1,22 @@
 {
-  "_status": "DRAFT — pending supervising-operator review per FR-007a; MUST NOT be used to score any case before that review is recorded",
+  "_status": "DRAFT: must not be used to score any case until the operator signs off (FR-007a). Applied from the operator's review of 2026-11-14: citations checked and corrected, common non-hedge words pruned, duplicate removed, deontic_modals split out on its own axis. Pending: the hedge-use classifier run with three free models, then operator sign-off. Only the operator changes this status to REVIEWED.",
   "modal_verbs": {
-    "citation": "Hyland, K. (2005). Metadiscourse in Academic Writing: Defining the discipline. Journal of English for Academic Purposes, 4(2), 95-113. http://dx.doi.org/10.1016/j.jeap.2004.07.001",
+    "axis": "epistemic",
+    "citation": "Hyland, K. (1998). Hedging in Scientific Research Articles. John Benjamins Publishing Company. https://doi.org/10.1075/pbns.54",
     "description": "Epistemic modal verbs that express possibility, probability, or conditionality in place of direct assertion",
     "terms": [
       "may",
       "might",
       "could",
-      "can",
       "would",
       "should",
       "shall"
     ]
   },
   "epistemic_adverbs": {
-    "citation": "Lakoff, G. (1973). Hedges: A study in meaning criteria and the logic of fuzzy concepts. Journal of Philosophical Logic, 2(4), 458-508. https://doi.org/10.1007/BF00262952",
-    "description": "Adverbs that modify the degree of certainty or likelihood of a proposition, central to Lakoff's foundational hedging theory",
+    "axis": "epistemic",
+    "citation": "Hyland, K. (1998). Hedging in Scientific Research Articles. John Benjamins Publishing Company. https://doi.org/10.1075/pbns.54; Lakoff, G. (1973). Hedges: A study in meaning criteria and the logic of fuzzy concepts. Journal of Philosophical Logic, 2(4), 458-508. https://doi.org/10.1007/BF00262952",
+    "description": "Adverbs that modify the degree of certainty, likelihood or category fit of a proposition",
     "terms": [
       "likely",
       "probably",
@@ -26,23 +27,18 @@
       "apparently",
       "seemingly",
       "relatively",
-      "somewhat",
-      "rather",
-      "quite"
+      "somewhat"
     ]
   },
   "approximators": {
-    "citation": "Kilicoglu, H., & Bergler, S. (2011). Adapting a general semantic web extraction system to biomedical texts. In Proceedings of the International Workshop on BioNLP: Shared Task (p. 92-100). Association for Computational Linguistics.",
+    "axis": "epistemic",
+    "citation": "Salager-Meyer, F. (1994). Hedges and textual communicative function in medical English written discourse. English for Specific Purposes, 13(2), 149-170. https://doi.org/10.1016/0889-4906(94)90013-2; Lakoff, G. (1973). Hedges: A study in meaning criteria and the logic of fuzzy concepts. Journal of Philosophical Logic, 2(4), 458-508. https://doi.org/10.1007/BF00262952",
     "description": "Approximative terms that hedge by indicating estimates, ranges, or non-precise quantities rather than exact assertions",
     "terms": [
       "approximately",
       "roughly",
-      "about",
-      "around",
       "almost",
-      "some",
       "several",
-      "many",
       "more or less",
       "sort of",
       "kind of",
@@ -52,7 +48,8 @@
     ]
   },
   "evidential_frames": {
-    "citation": "Vincze, V., Szarvas, G., Farkas, R., Móra, G., & Csirik, J. (2008). The Szeged Corpus: A tagged database of clinical narratives. In Proceedings of the International Conference on Language Resources and Evaluation (LREC) (p. 661-666).",
+    "axis": "epistemic",
+    "citation": "Vincze, V., Szarvas, G., Farkas, R., Móra, G., & Csirik, J. (2008). The BioScope corpus: biomedical texts annotated for uncertainty, negation and their scopes. BMC Bioinformatics, 9(Suppl 11), S9. https://doi.org/10.1186/1471-2105-9-S11-S9; Palmer, F. R. (2001). Mood and Modality (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9781139167178",
     "description": "Hedging frames that attribute statements to sources, reports, or subjective interpretation rather than asserting them directly",
     "terms": [
       "it seems",
@@ -73,6 +70,7 @@
     ]
   },
   "knowledge_shields": {
+    "axis": "epistemic",
     "citation": "Hyland, K. (1998). Hedging in Scientific Research Articles. John Benjamins Publishing Company. https://doi.org/10.1075/pbns.54",
     "description": "Explicit expressions of limited knowledge, uncertainty, or gaps in understanding that hedge assertions about facts or causality",
     "terms": [
@@ -96,6 +94,7 @@
     ]
   },
   "tentative_language": {
+    "axis": "epistemic",
     "citation": "Salager-Meyer, F. (1994). Hedges and textual communicative function in medical English written discourse. English for Specific Purposes, 13(2), 149-170. https://doi.org/10.1016/0889-4906(94)90013-2",
     "description": "Adjectives and constructions that reduce commitment to claims by marking them as tentative, preliminary, or subject to revision",
     "terms": [
@@ -110,13 +109,13 @@
       "seeming",
       "possible",
       "potential",
-      "apparent",
       "putative",
       "so-called"
     ]
   },
   "quantifier_hedges": {
-    "citation": "Marín, R. (2010). Gradability and Measurement Construals in Natural Language. Cambridge Scholars Publishing. ISBN: 978-1-4438-2218-2",
+    "axis": "epistemic",
+    "citation": "Salager-Meyer, F. (1994). Hedges and textual communicative function in medical English written discourse. English for Specific Purposes, 13(2), 149-170. https://doi.org/10.1016/0889-4906(94)90013-2",
     "description": "Quantified expressions that hedge by restricting scope or applying domain-limiting modifiers to statements",
     "terms": [
       "some of",
@@ -134,7 +133,8 @@
     ]
   },
   "negation_hedges": {
-    "citation": "Hyland, K. (2005). Metadiscourse in Academic Writing: Defining the discipline. Journal of English for Academic Purposes, 4(2), 95-113. http://dx.doi.org/10.1016/j.jeap.2004.07.001",
+    "axis": "epistemic",
+    "citation": "Kilicoglu, H., & Bergler, S. (2008). Recognizing speculative language in biomedical research articles: a linguistically motivated perspective. BMC Bioinformatics, 9(Suppl 11), S10. https://doi.org/10.1186/1471-2105-9-S11-S10",
     "description": "Negative or restrictive formulations that hedge by framing statements narrowly rather than broadly",
     "terms": [
       "is not necessarily",
@@ -146,9 +146,20 @@
       "is not established",
       "fails to",
       "does not appear to",
-      "doubt",
-      "question",
       "questionable"
+    ]
+  },
+  "deontic_modals": {
+    "axis": "deontic",
+    "citation": "Palmer, F. R. (2001). Mood and Modality (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9781139167178; Bradner, S. (1997). Key words for use in RFCs to Indicate Requirement Levels (RFC 2119). RFC Editor. https://doi.org/10.17487/RFC2119",
+    "description": "Obligation, recommendation and permission markers that set the normative force of a rule. Scored apart from the epistemic axis; may, should and shall also appear in modal_verbs because they carry both senses",
+    "terms": [
+      "must",
+      "shall",
+      "should",
+      "may",
+      "required",
+      "optional"
     ]
   }
 }
