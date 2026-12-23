@@ -39,119 +39,6 @@ def _load_schema() -> Dict[str, Any]:
 _SCHEMA = _load_schema()
 
 
-def _has_verb_predicate(text: str) -> bool:
-    """
-    Heuristic: determine if text contains a verb/predicate.
-
-    Returns True if text contains:
-    - Common auxiliary/modal verbs (is, are, was, were, has, have, had, do, does, did,
-      can, could, will, would, should, must, may, might, shall)
-    - Common verbs (be, have, do, go, get, make, take, know, give, come, use, find, tell,
-      work, call, try, ask, need, feel, become, leave, put, mean, seem, help, talk, turn,
-      start, show, hear, play, run, move, like, live, believe, hold, bring, begin, let,
-      provide, contain, validate, check, require, allow, enable, disable, perform,
-      support, expect, represent, implement, define, create, generate, produce, process,
-      handle, manage, control, maintain, update, remove, add, delete, modify, retrieve,
-      store, load, save, open, close, read, write, execute, return, throw, catch, pass,
-      fail, succeed, etc.)
-    - Words ending in -ed (past tense forms)
-    - Words ending in -ing (gerund/progressive forms)
-
-    Does NOT count bare noun phrases like "Configuration" or "Name".
-    """
-    if not text or not text.strip():
-        return False
-
-    # Strip surrounding ** if present (from bold markdown)
-    cleaned = text.strip()
-    if cleaned.startswith('**') and cleaned.endswith('**'):
-        cleaned = cleaned[2:-2].strip()
-
-    if not cleaned:
-        return False
-
-    # Common auxiliary and modal verbs
-    auxiliaries = {
-        'is', 'are', 'was', 'were', 'been', 'be',
-        'has', 'have', 'had',
-        'does', 'do', 'did',
-        'can', 'could', 'will', 'would', 'should', 'must', 'may', 'might', 'shall',
-    }
-
-    # Common content verbs (infinitive forms)
-    verbs = {
-        'go', 'get', 'make', 'take', 'know', 'give', 'come', 'use', 'find', 'tell',
-        'work', 'call', 'try', 'ask', 'need', 'feel', 'become', 'leave', 'put', 'mean',
-        'seem', 'help', 'talk', 'turn', 'start', 'show', 'hear', 'play', 'run', 'move',
-        'like', 'live', 'believe', 'hold', 'bring', 'begin', 'let', 'provide', 'contain',
-        'validate', 'check', 'require', 'allow', 'enable', 'disable', 'perform', 'support',
-        'expect', 'represent', 'implement', 'define', 'create', 'generate', 'produce',
-        'process', 'handle', 'manage', 'control', 'maintain', 'update', 'remove', 'add',
-        'delete', 'modify', 'retrieve', 'store', 'load', 'save', 'open', 'close',
-        'read', 'write', 'execute', 'return', 'throw', 'catch', 'pass', 'fail', 'succeed',
-        'resolve', 'render', 'emit', 'consume', 'accept', 'reject', 'parse', 'compute',
-        'apply', 'enforce', 'collect', 'gather', 'extract', 'combine', 'merge', 'split',
-        'build', 'develop', 'ship', 'test', 'verify', 'validate', 'inspect', 'audit',
-        'cover', 'fix', 'resolve', 'discover', 'investigate', 'determine', 'calculate',
-        'measure', 'record', 'track', 'flag', 'warn', 'report', 'document', 'explain',
-        'describe', 'analyze', 'examine', 'review', 'check', 'assess', 'evaluate',
-    }
-
-    # Split text into words
-    words = cleaned.split()
-
-    for word in words:
-        # Remove punctuation for comparison
-        word_stripped = word.rstrip('.,;:!?\'")').lower()
-
-        # Check for auxiliary verbs
-        if word_stripped in auxiliaries:
-            return True
-
-        # Check for common verbs (3rd person singular: adds, makes, validates, etc.)
-        if word_stripped[:-1] in verbs and word_stripped.endswith('s'):
-            return True
-
-        # Check for past tense (-ed)
-        if word_stripped.endswith('ed') and len(word_stripped) > 3:
-            return True
-
-        # Check for progressive (-ing)
-        if word_stripped.endswith('ing') and len(word_stripped) > 4:
-            return True
-
-        # Check infinitive forms
-        if word_stripped in verbs:
-            return True
-
-    return False
-
-
-def _is_summary(attr_text: str, child_text: str) -> bool:
-    """
-    Determine if a child's text is a near-verbatim restatement of the attribute.
-    A child is "summary" (excluded from emission) if it merely restates the parent
-    almost verbatim — use word overlap heuristic.
-
-    Returns True if >80% of words in child are present in attribute.
-    """
-    if not attr_text or not child_text:
-        return False
-
-    # Normalize both texts
-    attr_words = set(w.lower().rstrip('.,;:!?') for w in attr_text.split())
-    child_words = [w.lower().rstrip('.,;:!?') for w in child_text.split()]
-
-    if not child_words:
-        return False
-
-    # Count how many child words appear in attribute
-    overlap = sum(1 for w in child_words if w in attr_words)
-    overlap_ratio = overlap / len(child_words)
-
-    return overlap_ratio >= 0.8
-
-
 # ---------------------------------------------------------------------------
 # Qualifier detection: polarity and modality of one claim.
 #
@@ -318,6 +205,119 @@ def detect_modality(text: str) -> str:
     if permission or _DEONTIC.search(t):
         return 'deontic_hedge'
     return 'assertion'
+
+
+def _has_verb_predicate(text: str) -> bool:
+    """
+    Heuristic: determine if text contains a verb/predicate.
+
+    Returns True if text contains:
+    - Common auxiliary/modal verbs (is, are, was, were, has, have, had, do, does, did,
+      can, could, will, would, should, must, may, might, shall)
+    - Common verbs (be, have, do, go, get, make, take, know, give, come, use, find, tell,
+      work, call, try, ask, need, feel, become, leave, put, mean, seem, help, talk, turn,
+      start, show, hear, play, run, move, like, live, believe, hold, bring, begin, let,
+      provide, contain, validate, check, require, allow, enable, disable, perform,
+      support, expect, represent, implement, define, create, generate, produce, process,
+      handle, manage, control, maintain, update, remove, add, delete, modify, retrieve,
+      store, load, save, open, close, read, write, execute, return, throw, catch, pass,
+      fail, succeed, etc.)
+    - Words ending in -ed (past tense forms)
+    - Words ending in -ing (gerund/progressive forms)
+
+    Does NOT count bare noun phrases like "Configuration" or "Name".
+    """
+    if not text or not text.strip():
+        return False
+
+    # Strip surrounding ** if present (from bold markdown)
+    cleaned = text.strip()
+    if cleaned.startswith('**') and cleaned.endswith('**'):
+        cleaned = cleaned[2:-2].strip()
+
+    if not cleaned:
+        return False
+
+    # Common auxiliary and modal verbs
+    auxiliaries = {
+        'is', 'are', 'was', 'were', 'been', 'be',
+        'has', 'have', 'had',
+        'does', 'do', 'did',
+        'can', 'could', 'will', 'would', 'should', 'must', 'may', 'might', 'shall',
+    }
+
+    # Common content verbs (infinitive forms)
+    verbs = {
+        'go', 'get', 'make', 'take', 'know', 'give', 'come', 'use', 'find', 'tell',
+        'work', 'call', 'try', 'ask', 'need', 'feel', 'become', 'leave', 'put', 'mean',
+        'seem', 'help', 'talk', 'turn', 'start', 'show', 'hear', 'play', 'run', 'move',
+        'like', 'live', 'believe', 'hold', 'bring', 'begin', 'let', 'provide', 'contain',
+        'validate', 'check', 'require', 'allow', 'enable', 'disable', 'perform', 'support',
+        'expect', 'represent', 'implement', 'define', 'create', 'generate', 'produce',
+        'process', 'handle', 'manage', 'control', 'maintain', 'update', 'remove', 'add',
+        'delete', 'modify', 'retrieve', 'store', 'load', 'save', 'open', 'close',
+        'read', 'write', 'execute', 'return', 'throw', 'catch', 'pass', 'fail', 'succeed',
+        'resolve', 'render', 'emit', 'consume', 'accept', 'reject', 'parse', 'compute',
+        'apply', 'enforce', 'collect', 'gather', 'extract', 'combine', 'merge', 'split',
+        'build', 'develop', 'ship', 'test', 'verify', 'validate', 'inspect', 'audit',
+        'cover', 'fix', 'resolve', 'discover', 'investigate', 'determine', 'calculate',
+        'measure', 'record', 'track', 'flag', 'warn', 'report', 'document', 'explain',
+        'describe', 'analyze', 'examine', 'review', 'check', 'assess', 'evaluate',
+    }
+
+    # Split text into words
+    words = cleaned.split()
+
+    for word in words:
+        # Remove punctuation for comparison
+        word_stripped = word.rstrip('.,;:!?\'")').lower()
+
+        # Check for auxiliary verbs
+        if word_stripped in auxiliaries:
+            return True
+
+        # Check for common verbs (3rd person singular: adds, makes, validates, etc.)
+        if word_stripped[:-1] in verbs and word_stripped.endswith('s'):
+            return True
+
+        # Check for past tense (-ed)
+        if word_stripped.endswith('ed') and len(word_stripped) > 3:
+            return True
+
+        # Check for progressive (-ing)
+        if word_stripped.endswith('ing') and len(word_stripped) > 4:
+            return True
+
+        # Check infinitive forms
+        if word_stripped in verbs:
+            return True
+
+    return False
+
+
+def _is_summary(attr_text: str, child_text: str) -> bool:
+    """
+    Determine if a child's text is a near-verbatim restatement of the attribute.
+    A child is "summary" (excluded from emission) if it merely restates the parent
+    almost verbatim — use word overlap heuristic.
+
+    Returns True if >80% of words in child are present in attribute.
+    """
+    if not attr_text or not child_text:
+        return False
+
+    # Normalize both texts
+    attr_words = set(w.lower().rstrip('.,;:!?') for w in attr_text.split())
+    child_words = [w.lower().rstrip('.,;:!?') for w in child_text.split()]
+
+    if not child_words:
+        return False
+
+    # Count how many child words appear in attribute
+    overlap = sum(1 for w in child_words if w in attr_words)
+    overlap_ratio = overlap / len(child_words)
+
+    return overlap_ratio >= 0.8
 
 
 def _validate_record(record: Dict[str, Any]) -> List[str]:
