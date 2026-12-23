@@ -805,7 +805,8 @@ def lint_text(text: str, width: Optional[str] = None) -> List[Violation]:
         # Find connective words NOT inside quotes
         # Strategy: remove all quoted spans, then check for connective words
         t_no_quotes = re.sub(r'"[^"]*"', ' ', t)
-        t_no_quotes = re.sub(r"'[^']*'", ' ', t_no_quotes)
+        # An apostrophe inside a word ("don't") opens or closes no quote
+        t_no_quotes = re.sub(r"(?<!\w)'[^']*'(?!\w)", ' ', t_no_quotes)
 
         # Check for connective words: "because", "since", "so that"
         # These should be word-bounded to avoid matching inside longer words
