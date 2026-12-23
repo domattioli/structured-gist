@@ -31,7 +31,7 @@ def test_markdown_report_shows_the_per_mode_means():
         assert f"| {mode} | {means} |" in table
 
 
-@pytest.mark.parametrize("step", ["0", "-0.05", "nan"])
+@pytest.mark.parametrize("step", ["0", "-0.05", "nan", "1e-11", "1e-9"])
 def test_weight_sweep_refuses_a_step_that_never_ends(step):
     result = run("weight_sweep.py", "--report", REPORT, f"--step={step}", timeout=5)
     assert result.returncode == 2

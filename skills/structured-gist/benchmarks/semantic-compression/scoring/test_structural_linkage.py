@@ -45,6 +45,8 @@ def test_wrapped_text_that_ends_a_sentence_is_not_a_marker(tmp_path: Path) -> No
     II. Stir the
     mix. Then add logs, metrics,
     etc. and stop
+    III. Wait for the
+    CI. Then merge
 ```
 """,
         encoding="utf-8",
@@ -55,6 +57,7 @@ def test_wrapped_text_that_ends_a_sentence_is_not_a_marker(tmp_path: Path) -> No
         ("Recovery",),
         ("Recovery", "Wait for the restart. Then retry"),
         ("Recovery", "Stir the mix. Then add logs, metrics, etc. and stop"),
+        ("Recovery", "Wait for the CI. Then merge"),
     }
 
 
@@ -64,6 +67,8 @@ def test_roman_and_letter_markers() -> None:
         assert sl.marker_and_label(f"{numeral}. step") == ("ordinal", "step")
     assert sl.marker_and_label("B. peer") == ("nominal", "peer")
     assert sl.marker_and_label("b. peer") == ("nominal", "peer")
+    for word in ("CI", "ci", "IIX", "iix", "XL", "ok", "mix"):
+        assert sl.marker_and_label(f"{word}. Then merge") is None
 
 
 def test_real_corpus_has_11_renderings_and_expected_cause_chain_flags() -> None:

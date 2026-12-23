@@ -15,6 +15,7 @@ import sys
 from typing import Dict, Any, List, Tuple
 
 EPS = 1e-9
+MIN_STEP = 0.001
 
 
 def load_report(path: str) -> Dict[str, Any]:
@@ -191,7 +192,7 @@ def main():
     parser.add_argument('--report', type=str, default=None,
                        help='Path to comparison report (default: reports/comparison-v0.4.0.json in script dir)')
     parser.add_argument('--step', type=float, default=0.05,
-                       help='Weight grid step size (default 0.05)')
+                       help=f'Weight grid step size, at least {MIN_STEP} (default 0.05)')
     parser.add_argument('--band', type=float, default=0.05,
                        help='Verdict decision band size (default 0.05)')
     parser.add_argument('--json', action='store_true',
@@ -216,8 +217,9 @@ def main():
     paired_n = len(paired_ids)
 
     # Generate weight grid
-    if not args.step > 0:  # zero or less never reaches the end of the grid; also catches nan
-        parser.error(f'--step must be greater than 0, got {args.step}')
+    # Zero, or a step the grid's rounding drops, never reaches the end. "not" also catches nan.
+    if not args.step >= MIN_STEP:
+        parser.error(f'--step must be at least {MIN_STEP}, got {args.step}')
     triples = generate_weight_grid(args.step)
 
     # Sweep and compute
