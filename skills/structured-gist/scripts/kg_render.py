@@ -300,6 +300,14 @@ def _wrap_text(text: str, indent: str, max_width: int = 64, marker_len: int = 0)
     return lines, True
 
 
+def _one_line(text: str) -> str:
+    """
+    Join a node's text with single spaces, as wrapping does for long text. A
+    line break left in a short text would start a new outline line.
+    """
+    return ' '.join(text.split())
+
+
 def _emit_marker(depth: int, seq_num: int, is_ordered: bool) -> str:
     """
     Generate marker for a child based on depth and sequence.
@@ -419,7 +427,7 @@ def render(graph: dict, level: str = 'standard') -> str:
             return
 
         node_type = node.get('type')
-        text = node.get('text', '')
+        text = _one_line(node.get('text', ''))
         _unused_depth = depths[node_id]
 
         # Generate marker
@@ -471,7 +479,7 @@ def render(graph: dict, level: str = 'standard') -> str:
         if not node:
             return
 
-        text = node.get('text', '')
+        text = _one_line(node.get('text', ''))
         depth = depths[node_id]
         indent_str = ' ' * (indent_level * 4)
 
