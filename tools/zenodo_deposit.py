@@ -10,14 +10,19 @@ files with the built wheel and sdist, set metadata from .zenodo.json, publish. T
 comes from the environment only and is never printed. Exit 0 on publish or when the
 version already exists under the concept; exit 1 on any refusal.
 
-Refusals (nothing is published): version already under another concept (stray), no
-token, .zenodo.json version disagrees with the tag, no files in --dist, an API error.
+Refusals before anything changes on Zenodo: version already under another concept (stray),
+no token, .zenodo.json version or a file name in --dist disagrees with the tag, no files in
+--dist, newest record not under the concept, Zenodo query failed.
+
+An error after "new version" leaves a draft on Zenodo. The tool never deletes it: the FAIL
+line names the draft and says whether the publish request was already sent.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -57,7 +62,30 @@ def latest_record_id(fetch) -> str:
     hits = fetch({"q": f"conceptrecid:{CONCEPT_RECID}", "all_versions": "true", "sort": "mostrecent", "size": 1})
     if not hits:
         raise RuntimeError(f"no record under concept {CONCEPT_DOI}")
-    return str(hits[0]["id"])
+    parent = hits[0]
+    if str(parent.get("conceptrecid")) != CONCEPT_RECID and parent.get("conceptdoi") != CONCEPT_DOI:
+        raise RuntimeError(f"newest record {parent.get('id')} sits under concept {parent.get('conceptdoi')}, "
+                           f"want {CONCEPT_DOI}")
+    return str(parent["id"])
+
+
+def _built_version(version: str) -> str:
+    """Spell a tag version the way build tools do in file names: 0.5.0-beta.2 -> 0.5.0b2."""
+    short = {"alpha": "a", "beta": "b", "c": "rc", "pre": "rc", "preview": "rc"}
+    return re.sub(r"[-_.]?(alpha|a|beta|b|preview|pre|rc|c)[-_.]?(\d+)",
+                  lambda m: short.get(m[1], m[1]) + m[2], version.lower())
+
+
+def release_files(dist: Path, version: str) -> list[Path]:
+    """The wheel and sdist of this version. A leftover file of another version is a refusal."""
+    files = sorted(p for p in dist.iterdir() if p.suffix in (".whl", ".gz") and p.is_file())
+    if not files:
+        raise RuntimeError(f"no wheel or sdist in {dist}")
+    want = _built_version(version)
+    wrong = [p.name for p in files if want not in p.name.removesuffix(".tar.gz").split("-")[1:2]]
+    if wrong:
+        raise RuntimeError(f"{dist} holds files that are not version {want}: {', '.join(wrong)}")
+    return files
 
 
 def load_metadata(zenodo_json: Path, version: str) -> dict:
@@ -74,29 +102,43 @@ def _today() -> str:
     return _dt.date.today().isoformat()
 
 
+def _describe(exc: Exception) -> str:
+    """A bare KeyError or IncompleteRead message says nothing without its type."""
+    return str(exc) if isinstance(exc, RuntimeError) else f"{type(exc).__name__}: {exc}"
+
+
 def deposit(version: str, dist: Path, zenodo_json: Path, api: Api, fetch, log=print) -> str:
     """Publish version under the concept. Returns the new record URL."""
-    files = sorted(p for p in dist.iterdir() if p.suffix in (".whl", ".gz") and p.is_file())
-    if not files:
-        raise RuntimeError(f"no wheel or sdist in {dist}")
+    files = release_files(dist, version)
     meta = load_metadata(zenodo_json, version)
     parent = latest_record_id(fetch)
     log(f"new version of record {parent} under {CONCEPT_DOI}")
     nv = api.call("POST", f"{API}/deposit/depositions/{parent}/actions/newversion")
     draft_url = nv["links"]["latest_draft"]
-    draft = api.call("GET", draft_url)
-    if draft.get("conceptrecid") and str(draft["conceptrecid"]) != CONCEPT_RECID:
-        raise RuntimeError(f"draft {draft.get('id')} sits under concept {draft['conceptrecid']}, want {CONCEPT_RECID}")
-    for f in draft.get("files", []):
-        api.call("DELETE", f"{draft_url}/files/{f['id']}")
-        log(f"removed inherited file {f['filename']}")
-    bucket = draft["links"]["bucket"]
-    for path in files:
-        api.call("PUT", f"{bucket}/{path.name}", body=path.read_bytes(), raw=True)
-        log(f"uploaded {path.name} ({path.stat().st_size} bytes)")
-    api.call("PUT", draft_url, body={"metadata": meta})
-    log(f"metadata set: version {meta['version']}, license {meta.get('license')}")
-    pub = api.call("POST", f"{draft_url}/actions/publish")
+    publish_sent = False
+    try:
+        draft = api.call("GET", draft_url)
+        if draft.get("conceptrecid") and str(draft["conceptrecid"]) != CONCEPT_RECID:
+            raise RuntimeError(f"draft {draft.get('id')} sits under concept {draft['conceptrecid']}, "
+                               f"want {CONCEPT_RECID}")
+        for f in draft.get("files", []):
+            api.call("DELETE", f"{draft_url}/files/{f['id']}")
+            log(f"removed inherited file {f['filename']}")
+        bucket = draft["links"]["bucket"]
+        for path in files:
+            api.call("PUT", f"{bucket}/{path.name}", body=path.read_bytes(), raw=True)
+            log(f"uploaded {path.name} ({path.stat().st_size} bytes)")
+        api.call("PUT", draft_url, body={"metadata": meta})
+        log(f"metadata set: version {meta['version']}, license {meta.get('license')}")
+        publish_sent = True
+        pub = api.call("POST", f"{draft_url}/actions/publish")
+    except Exception as exc:
+        if publish_sent:
+            state = (f"The publish request for {draft_url} was sent, so the DOI may exist. "
+                     "Look at the record on Zenodo before any retry")
+        else:
+            state = f"Nothing was published. A draft is left on Zenodo: {draft_url}. Delete it there before a retry"
+        raise RuntimeError(f"{_describe(exc)}. {state}") from exc
     if pub.get("conceptdoi") != CONCEPT_DOI:
         raise RuntimeError(f"published record {pub.get('id')} has conceptdoi {pub.get('conceptdoi')}, want {CONCEPT_DOI}")
     return pub.get("links", {}).get("record_html") or pub.get("links", {}).get("html") or str(pub.get("id"))
@@ -113,22 +155,34 @@ def main(argv=None, api_factory=Api, fetch=None, env=None) -> int:
     args = ap.parse_args(argv)
     version = args.version.strip().lstrip("v")
 
-    status, msg = check_once(version, fetch)
+    try:
+        status, msg = check_once(version, fetch)
+    except Exception as exc:  # the record may exist, so never go on to publish
+        print(f"FAIL: Zenodo pre-check failed, nothing was changed: {_describe(exc)}", file=sys.stderr)
+        return 1
     print(f"pre-check: {status}: {msg}")
     if status == "ok":
         return 0
     if status == "stray":
         print(f"FAIL: {msg}", file=sys.stderr)
         return 1
-    token = env.get("ZENODO_TOKEN", "")
+    # A pasted secret often ends in a newline. http.client rejects such a header and
+    # quotes the whole value in its error, so strip here and mask the token below.
+    token = env.get("ZENODO_TOKEN", "").strip()
     if not token:
         print("FAIL: ZENODO_TOKEN is not set; add the repository secret or deposit by hand (CONTRIBUTING.md)",
               file=sys.stderr)
         return 1
+    if len(token.split()) > 1:
+        print("FAIL: ZENODO_TOKEN holds whitespace; set the repository secret again", file=sys.stderr)
+        return 1
     try:
         url = deposit(version, Path(args.dist), Path(args.zenodo_json), api_factory(token), fetch)
-    except (RuntimeError, OSError, KeyError, ValueError) as exc:
-        print(f"FAIL: {exc}", file=sys.stderr)
+    except Exception as exc:
+        text = _describe(exc)
+        if len(token) >= 8:  # masking a shorter one would only garble the message; real tokens are longer
+            text = text.replace(token, "***")
+        print(f"FAIL: {text}", file=sys.stderr)
         return 1
     print(f"published {version} under {CONCEPT_DOI}: {url}")
     return 0

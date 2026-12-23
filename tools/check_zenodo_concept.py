@@ -18,6 +18,7 @@ import urllib.request
 CONCEPT_RECID = "22670068"
 CONCEPT_DOI = "10.5281/zenodo.22670068"
 API = "https://zenodo.org/api/records"
+PAGE_SIZE = 25
 
 
 def _get(params: dict) -> list:
@@ -31,15 +32,28 @@ def _version(hit: dict) -> str:
     return str(hit.get("metadata", {}).get("version", "")).strip().lstrip("v")
 
 
+def _concept_records(fetch):
+    """Yield every record under the concept. One page is not enough: a version missed on
+    page 2 looks "missing", and the deposit tool would then publish it a second time."""
+    page = 1
+    while True:
+        hits = fetch({"q": f"conceptrecid:{CONCEPT_RECID}", "all_versions": "true",
+                      "size": PAGE_SIZE, "page": page})
+        yield from hits
+        if len(hits) < PAGE_SIZE:
+            return
+        page += 1
+
+
 def check_once(version: str, fetch=_get) -> tuple[str, str]:
     """Return (status, message). status: ok, stray, missing."""
     version = version.strip().lstrip("v")
-    for hit in fetch({"q": f"conceptrecid:{CONCEPT_RECID}", "all_versions": "true", "size": 25}):
+    for hit in _concept_records(fetch):
         if _version(hit) == version:
             if hit.get("conceptdoi") != CONCEPT_DOI:
                 return "stray", f"record {hit.get('id')} has conceptdoi {hit.get('conceptdoi')}, want {CONCEPT_DOI}"
             return "ok", f"record {hit.get('id')} version {version} under {CONCEPT_DOI}"
-    for hit in fetch({"q": "title:structured-gist", "all_versions": "true", "sort": "mostrecent", "size": 25}):
+    for hit in fetch({"q": "title:structured-gist", "all_versions": "true", "sort": "mostrecent", "size": PAGE_SIZE}):
         if _version(hit) == version and str(hit.get("conceptrecid")) != CONCEPT_RECID:
             return "stray", (f"record {hit.get('id')} version {version} sits under concept "
                              f"{hit.get('conceptdoi')}, not {CONCEPT_DOI}; see CONTRIBUTING.md")

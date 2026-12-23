@@ -34,6 +34,17 @@ class ZenodoConceptCheckTests(unittest.TestCase):
     def test_version_under_concept_passes(self):
         self.assertEqual(z.check_once("v0.10.0", fake([GOOD], []))[0], "ok")
 
+    def test_version_on_a_later_page_is_found(self):
+        records = [{**GOOD, "id": n, "metadata": {"version": f"1.{n}.0"}} for n in range(60)]
+
+        def paged(params):
+            if not params["q"].startswith("conceptrecid:"):
+                return []
+            size, page = params["size"], params.get("page", 1)
+            return records[(page - 1) * size:page * size]
+        self.assertEqual(z.check_once("1.59.0", paged)[0], "ok")
+        self.assertEqual(z.check_once("1.60.0", paged)[0], "missing")
+
     def test_stray_concept_fails_at_once(self):
         self.assertEqual(z.check_once("0.11.0", fake([GOOD], [STRAY]))[0], "stray")
         rc, sleeps = run(["0.11.0", "--attempts", "5"], fake([GOOD], [STRAY]))
