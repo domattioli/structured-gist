@@ -152,6 +152,174 @@ def _is_summary(attr_text: str, child_text: str) -> bool:
     return overlap_ratio >= 0.8
 
 
+# ---------------------------------------------------------------------------
+# Qualifier detection: polarity and modality of one claim.
+#
+# Lexical and deterministic, tuned for precision over recall. The rules and
+# their known limits are documented in README.md `## Modality and polarity`.
+# ---------------------------------------------------------------------------
+
+# Cue-word boundaries. A hyphen, slash or path dot also joins a word, so
+# "not-null", "yes/no" and "not.md" hold no cue.
+_W = r'(?<![\w/-])'
+_E = r'(?![\w/-]|\.\w)'
+_BE = r"(?:is|are|was|were|be|been|being|remains?|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)"
+_ADV = r'(?:(?:not|also|only|still|always|now|currently|no longer|strictly|explicitly|technically)\s+)*'
+
+# Stand-in for a masked code span, quotation or URL: keeps the sentence shape.
+_MASK = ' X '
+
+_CODE_SPAN = re.compile(r'(`+)[^`]+?\1')
+# A closing comma or full stop inside the quotes belongs to the sentence.
+_QUOTED = re.compile(r'"[^"]*?([.,;:]?)"|“[^”]*?([.,;:]?)”|(?<!\w)[\'‘][^\'’]+?([.,;:]?)[\'’](?!\w)')
+_WHOLE_QUOTE = re.compile(r'^["“]([^"“”]+)["”]\.?$')
+_URL = re.compile(r'\b\w+://\S+')
+_EMPHASIS = re.compile(r'\*+|(?<!\w)_+|_+(?!\w)')
+# One- and two-word parentheticals are terse qualifiers (SKILL.md R9) and
+# stay; a longer one is an aside, not the claim.
+_ASIDE = re.compile(r'\(\s*[^\s()]+(?:\s+[^\s()]+){2,}\s*\)')
+# Subordinate clauses state a condition, a reason or a property of some noun,
+# not the claim. Each runs to the next clause punctuation. "that" opens one
+# only when a verb follows directly ("a flag that must be set"); after a verb
+# it opens the claim's own content ("shows that X is not needed"). A question
+# word that opens the claim is its subject ("which name wins is not settled").
+_SUBORDINATE = re.compile(
+    r'(?!^(?:whether|where|why|how|who|whose|which)\b)' + _W
+    + r'(?:if|unless|when|whenever|while|whereas|because|since|although|though|until'
+    r'|whether|where|why|how|who|whom|whose|which|so that'
+    r'|(?<=, )as(?=\s+(?:the|it|its|this|they|there|we)\b)'
+    r"|that(?=\s+(?:is|are|was|were|has|have|had|do|does|did|can|could|will|would|must|should"
+    r"|shall|may|might|never|no longer|cannot|seems?|appears?|\w+n['’]t)\b))"
+    + _E + r'(?:[^,;:.()—–]|\.(?=\S))*',
+    re.IGNORECASE)
+
+_NEGATION = re.compile(
+    r"\b\w+n['’]t\b|"
+    + _W + r'(?:not|never|no|cannot|none|nothing|nobody|nowhere|neither|nor|without)' + _E,
+    re.IGNORECASE)
+# Uses of those words that do not negate the claim. Removed before the
+# negation test.
+_NOT_NEGATION = re.compile('|'.join([
+    # "not only fast", "no more than 5", "no doubt", "none other than"
+    _W + r'not\s+(?:only|just|merely|simply|solely|least)' + _E,
+    _W + r'(?:not|no)\s+(?:more|less|fewer|greater|longer|later|earlier|sooner)\s+than' + _E,
+    _W + r'no\s+(?:doubt|matter)' + _E,
+    _W + r'(?:none\s+other\s+than|nothing\s+but)' + _E,
+    # "No. 3", "No 3", "no. #3"
+    _W + r'no\.?\s*#?\d',
+    # "yes or no", "ready or not"
+    _W + r'or\s+(?:not|no)' + _E,
+    # Contrast on one phrase: "uses the API, not the CLI", "beats X but not Y",
+    # "sent by post, never by email". A predicate after the comma stays: "not
+    # yet", "not scheduled", "not reusable".
+    r',\s*(?:(?:and|but)\s+)?not' + _E + r'(?!\s+(?:yet|(?:\w+ly\s+)?[\w-]*(?:[^\We]ed|able|ible))\b)',
+    _W + r'but\s+not' + _E + r'(?!\s+yet\b)',
+    r'[,—–-]\s*never\s+(?:a|an|the|as|at|by|for|from|in|on|through|to|via|with)' + _E,
+]), re.IGNORECASE)
+# "without X" / "with no X" qualifies how something runs. It is the claim's
+# own negation only as the predicate: right after a form of "be", or as a
+# whole fragment ("without approval") with no main clause after a comma.
+_WITHOUT = re.compile(_W + r'(?:without|with\s+no)' + _E, re.IGNORECASE)
+_WITHOUT_PREDICATE = re.compile(
+    r'^\s*(?:without|with\s+no)\b[^,;:]*$|\b' + _BE + r'\s+' + _ADV + r'(?:without|with\s+no)\b',
+    re.IGNORECASE)
+
+_EPISTEMIC = re.compile('|'.join([
+    _W + r'(?:might|maybe|perhaps|possibly|probably|presumably|apparently|seemingly|supposedly'
+    r'|reportedly|allegedly|potentially|tentatively|unlikely|unconfirmed|unverified|uncertain'
+    r'|unclear)' + _E,
+    # "equally likely" and "as likely as" state a probability, not a doubt.
+    r'(?<!equally )(?<!as )(?<!how )' + _W + r'likely' + _E,
+    # "could not" and "never could" are past inability.
+    r'(?<!never )' + _W + r'could' + _E + r'(?!\s+(?:not|never)\b)',
+    _W + r'(?:appear(?:s|ed)?\s+to|seem(?:s|ed)?)' + _E,
+    _W + r'possible\s+that' + _E + r'|\(\s*possible\s*\)',
+    r'\b' + _BE + r'\s+' + _ADV + r'(?:(?:widely|generally)\s+)?(?:believed|assumed|thought|presumed|suspected|unknown)' + _E,
+    r"(?:" + _W + r"not|n['’]t)\s+(?:(?:yet|been|fully|entirely)\s+)*(?:confirmed|verified|certain|sure|clear|known)" + _E,
+    _W + r'(?:I|we)\s+(?:think|believe|suspect|assume|guess)' + _E,
+]), re.IGNORECASE)
+
+_DEONTIC = re.compile('|'.join([
+    _W + r'(?:must|shall|ought\s+to|mandatory|obligatory|optionally)' + _E,
+    # "Should the job fail, retry" is a condition.
+    r'(?!^\s*should\s+(?:the|a|an|any|this|that|it|you|we)\b)' + _W + r'should' + _E,
+    # "the need to X" is a noun; "have to do with" is a relation.
+    r'(?<!the )(?<!a )(?<!any )(?<!no )' + _W + r'needs?\s+to' + _E,
+    _W + r'(?:has|have)\s+to' + _E + r'(?!\s+do\s+with\b)',
+    # Participles count as predicates or terse labels only: "is required",
+    # "Node 18 required", "optional cache". "The fix required two commits" and
+    # "all required fields" are plain assertions.
+    r'\b' + _BE + r'\s+' + _ADV
+    + r'(?:required|optional|recommended|allowed|permitted|forbidden|prohibited)' + _E,
+    _W + r'(?:required|optional|recommended|forbidden|prohibited|(?:not|never)\s+(?:allowed|permitted))'
+    r'\s*(?=$|[,;:.)—–])',
+    r'^\s*(?:optional|recommended|forbidden|prohibited)' + _E,
+]), re.IGNORECASE)
+
+# `may` is either word. MAY in capitals is the RFC 2119 permission. In lower
+# case it is a possibility, unless the frame grants permission: "may only",
+# "may be omitted", or a person or role followed by an action verb.
+_MAY_CAPS = re.compile(_W + r'MAY' + _E)
+_MAY = re.compile(_W + r'may' + _E)
+# "May" can only be the verb at the start of a sentence. There it is still a
+# month or a name before a number, a capital, or a verb in -s ("May asks").
+_MAY_INITIAL = re.compile(
+    r'(?:^|[.;:]\s+)\s*May(?=\s+[a-z])(?!\s+(?:\w+ly\s+)?\w*[^su\W]s\b)')
+_MAY_PERMISSION = re.compile(
+    _W + r'(?:may\s+only\b'
+    r'|may\s+(?:not\s+)?be\s+(?:used|omitted|skipped|reused|merged|edited|run|called|set|passed'
+    r'|left|overridden|shared|copied|dropped|removed|added)\b'
+    r'|(?:you|anyone|(?:user|caller|operator|contributor|participant|member|author|agent|admin'
+    r'|reviewer|client|maintainer|employee)s?)\s+may\s+(?:not\s+)?'
+    r'(?!(?:not|also|still|even|be|have|need|want|feel|find|see|know|experience|notice|lose|fail|depend)\b))',
+    re.IGNORECASE)
+
+
+def _claim_clauses(text: str) -> str:
+    """
+    Return the claim's own clauses: code spans, quotations and URLs replaced
+    by a stand-in, emphasis marks dropped, asides and subordinate clauses cut.
+    """
+    t = text.strip()
+    whole = _WHOLE_QUOTE.match(_EMPHASIS.sub('', t))
+    if whole:
+        t = whole.group(1)
+    t = _CODE_SPAN.sub(_MASK, t)
+    t = _QUOTED.sub(lambda m: _MASK.rstrip() + (m.group(1) or m.group(2) or m.group(3) or '') + ' ', t)
+    t = _URL.sub(_MASK, t)
+    t = _EMPHASIS.sub('', t)
+    t = _ASIDE.sub(' ', t)
+    t = _SUBORDINATE.sub(' ', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def detect_polarity(text: str) -> str:
+    """'negative' when an independent clause of the claim is negated, else 'affirmative'."""
+    t = _claim_clauses(text)
+    if _WITHOUT_PREDICATE.search(t):
+        return 'negative'
+    t = _NOT_NEGATION.sub(' ', _WITHOUT.sub(' ', t))
+    return 'negative' if _NEGATION.search(t) else 'affirmative'
+
+
+def detect_modality(text: str) -> str:
+    """
+    'epistemic_hedge', 'deontic_hedge' or 'assertion'.
+
+    Precedence when a claim holds both: epistemic. In "deploys should
+    probably wait" the doubt covers the obligation, and reporting a guess as
+    a rule is the worse error.
+    """
+    t = _claim_clauses(text)
+    permission = bool(_MAY_CAPS.search(t) or _MAY_PERMISSION.search(t))
+    possibility = not permission and bool(_MAY.search(t) or _MAY_INITIAL.search(t))
+    if possibility or _EPISTEMIC.search(t):
+        return 'epistemic_hedge'
+    if permission or _DEONTIC.search(t):
+        return 'deontic_hedge'
+    return 'assertion'
+
+
 def _validate_record(record: Dict[str, Any]) -> List[str]:
     """
     Validate a claim record against the schema.
@@ -326,8 +494,8 @@ def render_claim_list(outline_text: str) -> str:
         if should_emit and claim_text:
             record = {
                 'claim': claim_text,
-                'modality': 'assertion',  # Default; could be enhanced with hedge detection
-                'polarity': 'affirmative',  # Default; could be enhanced with negation detection
+                'modality': detect_modality(claim_text),
+                'polarity': detect_polarity(claim_text),
                 'source_span': {
                     'start': char_offset,
                     'end': char_offset + len(claim_text),

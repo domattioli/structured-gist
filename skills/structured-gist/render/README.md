@@ -50,6 +50,19 @@ jsonl_output = render_claim_list(outline_text)
   - The attribute has a non-summary `↪` child. In this case, the child's content is emitted as the claim, not the attribute's own text. A child is "non-summary" if it is not a near-verbatim restatement (>80% word overlap indicates summary).
 - **Concept nodes** (`-` family, `dash`): NEVER emit a record, regardless of their text.
 
+**Modality and polarity** (FR-018b):
+
+Both values come from cue words, matched on word boundaries by fixed rules in `claim_list.py`. There is no model call. The rules prefer a missed cue over a false one.
+
+Before matching, the renderer drops everything that is not the claim itself: code spans, quoted strings, URLs, parentheticals of three or more words, and subordinate clauses (`if`, `when`, `because`, `which`, `that` before a verb, and similar). A claim that is one whole quotation is read through its quotes. The `claim` field always keeps the original text.
+
+- `polarity` is `negative` when an independent clause of the claim is negated: `not`, `n't`, `never`, `no`, `cannot`, `none`, `nothing`, `neither`, `nor`. These stay `affirmative`: "not only", "no more than", "No. 3", "yes or no", and a contrast such as "the API, not the CLI". `without` and `with no` count only as the predicate ("is without power") or as a whole fragment ("without approval").
+- `modality` is `epistemic_hedge` for doubt (`likely`, `might`, `could`, `probably`, `unconfirmed`, `appears to`, ...) and `deontic_hedge` for obligation or permission (`must`, `shall`, `should`, `needs to`, `is required`, `optional`, ...). `required` and `optional` count as predicates or short labels, so "the fix required two commits" and "all required fields" are assertions.
+- `may` is ambiguous. `MAY` in capitals is permission (`deontic_hedge`). Lower-case `may` is possibility (`epistemic_hedge`), except where the wording grants permission: "may only", "may be omitted", or a person or role before an action verb ("users may skip"). `May` as a month or a name is neither.
+- A claim that holds both kinds is `epistemic_hedge`: in "deploys should probably wait" the doubt covers the obligation.
+
+Known limits: negation carried by a verb or prefix ("fails to", "lacks", "unable") reads as `affirmative`. A bare command ("Do not deploy") is a negative `assertion`, since it holds no modal word. Approximators ("about", "roughly") are not hedges here. A claim that joins several facts gets one value for all of them.
+
 **Derived View** (FR-020):
 
 The claim-list target is a **derived view** of the existing outline tree — it reuses the parser from `lint_outline.py` rather than implementing its own independent prose parser. This ensures consistency: any change to outline parsing automatically propagates to claim-list output.
@@ -78,7 +91,7 @@ Defines required fields, types, and legal enum values for both `modality` and `p
 
 Run claim-list-specific tests:
 ```bash
-python3 -m pytest skills/structured-gist/render/test_claim_list.py -v
+python3 -m pytest skills/structured-gist/render -v
 ```
 
 Fixture sweep (SC-005):

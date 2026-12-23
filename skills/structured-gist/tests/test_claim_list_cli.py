@@ -47,3 +47,19 @@ def test_stdin_round_trip_one_record():
     lines = [l for l in result.stdout.splitlines() if l.strip()]
     assert len(lines) == 1, result.stdout
     json.loads(lines[0])
+
+
+def test_cli_reports_modality_and_polarity():
+    """Every record used to say assertion/affirmative, whatever the claim said."""
+    outline = (
+        "```text\n- Release\n    ↪ Registrar is likely Squarespace.\n"
+        "    ↪ Deploys must not run on Friday.\n    ↪ The cron ran.\n```\n"
+    )
+    result = _run([], stdin=outline)
+    assert result.returncode == 0, result.stderr
+    got = [(r["modality"], r["polarity"]) for r in map(json.loads, result.stdout.splitlines())]
+    assert got == [
+        ("epistemic_hedge", "affirmative"),
+        ("deontic_hedge", "negative"),
+        ("assertion", "affirmative"),
+    ]
