@@ -216,6 +216,8 @@ def main():
     paired_n = len(paired_ids)
 
     # Generate weight grid
+    if not args.step > 0:  # zero or less never reaches the end of the grid; also catches nan
+        parser.error(f'--step must be greater than 0, got {args.step}')
     triples = generate_weight_grid(args.step)
 
     # Sweep and compute
