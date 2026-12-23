@@ -804,7 +804,7 @@ class TestTabIndent:
     @pytest.mark.parametrize('child, rules', [
         ('\tI. Build', []),
         ('\ta. Build', ['R1']),
-        ('\t\ti. Build', ['R2']),
+        ('\tI. Build\n\t\t\ti. Test', ['R2']),
         ('\t• Build', ['R1']),
     ])
     def test_block_mode(self, child, rules):
