@@ -33,12 +33,15 @@ import re
 import unicodedata
 from typing import List
 
-_CODE_SPAN = re.compile(r"`([^`]*)`")
+# A code span on one line, closed by as many backticks as open it. A stray
+# backtick or a ``` fence must not turn the text up to the next backtick, lines
+# later, into "code" with literal asterisks.
+_CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 # An emphasis mark touches the text it marks. Without that rule "3 * 4 and
 # 5 * 2", a "* item" bullet list or "a*b*c" lose their asterisks, and a copied
 # clause no longer matches its source. Bold may hold italic: **a *b* c**.
 _BOLD = re.compile(r"\*\*(?!\s)((?:(?!\*\*).)+?)(?<!\s)\*\*", re.S)
-_ITALIC = re.compile(r"(?<![\w*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\w*])")
+_ITALIC = re.compile(r"(?<!\w)\*(?!\s)([^*]+)(?<!\s)\*")
 _STRIKE = re.compile(r"~~([^~]+)~~")
 _UNDERLINE = re.compile(r"</?u>")
 _MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!])")
@@ -69,8 +72,9 @@ _QUOTE_MAP = str.maketrans({
 # Deliberately excludes hyphen/dash and slash: a leading/trailing "-" can be
 # part of a negative number or a genuine token, and "/" is often load-
 # bearing in a path. See WORDING_FIDELITY_FINDINGS.md "Why hyphens are not
-# in the punctuation-strip set".
-_EDGE_PUNCT = ".,;:!?()[]{}\"'"
+# in the punctuation-strip set". "*" is in it because a clause that starts or
+# ends inside bold text ("**Keep all. Delete none.**") carries half of a pair.
+_EDGE_PUNCT = ".,;:!?()[]{}\"'*"
 
 
 def normalize(text: str) -> str:
@@ -80,7 +84,8 @@ def normalize(text: str) -> str:
     if not text:
         return ""
     s = unicodedata.normalize("NFC", text).translate(_QUOTE_MAP)
-    s = _CODE_SPAN.sub(lambda m: m[1].translate(_HIDE), s)  # `x` -> x
+    s = _CODE_SPAN.sub(lambda m: m[0].translate(_HIDE), s)
+    s = s.replace("`", "")             # `x` -> x, fences too
     s = _ESCAPED_STAR.sub("\x02", s)
     s = _BOLD.sub(r"\1", s)            # **x** -> x
     s = _ITALIC.sub(r"\1", s)          # *x* -> x
