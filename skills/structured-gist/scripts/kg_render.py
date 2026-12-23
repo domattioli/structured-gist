@@ -357,7 +357,7 @@ def render(graph: dict, level: str = 'standard') -> str:
 
     # Traverse and render
     lines = []
-    line_nodes = []  # node ID behind each entry of lines
+    line_nodes = []  # node IDs in render order; the linter counts a wrapped node as one line
 
     def render_children(node_id: str, indent_level: int) -> None:
         """Render children of a node in the specified order."""
@@ -468,7 +468,7 @@ def render(graph: dict, level: str = 'standard') -> str:
                         for cont_line in wrapped[1:]:
                             lines.append(indent_str + cont_line)
 
-        line_nodes.extend([node_id] * (len(lines) - len(line_nodes)))
+        line_nodes.append(node_id)
 
         # Render children (all node types)
         render_children(node_id, indent_level + 1)
@@ -505,7 +505,7 @@ def render(graph: dict, level: str = 'standard') -> str:
                 for cont_line in wrapped[1:]:
                     lines.append(indent_str + cont_line)
 
-        line_nodes.extend([node_id] * (len(lines) - len(line_nodes)))
+        line_nodes.append(node_id)
 
         # Render children of this part
         render_children(node_id, indent_level + 1)
