@@ -9,11 +9,6 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
-  echo "FATAL: not in a git repo"
-  exit 1
-}
-
 cd "$SCRIPT_DIR" || exit 1
 
 python3 run.py --lane judged
