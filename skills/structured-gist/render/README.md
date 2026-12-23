@@ -45,7 +45,7 @@ jsonl_output = render_claim_list(outline_text)
 
 - **Explanation nodes** (`↪` family, `arrow`): ALWAYS emit a record from their own text.
 - **Enumerator nodes** (`I.`, `A.`, `i.`, `a.` families): ALWAYS emit a record from their own text.
-- **Attribute nodes** (`▸` family): Emit ONLY if the attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.). A bare label emits nothing. Its `↪` child carries the claim and emits it once, with the attribute as `parent_id`.
+- **Attribute nodes** (`▸` family): Emit ONLY if the attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.). A bare label emits nothing. One word is always a label ("Observed", "Timing"), and so are the preset branch names "Needs operator" and "Open questions". Its `↪` child carries the claim and emits it once, with the attribute as `parent_id`.
 - **Concept nodes** (`-` family, `dash`): NEVER emit a record, regardless of their text.
 
 **Derived View** (FR-020):

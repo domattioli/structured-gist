@@ -41,6 +41,11 @@ def _load_schema() -> Dict[str, Any]:
 _SCHEMA = _load_schema()
 
 
+# Branch names of the summary and report presets (SKILL.md) that hold a word
+# from the verb list below.
+_PRESET_LABELS = {'needs operator', 'open questions'}
+
+
 def _has_verb_predicate(text: str) -> bool:
     """
     Heuristic: determine if text contains a verb/predicate.
@@ -59,7 +64,9 @@ def _has_verb_predicate(text: str) -> bool:
     - Words ending in -ed (past tense forms)
     - Words ending in -ing (gerund/progressive forms)
 
-    Does NOT count bare noun phrases like "Configuration" or "Name".
+    Does NOT count bare noun phrases like "Configuration" or "Name", nor any
+    one-word text: "Observed", "Timing" and "Process" are labels, although the
+    word on its own could be a verb.
     """
     if not text or not text.strip():
         return False
@@ -69,7 +76,7 @@ def _has_verb_predicate(text: str) -> bool:
     if cleaned.startswith('**') and cleaned.endswith('**'):
         cleaned = cleaned[2:-2].strip()
 
-    if not cleaned:
+    if len(cleaned.split()) < 2 or cleaned.lower() in _PRESET_LABELS:
         return False
 
     # Common auxiliary and modal verbs
