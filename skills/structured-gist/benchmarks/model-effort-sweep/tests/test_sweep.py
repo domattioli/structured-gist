@@ -423,6 +423,24 @@ def test_score_build_end_to_end(cfg, tmp_path, gold):
     assert sweep["resolved"][CASE]["haiku-low"]["task_weighted_fact_retention"] == 1.0
 
 
+def test_score_without_runs_keeps_recorded_results(cfg_path, tmp_path):
+    args = ["--config", str(cfg_path), "--root", str(tmp_path)]
+    assert score.main(args) == 0  # nothing generated yet: empty tables
+    assert score.main(args) == 0
+    d = make_run(tmp_path)
+    assert score.main(args) == 0
+
+    def snapshot():
+        files = [tmp_path / "tiebreaks.json", *(tmp_path / "results").iterdir()]
+        return {p.name: p.read_bytes() for p in files}
+    before = snapshot()
+    (d / "standard.md").unlink()  # as in a fresh clone
+    with pytest.raises(SystemExit) as e:
+        score.main(args)
+    assert "no generated outline" in str(e.value)
+    assert snapshot() == before
+
+
 # ------------------------------------------------------------------ plot
 
 def sample_sweep():
