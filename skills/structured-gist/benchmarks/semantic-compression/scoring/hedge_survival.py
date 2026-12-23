@@ -14,8 +14,12 @@ state a hedge of the same kind?
      position in the source.
   3. Keep the hits whose claim is `retained` in judged/<tier>.json.
   4. A kept hit survives when the same term, or another term of the same
-     lexicon category, is anywhere in the outline.
+     lexicon category, is anywhere in the outline. A shorter term inside the
+     hit counts too: "likely" keeps the hedge of "it seems likely that".
   5. rate = survived / kept. No kept hits gives null, never 0 or 1.
+
+`hedge_survival_rate_counting_lost_claims` is the stricter second rate:
+survived / (kept + lost_with_claim).
 
 The epistemic axis (how sure) and the deontic axis (must / should / may) are
 resolved and reported separately and never summed.
@@ -31,9 +35,13 @@ the hedge may have been dropped from a claim that is still there.
 to `survived` is the same-category fallback, which on the deontic axis also
 accepts "may" for "must".
 
-The lexicon must be signed off first. Without `_status` "REVIEWED..." the
-scorer refuses; --allow-draft prints a marked draft to stdout and never
-writes a file.
+The lexicon must be signed off first: `_status` is "REVIEWED" or
+"REVIEWED YYYY-MM-DD", the latter with optional text after ":" or ".".
+Anything else is refused; --allow-draft prints a marked draft to stdout and
+never writes a file.
+
+A malformed gold or verdict file is named, the other cases are still scored,
+--out writes nothing and the exit code is 1.
 
 Usage:
     python3 hedge_survival.py [--case ID] [--out PATH]
@@ -46,9 +54,10 @@ import hashlib
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -65,6 +74,7 @@ AXES = ("epistemic", "deontic")
 CLAIM_STATUSES = ("retained", "partial", "mutated", "omitted")
 DRAFT_MARKER = "DRAFT LEXICON - sanity check only, not a result, do not publish"
 CONTEXT_CHARS = 40
+_REVIEWED = re.compile(r"REVIEWED(?: ([0-9]{4}-[0-9]{2}-[0-9]{2})(?:[:.](?: .*)?)?)?")
 
 
 class LexiconNotReviewed(RuntimeError):
@@ -83,12 +93,19 @@ class Lexicon:
 
     @property
     def draft(self) -> bool:
-        return not self.status.startswith("REVIEWED")
+        m = _REVIEWED.fullmatch(self.status)
+        if m and m.group(1):
+            try:
+                date.fromisoformat(m.group(1))
+            except ValueError:
+                return True
+        return m is None
 
 
 def load_lexicon(path: Path = LEXICON_PATH, allow_draft: bool = False) -> Lexicon:
     """Read and check the lexicon. Raises LexiconNotReviewed unless `_status`
-    starts with "REVIEWED" or the caller explicitly allows a draft."""
+    has one of the signed-off forms (see module docstring) or the caller
+    explicitly allows a draft."""
     raw = Path(path).read_bytes()
     data = json.loads(raw.decode("utf-8"))
     axes: Dict[str, Dict[str, List[str]]] = {axis: {} for axis in AXES}
@@ -105,7 +122,7 @@ def load_lexicon(path: Path = LEXICON_PATH, allow_draft: bool = False) -> Lexico
     lexicon = Lexicon(axes, str(data.get("_status", "")), hashlib.sha256(raw).hexdigest())
     if lexicon.draft and not allow_draft:
         raise LexiconNotReviewed(
-            f"{path}: _status is {lexicon.status[:40]!r}, not REVIEWED. "
+            f"{path}: _status is {lexicon.status[:40]!r}, not 'REVIEWED' or 'REVIEWED YYYY-MM-DD: ...'. "
             "The operator must sign off the lexicon before it scores a case."
         )
     return lexicon
@@ -135,9 +152,18 @@ _LITERAL = re.compile(
     r"(?:~|\.{1,2})?/[\w.-]\S*"            # /about, ./x, ~/x
     r"|[\w.-]*\.[\w-]+/\S*"               # host.tld/path
     r"|[\w-]+/\S*\.\w+"                   # dir/file.ext
-    r"|--[A-Za-z][\w-]*)"                  # --flag
-    r"|\bMay(?=\s+\d)|(?<=\d\s)May\b",    # the month
+    r"|--[A-Za-z][\w-]*)",                 # --flag
     re.S,
+)
+# The month (or a name): "May" with one capital, after a lower-case word, a
+# number or a word like "In", or before a number or another month. The verb
+# has that capital only at the start of a sentence or in a title.
+_MONTH_MAY = re.compile(
+    r"(?P<lead>(?<![\w'\u2019-])(?:[a-z]+|\d+(?:st|nd|rd|th)?"
+    r"|In|By|Of|Since|Until|Till|Before|After|During|From|Through|Last|Next|Early|Late|Every)"
+    r"(?:[ \t]+|[ \t]*\r?\n[ \t]*))May\b"
+    r"|\bMay(?=,?\s+\d|,?\s*(?:(?:and|or|to|through|until|[-\u2013/])\s*)?"
+    r"(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b)"
 )
 _MASKABLE = re.compile(r"</?u>|[^\W_]")
 
@@ -160,8 +186,9 @@ def _prepare(text: str, is_outline: bool = False) -> Prepared:
         text = _CODE_LABEL.sub(r"\1\2", _FENCE_LINE.sub("", text))
     text = _HYPHEN_WRAP.sub("-", text)
     text = _UNDERSCORE_EMPHASIS.sub(r"\2", text)
-    masked = text if is_outline else _FENCE_BLOCK.sub(_mask, text)
-    prepared = Prepared(normalize(text), normalize(_LITERAL.sub(_mask, masked)))
+    masked = _LITERAL.sub(_mask, text if is_outline else _FENCE_BLOCK.sub(_mask, text))
+    masked = _MONTH_MAY.sub(lambda m: (m.group("lead") or "") + "000", masked)
+    prepared = Prepared(normalize(text), normalize(masked))
     if len(prepared.plain) != len(prepared.prose):
         raise AssertionError("masking changed the text length; positions no longer match")
     return prepared
@@ -188,11 +215,13 @@ class Hit:
     end: int
     term: str
     categories: Tuple[str, ...]
+    inner: Tuple["Hit", ...] = ()  # shorter hits this one won over
 
 
 def find_hedges(prose: str, categories: Dict[str, List[str]]) -> List[Hit]:
     """Hedge hits of ONE axis in source order. Overlapping hits count once:
-    the longest term wins, then the leftmost."""
+    the longest term wins, then the leftmost. The winner remembers the others
+    as `inner`, because the outline may keep only that part of the phrase."""
     owners: Dict[str, List[str]] = {}
     for category, terms in categories.items():
         for term in terms:
@@ -204,7 +233,11 @@ def find_hedges(prose: str, categories: Dict[str, List[str]]) -> List[Hit]:
     ]
     kept: List[Hit] = []
     for hit in sorted(found, key=lambda h: (h.start - h.end, h.start)):
-        if all(hit.end <= k.start or k.end <= hit.start for k in kept):
+        for i, k in enumerate(kept):
+            if hit.start < k.end and k.start < hit.end:
+                kept[i] = replace(k, inner=k.inner + (hit,))
+                break
+        else:
             kept.append(hit)
     return sorted(kept, key=lambda h: h.start)
 
@@ -231,17 +264,29 @@ def locate_quotes(gold: dict, plain: str) -> Tuple[Dict[str, Tuple[int, int]], L
     return spans, missing, repeated
 
 
+def _covering_facts(hit: Hit, spans: Dict[str, Tuple[int, int]]) -> List[str]:
+    """Facts whose quote holds the whole hit, or a whole inner term of it: a
+    quote may start in the middle of "it seems likely that"."""
+    return [f for f, (a, b) in spans.items()
+            if any(a <= h.start and h.end <= b for h in (hit,) + hit.inner)]
+
+
 def _find_survivor(hit: Hit, categories: Dict[str, List[str]], outline: Prepared) -> Optional[dict]:
-    """The hit's own term in the outline, else the first other term of one of
-    its categories, else None."""
-    own = {hit.term: hit.categories[0]}
-    others = {t.lower(): c for c in hit.categories for t in categories[c] if t.lower() != hit.term}
-    for terms in (own, others):
-        for term, category in terms.items():
-            m = _term_pattern(term).search(outline.prose)
-            if m:
-                return {"term": term, "category": category, "same_term": terms is own,
-                        "context": _context(outline.plain, *m.span())}
+    """What keeps the hedge in the outline: the hit's own term, else another
+    term of one of its categories, else an inner term or one of that term's
+    categories, else None."""
+    def siblings(h: Hit) -> List[Tuple[str, str]]:
+        return [(t.lower(), c) for c in h.categories for t in categories[c] if t.lower() != h.term]
+
+    candidates = [("same_term", hit.term, hit.categories[0])]
+    candidates += [("same_category", t, c) for t, c in siblings(hit)]
+    for h in hit.inner:
+        candidates += [("inner_term", t, c) for t, c in [(h.term, h.categories[0])] + siblings(h)]
+    for matched_by, term, category in candidates:
+        m = _term_pattern(term).search(outline.prose)
+        if m:
+            return {"matched_by": matched_by, "matched_term": term, "matched_category": category,
+                    "matched_context": _context(outline.plain, *m.span())}
     return None
 
 
@@ -249,20 +294,48 @@ def _find_survivor(hit: Hit, categories: Dict[str, List[str]], outline: Prepared
 # Scoring
 # ---------------------------------------------------------------------------
 
+def _check_gold(gold: dict) -> None:
+    facts = gold.get("facts") if isinstance(gold, dict) else None
+    if not isinstance(facts, list) or not all(
+            isinstance(f, dict) and isinstance(f.get("id"), str) and f["id"] for f in facts):
+        raise ValueError("'facts' is not a list of objects with an id")
+    for fact in facts:
+        for key in ("source_quote", "attaches_to"):
+            if not isinstance(fact.get(key), (str, type(None))):
+                raise ValueError(f"fact {fact['id']!r}: {key} is not a string")
+    ids = [f["id"] for f in facts]
+    duplicates = sorted({i for i in ids if ids.count(i) > 1})
+    if duplicates:
+        raise ValueError(f"duplicate fact ids {duplicates}")
+
+
+def _check_verdicts(verdicts: Dict[str, dict]) -> None:
+    if not isinstance(verdicts, dict):
+        raise ValueError("'facts' is not an object of fact id -> verdict")
+    for fact_id, verdict in verdicts.items():
+        status = verdict.get("status") if isinstance(verdict, dict) else None
+        if status not in CLAIM_STATUSES:
+            raise ValueError(f"fact {fact_id!r}: status is {status!r}, not one of {CLAIM_STATUSES}")
+
+
 def _claim_status(fact_ids: List[str], verdicts: Dict[str, dict]) -> str:
     if not fact_ids:
         return "unbound"
     statuses = {verdicts[f]["status"] for f in fact_ids if f in verdicts}
-    unknown = statuses - set(CLAIM_STATUSES)
-    if unknown:
-        raise ValueError(f"unknown fact status {sorted(unknown)} for {fact_ids}")
     return next((s for s in CLAIM_STATUSES if s in statuses), "unjudged")
+
+
+def _rate(survived: int, hits: int) -> Optional[float]:
+    return round(survived / hits, 4) if hits else None
 
 
 def score_hedges(source_text: str, gold: dict, outline_text: str,
                  verdicts: Dict[str, dict], lexicon: Lexicon) -> dict:
     """Score one outline. `verdicts` is judged/<tier>.json[level]["facts"].
-    Pure function: reads and writes no file."""
+    Pure function: reads and writes no file. Raises ValueError on malformed
+    gold or verdicts."""
+    _check_gold(gold)
+    _check_verdicts(verdicts)
     source = _prepare(source_text)
     outline = _prepare(outline_text, is_outline=True)
     spans, missing, repeated = locate_quotes(gold, source.plain)
@@ -276,7 +349,7 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
         not_scored = {"omitted": 0, "unjudged": 0, "unbound": 0}
         same_term = check = 0
         for hit in find_hedges(source.prose, categories):
-            fact_ids = [f for f, (a, b) in spans.items() if a <= hit.start and hit.end <= b]
+            fact_ids = _covering_facts(hit, spans)
             status = _claim_status(fact_ids, verdicts)
             attached = {attaches_to[f]: verdicts.get(attaches_to[f], {}).get("status")
                         for f in fact_ids if f in attaches_to}
@@ -285,7 +358,8 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
                 survivor = _find_survivor(hit, categories, outline)
                 by_status[status]["hits"] += 1
                 by_status[status]["survived"] += survivor is not None
-                same_term += status == "retained" and survivor is not None and survivor["same_term"]
+                same_term += (status == "retained" and survivor is not None
+                              and survivor["matched_by"] == "same_term")
             else:
                 not_scored[status] += 1
                 check += status == "omitted" and "retained" in attached.values()
@@ -298,6 +372,7 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
                                   for m in _term_pattern(hit.term).finditer(source.prose)),
                 "category": hit.categories[0],
                 "other_categories": list(hit.categories[1:]),
+                "inner_terms": [h.term for h in hit.inner],
                 "source_context": _context(source.plain, hit.start, hit.end),
                 "fact_ids": fact_ids,
                 "claim_status": status,
@@ -305,13 +380,14 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
                 # null where the question does not apply: no claim in the
                 # outline to hedge, or no verdict to say so.
                 "survived": survivor is not None if status in by_status else None,
-                "matched_term": survivor["term"] if survivor else None,
-                "matched_category": survivor["category"] if survivor else None,
-                "matched_context": survivor["context"] if survivor else None,
+                **(survivor or dict.fromkeys(
+                    ("matched_by", "matched_term", "matched_category", "matched_context"))),
             })
         kept = by_status["retained"]
         axes[axis] = {
-            "hedge_survival_rate": round(kept["survived"] / kept["hits"], 4) if kept["hits"] else None,
+            "hedge_survival_rate": _rate(kept["survived"], kept["hits"]),
+            "hedge_survival_rate_counting_lost_claims":
+                _rate(kept["survived"], kept["hits"] + not_scored["omitted"]),
             "hits": kept["hits"],
             "survived": kept["survived"],
             "survived_same_term": same_term,
@@ -322,47 +398,85 @@ def score_hedges(source_text: str, gold: dict, outline_text: str,
             "unbound": not_scored["unbound"],
         }
     return {
+        **({"_DRAFT": DRAFT_MARKER} if lexicon.draft else {}),
         "status": "scored",
         "axes": axes,
         "facts_quote_not_in_source": missing,
         "facts_quote_repeated": repeated,
+        "verdicts_without_fact": sorted(set(verdicts) - {f["id"] for f in gold["facts"]}),
         "hits": details,
     }
 
 
+def _read_json(path: Path, check: Callable[[dict], None]) -> dict:
+    """Load and check one file; every error names it."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        check(data)
+    except ValueError as e:  # includes JSON and UTF-8 decoding errors
+        raise ValueError(f"{path}: {e}") from e
+    return data
+
+
 def score_case_tier_level(case_dir: Path, tier: str, level: str, lexicon: Lexicon) -> dict:
     """File-reading wrapper for one (case, tier, level). This is the function
-    run.py can call after the lexicon is signed off."""
+    run.py can call after the lexicon is signed off. Raises ValueError, naming
+    the file, when gold or verdicts are malformed."""
     rendering = case_dir / "renderings" / tier / f"{level}.md"
     judged = case_dir / "judged" / f"{tier}.json"
     if not rendering.exists():
         return {"status": "missing_rendering"}
-    verdicts = json.loads(judged.read_text(encoding="utf-8")).get(level) if judged.exists() else None
+
+    def check_level(data: dict) -> None:
+        if not isinstance(data, dict):
+            raise ValueError("top level is not an object")
+        if data.get(level) is None:
+            return
+        if not isinstance(data[level], dict) or "facts" not in data[level]:
+            raise ValueError(f"level {level!r} has no 'facts'")
+        try:
+            _check_verdicts(data[level]["facts"])
+        except ValueError as e:
+            raise ValueError(f"level {level!r}: {e}") from e
+
+    verdicts = _read_json(judged, check_level).get(level) if judged.exists() else None
     if verdicts is None:
         return {"status": "missing_verdicts"}
     return score_hedges(
         (case_dir / "source.md").read_text(encoding="utf-8"),
-        json.loads((case_dir / "gold.json").read_text(encoding="utf-8")),
+        _read_json(case_dir / "gold.json", _check_gold),
         rendering.read_text(encoding="utf-8"),
         verdicts["facts"],
         lexicon,
     )
 
 
-def score_all(lexicon: Lexicon, root: Path = ROOT, only_case: Optional[str] = None) -> dict:
-    """Every case under regression/ and pressure-tests/ that has renderings."""
+def score_all(lexicon: Lexicon, root: Optional[Path] = None, only_case: Optional[str] = None) -> dict:
+    """Every case under regression/ and pressure-tests/ that has renderings.
+    A file that cannot be scored gives `status: error` and an entry in the
+    top-level `errors`; the rest is scored as usual."""
     results: dict = {"lexicon": {"status": lexicon.status, "sha256": lexicon.sha256}, "cases": {}}
     if lexicon.draft:
         results = {"_DRAFT": DRAFT_MARKER, **results}
+    errors: List[str] = []
+
+    def score(case_dir: Path, tier: str, level: str) -> dict:
+        try:
+            return score_case_tier_level(case_dir, tier, level, lexicon)
+        except (OSError, ValueError) as e:
+            errors.append(str(e))
+            return {"status": "error", "error": str(e)}
+
     for test_class in TEST_CLASSES:
-        for renderings in sorted((root / test_class).glob("*/renderings")):
+        for renderings in sorted(((root or ROOT) / test_class).glob("*/renderings")):
             case_dir = renderings.parent
             if only_case and case_dir.name != only_case:
                 continue
             results["cases"][case_dir.name] = {
-                tier.name: {lv: score_case_tier_level(case_dir, tier.name, lv, lexicon) for lv in LEVELS}
+                tier.name: {lv: score(case_dir, tier.name, lv) for lv in LEVELS}
                 for tier in sorted(renderings.iterdir()) if tier.is_dir()
             }
+    results["errors"] = list(dict.fromkeys(errors))
     return results
 
 
@@ -386,13 +500,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.case and not results["cases"]:
         print(f"no renderings found for case {args.case!r}", file=sys.stderr)
         return 1
+    for error in results["errors"]:
+        print(f"ERROR: {error}", file=sys.stderr)
     text = json.dumps(results, indent=2, ensure_ascii=False) + "\n"
-    if args.out:
+    if args.out and results["errors"]:
+        print(f"{args.out} not written: fix the files above first", file=sys.stderr)
+    elif args.out:
         args.out.write_text(text, encoding="utf-8")
         print(f"Wrote {args.out}")
     else:
         sys.stdout.write(text)
-    return 0
+    return 1 if results["errors"] else 0
 
 
 if __name__ == "__main__":

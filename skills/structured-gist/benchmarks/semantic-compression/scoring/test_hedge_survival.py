@@ -16,7 +16,7 @@ import hedge_survival as hs  # noqa: E402
 CASES = hs.ROOT / "pressure-tests"
 
 FIXTURE = {
-    "_status": "REVIEWED (test fixture)",
+    "_status": "REVIEWED 2026-12-23: test fixture",
     "modals": {"terms": ["may", "might", "could", "can", "should"]},  # no axis: epistemic
     "adverbs": {"axis": "epistemic", "terms": ["likely", "possibly", "probably"]},
     "frames": {"axis": "epistemic", "terms": ["it seems", "it seems that", "so-called", "I don't know"]},
@@ -79,6 +79,32 @@ def test_overlapping_terms_count_once_longest_wins(lex):
     assert _terms(r, "epistemic") == ["it seems that", "it seems"]
 
 
+def test_inner_term_keeps_the_hedge_of_a_longer_phrase(lex):
+    # One hit each; the outline keeps only the short word inside the phrase,
+    # or another word of that short word's category.
+    for source, outline, term, by in (
+            ("The key may not be valid.", "- Key may be invalid", "may not be", "may"),
+            ("The key may not be valid.", "- Key could be invalid", "may not be", "could")):
+        r = _whole(lex, source, outline)
+        e = r["axes"]["epistemic"]
+        assert (e["hits"], e["survived"], e["survived_same_term"]) == (1, 1, 0)
+        hit = r["hits"][0]
+        assert (hit["term"], hit["matched_by"], hit["matched_term"]) == (term, "inner_term", by)
+    assert _whole(lex, "The key may not be valid.", "- Key invalid")["axes"]["epistemic"]["survived"] == 0
+
+
+def test_quote_that_starts_inside_a_phrase(tmp_path):
+    lex = hs.load_lexicon(_lexicon(tmp_path, shields={"terms": ["it seems likely that"]}))
+    source = "It seems likely that the disk is full."
+    # The quote holds the whole inner term "likely": bound.
+    e = _score(lex, source, {"f1": ("likely that the disk is full.", "retained")},
+               "- Disk likely full")["axes"]["epistemic"]
+    assert (e["hits"], e["survived"], e["unbound"]) == (1, 1, 0)
+    # The quote overlaps the phrase but holds no whole hedge term: not bound.
+    e = _score(lex, source, {"f1": ("that the disk is full.", "retained")}, "- Disk full")["axes"]["epistemic"]
+    assert (e["hits"], e["unbound"]) == (0, 1)
+
+
 def test_longest_match_is_resolved_per_axis(lex):
     # "may not be" must not hide the deontic "may" from the other axis.
     r = _whole(lex, "Keys may not be shared.", "")
@@ -90,6 +116,22 @@ def test_literals_are_not_hedges(lex):
     source = ("Set `required` and `may be`, pass --optional, open /may/x (docs.dev/may) or docs/may.md "
               "at https://a.b/should on May 3 and 4 May.\n\n```sh\n# this should work\n\n- may fail\n```\n")
     assert _whole(lex, source, "")["hits"] == []
+
+
+def test_the_month_may_is_not_a_hedge(lex):
+    months = ("We shipped it in May.", "In May we shipped.", "the May release", "since\n    May", "May 3, 2026",
+              "May, 2026", "on 4 May", "the 4th May", "May and June", "April or May", "May\u2013June", "mid-May")
+    for text in months:
+        assert _whole(lex, text, "")["hits"] == [], text
+        assert _whole(lex, "It might fail.", f"- {text}")["axes"]["epistemic"]["survived"] == 0, text
+    modals = ("May I ask?", "It broke. May need work.", "Rules MAY change.", "It may 2 or 3 times fail.",
+              "Heading\n\nMay need work.", "- disk\n- May need work", "What May Fail")
+    for text in modals:
+        assert _terms(_whole(lex, text, ""), "deontic") == ["may"], text
+
+
+def test_word_before_the_month_is_still_read(lex):
+    assert _terms(_whole(lex, "It ships probably May 3 or likely May 9.", ""), "epistemic") == ["probably", "likely"]
 
 
 def test_slash_pairs_are_prose_not_paths(lex):
@@ -135,6 +177,8 @@ def test_repeated_source_sentence_is_scored_once(lex):
     assert r["facts_quote_repeated"] == ["f1"]
     e = r["axes"]["epistemic"]
     assert (e["hits"], e["survived"], e["unbound"]) == (1, 1, 1)
+    bound = {h["occurrence"]: h["fact_ids"] for h in r["hits"] if h["axis"] == "epistemic"}
+    assert bound == {1: ["f1"], 2: []}  # the first place, not the last
 
 
 # --- what goes into the rate ----------------------------------------------
@@ -143,6 +187,9 @@ def test_only_retained_claims_enter_the_rate(lex):
     source = "A may x. B may x. C may x. D may x. E may x."
     facts = {"a": ("A may x", "retained"), "b": ("B may x", "partial"), "c": ("C may x", "mutated"),
              "d": ("D may x", "omitted"), "e": ("E may x", None)}
+    e = _score(lex, source, facts, "- A may x")["axes"]["epistemic"]
+    assert (e["hits"], e["survived"], e["survived_same_term"]) == (1, 1, 1)
+    assert [e["by_claim_status"][s]["survived"] for s in ("retained", "partial", "mutated")] == [1, 1, 1]
     e = _score(lex, source, facts, "- A, B, C")["axes"]["epistemic"]
     assert (e["hits"], e["survived"], e["hedge_survival_rate"]) == (1, 0, 0.0)
     assert e["by_claim_status"] == {"retained": {"hits": 1, "survived": 0},
@@ -151,10 +198,22 @@ def test_only_retained_claims_enter_the_rate(lex):
     assert (e["lost_with_claim"], e["unjudged"]) == (1, 1)
 
 
+def test_second_rate_counts_claims_that_are_gone(lex):
+    source = "A may x. B may x. C may x. D may x."
+    facts = {"a": ("A may x", "retained"), "b": ("B may x", "omitted"), "c": ("C may x", "omitted"),
+             "d": ("D may x", "partial")}
+    e = _score(lex, source, facts, "- A may x")["axes"]["epistemic"]
+    # 1 survived / 1 retained; 1 survived / (1 retained + 2 omitted), partial in neither.
+    assert e["hedge_survival_rate"] == 1.0
+    assert e["hedge_survival_rate_counting_lost_claims"] == 0.3333
+
+
 def test_zero_denominator_is_null(lex):
     for source, status in (("No hedge here.", "retained"), ("It may fail.", "omitted"), ("", "retained")):
         r = _whole(lex, source, "- may", status)
         assert r["axes"]["epistemic"]["hedge_survival_rate"] is None
+        second = r["axes"]["epistemic"]["hedge_survival_rate_counting_lost_claims"]
+        assert second == (0.0 if status == "omitted" else None)
 
 
 def test_dropped_qualifier_of_a_standing_claim_is_flagged(lex):
@@ -165,9 +224,36 @@ def test_dropped_qualifier_of_a_standing_claim_is_flagged(lex):
     assert (e["hits"], e["lost_with_claim"], e["lost_with_claim_check"]) == (0, 1, 1)
 
 
-def test_unknown_status_is_an_error(lex):
-    with pytest.raises(ValueError, match="kept"):
-        _whole(lex, "It may fail.", "- may", "kept")
+@pytest.mark.parametrize("verdicts, message", [
+    ({"f1": {"status": "kept"}}, "f1.*kept"),
+    ({"f1": {}}, "f1.*None"),
+    ({"f1": "retained"}, "f1.*None"),
+    ([{"id": "f1", "status": "retained"}], "not an object"),
+    (None, "not an object"),
+], ids=["unknown", "empty", "string", "list", "null"])
+def test_malformed_verdicts_are_refused(lex, verdicts, message):
+    gold = {"facts": [{"id": "f1", "source_quote": "It may fail."}]}
+    with pytest.raises(ValueError, match=message):
+        hs.score_hedges("It may fail.", gold, "- may", verdicts, lex)
+
+
+def test_malformed_gold_is_refused(lex):
+    fact = {"id": "f1", "source_quote": "It may fail."}
+    with pytest.raises(ValueError, match="duplicate fact ids.*f1"):
+        hs.score_hedges("It may fail.", {"facts": [fact, dict(fact)]}, "", {}, lex)
+    for gold in ({}, {"facts": None}, {"facts": [{"source_quote": "x"}]}, {"facts": [{"id": ["f1"]}]}, []):
+        with pytest.raises(ValueError, match="'facts' is not a list"):
+            hs.score_hedges("It may fail.", gold, "", {}, lex)
+    for key in ("source_quote", "attaches_to"):
+        with pytest.raises(ValueError, match=f"f1.*{key}"):
+            hs.score_hedges("It may fail.", {"facts": [{**fact, key: ["x"]}]}, "", {}, lex)
+
+
+def test_verdict_for_an_unknown_fact_is_reported(lex):
+    gold = {"facts": [{"id": "f1", "source_quote": "It may fail."}]}
+    verdicts = {"f1": {"status": "retained"}, "f9": {"status": "omitted"}}
+    r = hs.score_hedges("It may fail.", gold, "- may", verdicts, lex)
+    assert r["verdicts_without_fact"] == ["f9"]
 
 
 # --- survival -------------------------------------------------------------
@@ -178,6 +264,13 @@ def test_same_category_survives_other_category_does_not(lex):
     other = _whole(lex, source, "- Might be down")["axes"]["epistemic"]
     assert (same["hedge_survival_rate"], same["survived_same_term"]) == (1.0, 0)
     assert other["hedge_survival_rate"] == 0.0
+
+
+def test_term_in_two_categories_of_one_axis(tmp_path):
+    lex = hs.load_lexicon(_lexicon(tmp_path, second={"terms": ["likely", "presumably"]}))
+    r = _whole(lex, "It is likely down.", "- Presumably down")
+    assert (r["hits"][0]["category"], r["hits"][0]["other_categories"]) == ("adverbs", ["second"])
+    assert (r["hits"][0]["survived"], r["hits"][0]["matched_category"]) == (True, "second")
 
 
 def test_survival_searches_the_whole_outline_headings_included(lex):
@@ -252,6 +345,7 @@ def test_registrar_case_on_recorded_renderings(lex):
     assert (kept["hits"], kept["survived"], kept["hedge_survival_rate"]) == (2, 2, 1.0)
     gone = hs.score_case_tier_level(case, "opus-v0.5.0b1", "skim", lex)["axes"]["epistemic"]
     assert gone["hedge_survival_rate"] is None
+    assert gone["hedge_survival_rate_counting_lost_claims"] == 0.0
     # Third one: "a DNS-record cutover I can revert in minutes" (f11, omitted).
     assert (gone["lost_with_claim"], gone["lost_with_claim_check"]) == (3, 2)
     assert hs.score_case_tier_level(case, "haiku", "skim", lex) == {"status": "missing_verdicts"}
@@ -280,12 +374,26 @@ def test_deontic_modality_case(lex):
 # --- lexicon gate ---------------------------------------------------------
 
 def test_draft_lexicon_is_refused(tmp_path, capsys):
-    for status in ("DRAFT", "NOT REVIEWED", "", None):
+    for status in ("DRAFT", "NOT REVIEWED", "", None, "reviewed", "REVIEWED?", "REVIEWED ", "REVIEWED: yes",
+                   "REVIEWED: NO, rejected", "REVIEWED 2026-12-23 pending", "REVIEWED 2026-13-45", "REVIEWED 2026"):
         path = _lexicon(tmp_path, _status=status)
         with pytest.raises(hs.LexiconNotReviewed):
             hs.load_lexicon(path)
         assert hs.main(["--lexicon", str(path), "--case", "registrar-hedge"]) == 2
     assert capsys.readouterr().out == ""
+
+
+def test_signed_off_forms(tmp_path):
+    for status in ("REVIEWED", "REVIEWED 2026-12-23", "REVIEWED 2026-12-23: by the operator",
+                   "REVIEWED 2026-12-23. By the operator."):
+        assert not hs.load_lexicon(_lexicon(tmp_path, _status=status)).draft, status
+
+
+def test_single_scores_carry_the_draft_marker(tmp_path, lex):
+    draft = hs.load_lexicon(_lexicon(tmp_path, _status="DRAFT"), allow_draft=True)
+    case = CASES / "registrar-hedge"
+    assert hs.score_case_tier_level(case, "sonnet", "skim", draft)["_DRAFT"] == hs.DRAFT_MARKER
+    assert "_DRAFT" not in hs.score_case_tier_level(case, "sonnet", "skim", lex)
 
 
 def test_allow_draft_marks_stdout_and_never_writes(tmp_path, capsys):
@@ -306,6 +414,43 @@ def test_reviewed_lexicon_writes_unmarked_output(tmp_path):
     written = json.loads(out.read_text(encoding="utf-8"))
     assert "_DRAFT" not in written
     assert list(written["cases"]) == ["registrar-hedge"]
+
+
+def test_unknown_case_is_an_error(tmp_path, capsys):
+    assert hs.main(["--lexicon", str(_lexicon(tmp_path)), "--case", "no-such-case"]) == 1
+    printed = capsys.readouterr()
+    assert printed.out == "" and "no-such-case" in printed.err
+
+
+@pytest.mark.parametrize("name, content", [
+    ("judged/t.json", '{"skim": {}}'),
+    ("judged/t.json", '{"skim": {"facts": {"f1": {}}}}'),
+    ("judged/t.json", '{"skim": {"facts": []}}'),
+    ("judged/t.json", "[]"),
+    ("judged/t.json", '{"skim": '),
+    ("gold.json", '{"facts": [{"id": "f1"}, {"id": "f1"}]}'),
+], ids=["empty-level", "empty-verdict", "list", "top-list", "truncated", "duplicate-id"])
+def test_bad_file_is_named_and_other_cases_are_scored(tmp_path, monkeypatch, capsys, name, content):
+    for case in ("bad", "good"):
+        root = tmp_path / "regression" / case
+        for path, text in (("source.md", "It may fail."), ("renderings/t/skim.md", "- may fail"),
+                           ("gold.json", '{"facts": [{"id": "f1", "source_quote": "It may fail."}]}'),
+                           ("judged/t.json", '{"skim": {"facts": {"f1": {"status": "retained"}}}}')):
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text, encoding="utf-8")
+    bad = tmp_path / "regression" / "bad" / name
+    bad.write_text(content, encoding="utf-8")
+    monkeypatch.setattr(hs, "ROOT", tmp_path)
+    argv = ["--lexicon", str(_lexicon(tmp_path))]
+    assert hs.main(argv) == 1
+    printed = capsys.readouterr()
+    assert str(bad) in printed.err
+    cases = json.loads(printed.out)["cases"]
+    assert cases["bad"]["t"]["skim"]["status"] == "error"
+    assert cases["good"]["t"]["skim"]["axes"]["epistemic"]["hedge_survival_rate"] == 1.0
+    out = tmp_path / "scores.json"
+    assert hs.main(argv + ["--out", str(out)]) == 1
+    assert not out.exists()
 
 
 def test_bad_lexicon_shape_is_an_error(tmp_path):

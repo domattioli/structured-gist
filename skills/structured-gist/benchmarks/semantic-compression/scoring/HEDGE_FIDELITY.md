@@ -14,34 +14,44 @@ Nothing on this page has a published number yet.
 
 Of the hedges on claims the outline still states, how many are still in the outline?
 
-`rate = survived / hits on retained claims`
+Two rates, always shown side by side, per axis:
+
+| field | formula | question |
+|---|---|---|
+| `hedge_survival_rate` | survived / hits on retained claims | Where the claim is still there, is its hedge still there? This is the rate issue 17 defines. |
+| `hedge_survival_rate_counting_lost_claims` | survived / (hits on retained claims + `lost_with_claim`) | Of those hedges plus the hedges on omitted claims, how many reached the reader? |
+
+The second rate exists because `skim` loses hedges by dropping the whole claim (issue comment of 2026-09-19), and the first rate cannot see that. In `registrar-hedge`, `opus-v0.5.0b1`, `skim`, every claim with an epistemic hedge is omitted: the first rate has nothing to count, the second counts the loss. Never quote one without the other.
 
 ### Rules
 
-- **Finding a hedge.** Whole words from `hedge_lexicon.json`, any case, also across a line wrap. "Scan" is not "can". "Non-optional" is not "optional". Overlapping terms count once and the longest wins.
-- **Not a hedge.** Text in code spans and source code blocks, URLs, paths, `--flags`, and the month May.
-- **Binding.** A hit belongs to every gold fact whose `source_quote` covers its position in the source. A hit under two facts counts once and takes the better status. A quote that occurs twice is bound to its first place and listed in `facts_quote_repeated`. A quote that is not in the source is listed in `facts_quote_not_in_source`.
-- **Survival.** The same term, or another term of the same category, anywhere in the outline.
+- **Finding a hedge.** Whole words from `hedge_lexicon.json`, any case, also across a line wrap. "Scan" is not "can". "Non-optional" is not "optional". Overlapping terms count once and the longest wins; the shorter ones are kept in `inner_terms`.
+- **Not a hedge.** Text in code spans and source code blocks, URLs, paths, `--flags`, and the month May. "May" with one capital is read as the month after a lower-case word, a number or a word like "In", and before a number or another month. "MAY", "may" and a "May" that opens a sentence stay hedges.
+- **Binding.** A hit belongs to every gold fact whose `source_quote` covers its position in the source. A hit under two facts counts once and takes the better status. A quote that occurs twice is bound to its first place and listed in `facts_quote_repeated`. A quote that is not in the source is listed in `facts_quote_not_in_source`. A quote that starts inside a long phrase still binds the hit if it holds a whole shorter term of it.
+- **Survival.** The same term, or another term of the same category, anywhere in the outline. If neither is there, a shorter term inside the hit counts, or a term of that one's category: "it seems likely that" shortened to "likely" survives. `matched_by` says which of the three it was: `same_term`, `same_category` or `inner_term`.
 - **Axes.** Epistemic (how sure) and deontic (must, should, may) are matched and reported apart. "Should" is on both, so it gives one hit on each. Never add the two.
-- **Nothing to count.** The rate is `null`, not 0 and not 1.
+- **Nothing to count.** A rate with an empty denominator is `null`, not 0 and not 1.
+- **Bad input.** Duplicate fact ids, an unknown or missing status, a level without `facts`, or verdicts that are not an object: the file is named, that entry gets `status: error`, the other cases are still scored, `--out` writes nothing and the exit code is 1. A verdict for an id that is not in `gold.json` is listed in `verdicts_without_fact`.
 
 ### What each claim status does
 
-| status of the claim | effect |
+| status of the claim | effect on `hedge_survival_rate` |
 |---|---|
 | `retained` | in the rate |
 | `partial`, `mutated` | not in the rate; own counts in `by_claim_status` |
-| `omitted` | not in the rate; counted in `lost_with_claim` |
+| `omitted` | not in the rate; counted in `lost_with_claim`, which is in the second rate |
 | no verdict | not in the rate; counted in `unjudged` |
 | no gold fact covers the hit | not in the rate; counted in `unbound` |
 
-`partial` stays out because the issue counts retained facts only. This has a cost: a judge may mark a fact `partial` or `mutated` *because* its hedge is gone, and that loss is then not in the rate. Always read the `partial` and `mutated` counts next to it.
+`partial` and `mutated` are in neither rate. `partial` stays out because the issue counts retained facts only. This has a cost: a judge may mark a fact `partial` or `mutated` *because* its hedge is gone, and that loss is then not in the rate. Always read the `partial` and `mutated` counts next to it.
 
-`lost_with_claim` is there because of the 2026-09-19 finding: `skim` loses hedges by dropping the whole claim. A high rate next to a high `lost_with_claim` is not a good result. `lost_with_claim_check` is the part of that count where the omitted fact qualifies (`attaches_to`) a claim that is still retained. Read those by hand.
+`lost_with_claim_check` is the part of `lost_with_claim` where the omitted fact qualifies (`attaches_to`) a claim that is still retained. Read those by hand.
 
 ### Known limits
 
 - The search covers the whole outline. One "may" can carry every "may" in the source, and a hedge that moved to another claim still survives. Part 3 is for that.
+- Inflected forms are not matched. "The likeliest" does not count for "likely", in the source or in the outline. A recorded case has this: `registrar-hedge`, `opus-v0.4.12`, `deep` keeps the hedge as "the likeliest" and the scorer does not find it.
+- An inner term can lose a negation: "may not be valid" turned into "may be valid" counts as survived, with `matched_by: inner_term`.
 - On the deontic axis the category fallback accepts "may" for "must", which changes the rule. `survived_same_term` counts exact terms only and shows the gap.
 - Only lexicon words count. A term that was pruned because it is often not a hedge ("about", "some") also stops counting as a survivor, so "some of" shortened to "some" is a loss. `~140` for "approximately 140" is a loss too.
 - The scorer cannot tell a hedge from another use of the word ("faster than it could drain"). Part 2 is for that.
@@ -51,7 +61,13 @@ Every hit is listed in the output with its term, category, axis, fact ids, claim
 
 ### Lexicon gate
 
-The scorer refuses (exit code 2) unless `_status` starts with `REVIEWED`. `--allow-draft` prints to stdout with a `_DRAFT` marker and cannot write a file. Do not quote draft numbers.
+The scorer refuses (exit code 2) unless `_status` in `hedge_lexicon.json` has one of these forms:
+
+- `REVIEWED`
+- `REVIEWED YYYY-MM-DD`
+- `REVIEWED YYYY-MM-DD: any text` or `REVIEWED YYYY-MM-DD. Any text`
+
+The date must exist. Text is only allowed after a date, so `REVIEWED?` and `REVIEWED: NO, rejected` are refused. `--allow-draft` prints to stdout with a `_DRAFT` marker and cannot write a file. Do not quote draft numbers.
 
 ### Wiring it in after the sign-off
 
@@ -64,7 +80,9 @@ lexicon = hedge_survival.load_lexicon()   # raises LexiconNotReviewed on a draft
 hedge[case_id][tier][level] = hedge_survival.score_case_tier_level(case_dir, tier, level, lexicon)
 ```
 
-- Do not pass `allow_draft=True` there.
+- Do not pass `allow_draft=True` there. If someone does, every entry carries a `_DRAFT` marker.
+- A malformed gold or verdict file raises `ValueError` with its path. Let it stop the run, or record it and exit non-zero, as `score_all()` does.
+- Show both rates in every table: `axes[axis]["hedge_survival_rate"]` and `axes[axis]["hedge_survival_rate_counting_lost_claims"]`, with `hits` and `lost_with_claim`.
 - Write to a new file, `results/hedge_survival.json`. The rate also depends on `judged/<tier>.json`, and `results/deterministic.json` must stay free of verdicts.
 
 ## 2. Hedge-use classifier (design, not built)
