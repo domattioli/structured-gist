@@ -5,7 +5,6 @@ hedge metrics rely on, and the operator's review decisions of 2026-11-14
 (pruned words, deontic split, no duplicates, citations that hold up).
 """
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -21,29 +20,45 @@ PRUNED = {"can", "about", "around", "some", "many", "quite", "rather", "question
 # Words that carry both an uncertainty and an obligation sense.
 BOTH_AXES = {"may", "should", "shall"}
 
-# DOI -> title, as registered at Crossref on 2026-12-23. A citation joins the
-# lexicon only after its DOI is looked up and the pair is added here: the
-# earlier draft paired a real DOI with the title of a different work.
-CHECKED_SOURCES = {
-    "10.1075/pbns.54": "Hedging in Scientific Research Articles",
-    "10.1007/BF00262952": "Hedges: A study in meaning criteria and the logic of fuzzy concepts",
-    "10.1016/0889-4906(94)90013-2":
-        "Hedges and textual communicative function in medical English written discourse",
-    "10.1186/1471-2105-9-S11-S9":
-        "The BioScope corpus: biomedical texts annotated for uncertainty, negation and their scopes",
-    "10.1186/1471-2105-9-S11-S10":
-        "Recognizing speculative language in biomedical research articles: "
-        "a linguistically motivated perspective",
-    "10.1017/CBO9781139167178": "Mood and Modality",
-    "10.17487/RFC2119": "Key words for use in RFCs to Indicate Requirement Levels",
+# Every cited work, written out in full. DOI, title, authors, year and place
+# were looked up on 2026-12-23. Change a line here only after looking the work
+# up again: the first draft paired a real DOI with the title of another work.
+HYLAND = (
+    "Hyland, K. (1998). Hedging in Scientific Research Articles. "
+    "John Benjamins Publishing Company. https://doi.org/10.1075/pbns.54")
+LAKOFF = (
+    "Lakoff, G. (1973). Hedges: A study in meaning criteria and the logic of fuzzy concepts. "
+    "Journal of Philosophical Logic, 2(4), 458-508. https://doi.org/10.1007/BF00262952")
+SALAGER_MEYER = (
+    "Salager-Meyer, F. (1994). Hedges and textual communicative function in medical English "
+    "written discourse. English for Specific Purposes, 13(2), 149-170. "
+    "https://doi.org/10.1016/0889-4906(94)90013-2")
+BIOSCOPE = (
+    "Vincze, V., Szarvas, G., Farkas, R., M\u00f3ra, G., & Csirik, J. (2008). The BioScope corpus: "
+    "biomedical texts annotated for uncertainty, negation and their scopes. "
+    "BMC Bioinformatics, 9(Suppl 11), S9. https://doi.org/10.1186/1471-2105-9-S11-S9")
+KILICOGLU_BERGLER = (
+    "Kilicoglu, H., & Bergler, S. (2008). Recognizing speculative language in biomedical "
+    "research articles: a linguistically motivated perspective. "
+    "BMC Bioinformatics, 9(Suppl 11), S10. https://doi.org/10.1186/1471-2105-9-S11-S10")
+PALMER = (
+    "Palmer, F. R. (2001). Mood and Modality (2nd ed.). Cambridge University Press. "
+    "https://doi.org/10.1017/CBO9781139167178")
+RFC_2119 = (
+    "Bradner, S. (1997). Key words for use in RFCs to Indicate Requirement Levels (RFC 2119). "
+    "RFC Editor. https://doi.org/10.17487/RFC2119")
+
+CITATIONS = {
+    "modal_verbs": [HYLAND],
+    "epistemic_adverbs": [HYLAND, LAKOFF],
+    "approximators": [SALAGER_MEYER, LAKOFF],
+    "evidential_frames": [BIOSCOPE, PALMER],
+    "knowledge_shields": [HYLAND],
+    "tentative_language": [SALAGER_MEYER],
+    "quantifier_hedges": [SALAGER_MEYER],
+    "negation_hedges": [KILICOGLU_BERGLER],
+    "deontic_modals": [PALMER, RFC_2119],
 }
-
-SOURCE_RE = re.compile(r"^\S.*? \(\d{4}\)\. (?P<title>.+) https://doi\.org/(?P<doi>10\.\S+)$")
-
-
-def _sources(citation):
-    """Split a citation into its sources. Each source ends with its DOI link."""
-    return re.split(r"(?<=\S); (?=[A-Z][^;]*\(\d{4}\)\. )", citation)
 
 
 def test_status_is_draft_or_reviewed():
@@ -91,9 +106,5 @@ def test_a_term_repeats_only_across_axes():
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_citations_are_checked_sources(name):
-    for source in _sources(CATEGORIES[name]["citation"]):
-        match = SOURCE_RE.match(source)
-        assert match, f"not 'Author (year). Title. ... https://doi.org/...': {source}"
-        assert match["doi"] in CHECKED_SOURCES, f"DOI not checked: {match['doi']}"
-        assert match["title"].startswith(CHECKED_SOURCES[match["doi"]])
+def test_citation_is_the_checked_one(name):
+    assert CATEGORIES[name]["citation"] == "; ".join(CITATIONS[name])
