@@ -349,8 +349,8 @@ def main():
                 raise ValueError('need 3 weights')
             w_ret, w_rob, w_brev = [float(x) for x in parts]
             total = w_ret + w_rob + w_brev
-            if abs(total - 1.0) > 1e-9:
-                sys.stderr.write(f'Error: weights sum to {total}, must be 1.0±1e-9\n')
+            if not abs(total - 1.0) <= 1e-9 or min(w_ret, w_rob, w_brev) < 0:  # `not <=` also catches nan
+                sys.stderr.write(f'Error: weights sum to {total}, must be 1.0±1e-9 with none negative\n')
                 sys.exit(2)
             weights = {
                 'retention': w_ret,
@@ -377,6 +377,9 @@ def main():
             sys.stderr.write(f'Error: outline must be label=path: {outline_arg}\n')
             sys.exit(2)
         label, path = parts
+        if label in outlines:
+            sys.stderr.write(f'Error: outline label used twice: {label}\n')
+            sys.exit(2)
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 outline_text = f.read()

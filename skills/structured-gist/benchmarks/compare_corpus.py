@@ -593,7 +593,7 @@ def generate_markdown_report(output: Dict[str, Any]) -> str:
         lines.append('|---|---|---|---|---|---|\n')
 
         for mode in ['direct', 'kg']:
-            mode_agg = agg.get('per_mode', {}).get(mode, {})
+            mode_agg = agg.get(mode, {})  # build_json_output puts the modes at the top level
             ret_mean = mode_agg.get('retention', {}).get('mean')
             brev_mean = mode_agg.get('brevity', {}).get('mean')
             robust_mean = mode_agg.get('robustness', {}).get('mean')
@@ -702,8 +702,8 @@ def main():
                 raise ValueError('need 3 weights')
             w_ret, w_rob, w_brev = [float(x) for x in parts]
             total = w_ret + w_rob + w_brev
-            if abs(total - 1.0) > 1e-9:
-                sys.stderr.write(f'Error: weights sum to {total}, must be 1.0±1e-9\n')
+            if not abs(total - 1.0) <= 1e-9 or min(w_ret, w_rob, w_brev) < 0:  # `not <=` also catches nan
+                sys.stderr.write(f'Error: weights sum to {total}, must be 1.0±1e-9 with none negative\n')
                 sys.exit(2)
             weights = {
                 'retention': w_ret,

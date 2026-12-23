@@ -175,7 +175,9 @@ def tokens(text: str) -> List[str]:
     stem each. Duplicates retained (multiset).
     """
     # Split on non-alphanumeric
-    tokens_raw = re.split(r'\W+', text.lower())
+    # NFC here too: outline text gets no other normalization, and a decomposed
+    # accent is a non-word character that would cut the word in two.
+    tokens_raw = re.split(r'\W+', unicodedata.normalize('NFC', text).lower())
 
     # Filter out empty strings and stopwords, then stem
     result = []
