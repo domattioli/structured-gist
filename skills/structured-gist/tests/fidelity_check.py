@@ -14,11 +14,13 @@ _DECL_FIELDS = (
 )
 
 
-def _parse_declaration(text: str) -> dict:
+def _parse_declaration(text: str) -> tuple:
+    """(fields, names of the fields that are declared more than once)."""
     m = re.search(r"<!--(.*?)-->", text, re.S)
     fields: dict = {}
+    repeated: list = []
     if not m:
-        return fields
+        return fields, repeated
     body = m.group(1)
     for line in body.splitlines():
         line = line.strip()
@@ -27,8 +29,10 @@ def _parse_declaration(text: str) -> dict:
         key, _, value = line.partition(":")
         key = key.strip()
         if key in _DECL_FIELDS:
+            if key in fields:
+                repeated.append(key)
             fields[key] = value.strip()
-    return fields
+    return fields, repeated
 
 
 def _first_text_block(text: str) -> str:
@@ -76,13 +80,31 @@ def _merge_continuations(lines: list) -> list:
     return merged
 
 
+def _attached_text(lines: list, idx: int) -> str:
+    """The node at `idx` plus its immediately attached `↪`: a direct child,
+    not a deeper descendant (SKILL.md `## Hedge preservation`)."""
+    own_indent = len(lines[idx]) - len(lines[idx].lstrip(" "))
+    texts = [lines[idx]]
+    child_indent = None
+    for line in lines[idx + 1:]:
+        stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
+        if indent <= own_indent:
+            break
+        if child_indent is None:
+            child_indent = indent
+        if indent == child_indent and stripped.startswith("↪"):
+            texts.append(stripped)
+    return "\n".join(texts)
+
+
 def check_fidelity(path: str) -> list[str]:
     """Return a list of violation strings; empty list means clean."""
     violations: list[str] = []
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
 
-    decl = _parse_declaration(text)
+    decl, repeated = _parse_declaration(text)
 
     missing_or_empty = [f for f in _DECL_FIELDS if not decl.get(f)]
     hedge = decl.get("hedge", "")
@@ -90,7 +112,11 @@ def check_fidelity(path: str) -> list[str]:
     hedge_in_claim_key = bool(hedge) and bool(claim_key) and re.search(
         rf"\b{re.escape(hedge)}\b", claim_key, re.I
     )
-    if missing_or_empty or hedge_in_claim_key:
+    if missing_or_empty or hedge_in_claim_key or repeated:
+        if repeated:
+            violations.append(
+                f"declaration repeats field(s): {', '.join(repeated)}"
+            )
         if missing_or_empty:
             violations.append(
                 f"declaration missing/empty field(s): {', '.join(missing_or_empty)}"
@@ -106,30 +132,19 @@ def check_fidelity(path: str) -> list[str]:
     outline = _first_text_block(text)
     lines = _merge_continuations(outline.splitlines())
 
-    # Check 2: hedge attachment.
-    claim_idx = None
-    for i, line in enumerate(lines):
-        if claim_key in line:
-            claim_idx = i
-            break
-    if claim_idx is None:
+    # Check 2: hedge attachment, for every node that states the claim. One
+    # hedged copy does not excuse an unhedged one.
+    claim_nodes = [i for i, line in enumerate(lines) if claim_key.lower() in line.lower()]
+    if not claim_nodes:
         violations.append("claim-key not found in outline")
-    else:
-        claim_line = lines[claim_idx]
-        hedge_re = re.compile(rf"\b{re.escape(hedge)}\b", re.I)
-        attached = bool(hedge_re.search(claim_line))
-        if not attached:
-            claim_indent = len(claim_line) - len(claim_line.lstrip(" "))
-            for line in lines[claim_idx + 1 :]:
-                stripped = line.lstrip(" ")
-                indent = len(line) - len(stripped)
-                if indent <= claim_indent:
-                    break
-                if "↪" in stripped and hedge_re.search(stripped):
-                    attached = True
-                    break
-        if not attached:
-            violations.append("hedge not attached to claim (in claim text or attached ↪)")
+    h = re.escape(hedge)
+    hedge_re = re.compile(rf"\b{h}\b", re.I)
+    negated_re = re.compile(rf"(?:\b(?:not|never)|n['’]t)\s+{h}\b|\b{h}\s+(?:not|never)\b", re.I)
+    attached = [_attached_text(lines, i) for i in claim_nodes]
+    if not all(hedge_re.search(t) for t in attached):
+        violations.append("hedge not attached to claim (in claim text or attached ↪)")
+    if any(negated_re.search(t) for t in attached) and not negated_re.search(decl["source"]):
+        violations.append("hedge is negated in the outline but not in the source")
 
     # Check 3: relation preservation.
     if not any(relation in line for line in lines):

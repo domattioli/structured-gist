@@ -690,6 +690,48 @@ class TestFidelity:
         fixture = self._FIXTURE_DIR / 'branch_unsupported.md'
         assert len(check_fidelity(str(fixture))) >= 1
 
+    @staticmethod
+    def _check(tmp_path, *rungs, declaration='hedge: may', source_verb='may spike'):
+        """Check an outline that states the hedged claim of hedge_dropped.md."""
+        from fidelity_check import check_fidelity
+        text = (TestFidelity._FIXTURE_DIR / 'hedge_dropped.md').read_text(encoding='utf-8')
+        head = text[:text.index('```text')]
+        head = head.replace('hedge: may', declaration).replace('may spike', source_verb)
+        path = tmp_path / 'case.md'
+        path.write_text(head + '```text\n- Cache warm-up\n    ▸ Observed\n'
+                        + '\n'.join(rungs) + '\n```\n', encoding='utf-8')
+        return check_fidelity(str(path))
+
+    _HEDGED = '        ↪ errors may spike during cache warm-up, correlated with load'
+    _NOT_ATTACHED = ['hedge not attached to claim (in claim text or attached ↪)']
+
+    def test_hedge_in_the_claim_or_its_own_explanation_is_clean(self, tmp_path):
+        assert self._check(tmp_path, self._HEDGED) == []
+        assert self._check(tmp_path, '        i. spike during cache warm-up',
+                           '            ↪ may be correlated with load') == []
+
+    @pytest.mark.parametrize('second_copy', [
+        '        ↪ errors spike during cache warm-up',
+        '        ↪ Spike during cache warm-up',
+    ])
+    def test_second_copy_of_the_claim_needs_its_own_hedge(self, tmp_path, second_copy):
+        assert self._check(tmp_path, self._HEDGED, second_copy) == self._NOT_ATTACHED
+
+    def test_hedge_below_another_child_is_not_attached(self, tmp_path):
+        assert self._check(tmp_path, '        i. spike during cache warm-up',
+                           '            a. correlated with load',
+                           '                ↪ restarts may help') == self._NOT_ATTACHED
+
+    @pytest.mark.parametrize('negated', ['may not', 'may never'])
+    def test_negated_hedge_violates_unless_the_source_negates_it(self, tmp_path, negated):
+        leaf = f'        ↪ errors {negated} spike during cache warm-up, correlated with load'
+        assert self._check(tmp_path, leaf) == ['hedge is negated in the outline but not in the source']
+        assert self._check(tmp_path, leaf, source_verb=f'{negated} spike') == []
+
+    def test_second_declared_hedge_is_not_dropped_in_silence(self, tmp_path):
+        found = self._check(tmp_path, self._HEDGED, declaration='hedge: likely\nhedge: may')
+        assert found == ['declaration repeats field(s): hedge']
+
     def test_all_fixtures_lint_clean(self):
         fixtures = sorted(self._FIXTURE_DIR.glob('*.md'))
         assert len(fixtures) == 5, (
