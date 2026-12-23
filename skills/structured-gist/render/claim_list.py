@@ -56,9 +56,11 @@ _ADV = r'(?:(?:not|also|only|still|always|now|currently|no longer|strictly|expli
 # Stand-in for a masked code span, quotation or URL: keeps the sentence shape.
 _MASK = ' X '
 
-_CODE_SPAN = re.compile(r'(`+)[^`]+?\1')
+# Opening and closing runs are equally long and hold every backtick next to
+# them. Without that a long run is retried at each of its own positions.
+_CODE_SPAN = re.compile(r'(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)')
 # A closing comma or full stop inside the quotes belongs to the sentence.
-_QUOTED = re.compile(r'"[^"]*?([.,;:]?)"|“[^”]*?([.,;:]?)”|(?<!\w)[\'‘][^\'’]+?([.,;:]?)[\'’](?!\w)')
+_QUOTED = re.compile(r'"[^"]*?([.,;:]?)"|“[^“”]*?([.,;:]?)”|(?<!\w)[\'‘][^\'’]+?([.,;:]?)[\'’](?!\w)')
 _WHOLE_QUOTE = re.compile(r'^["“]([^"“”]+)["”]\.?$')
 _URL = re.compile(r'\b\w+://\S+')
 _EMPHASIS = re.compile(r'\*+|(?<!\w)_+|_+(?!\w)')
@@ -84,6 +86,9 @@ _NEGATION = re.compile(
     r"\b\w+n['’]t\b|"
     + _W + r'(?:not|never|no|cannot|none|nothing|nobody|nowhere|neither|nor|without)' + _E,
     re.IGNORECASE)
+_CONTRAST = r'(?:,\s*(?:(?:and|but)\s+)?|\(\s*)not' + _E
+_STAGES = (r'approved|checked|completed|confirmed|deployed|finished|fixed|implemented|installed|merged'
+           r'|planned|published|released|resolved|reviewed|scheduled|shipped|started|tested|verified')
 # Uses of those words that do not negate the claim. Removed before the
 # negation test.
 _NOT_NEGATION = re.compile('|'.join([
@@ -92,14 +97,18 @@ _NOT_NEGATION = re.compile('|'.join([
     _W + r'(?:not|no)\s+(?:more|less|fewer|greater|longer|later|earlier|sooner)\s+than' + _E,
     _W + r'no\s+(?:doubt|matter)' + _E,
     _W + r'(?:none\s+other\s+than|nothing\s+but)' + _E,
-    # "No. 3", "No 3", "no. #3"
-    _W + r'no\.?\s*#?\d',
+    # "No. 3", "no. #3". Without the full stop it is a count: "no 5xx errors"
+    _W + r'no\.\s*#?\d',
     # "yes or no", "ready or not"
     _W + r'or\s+(?:not|no)' + _E,
-    # Contrast on one phrase: "uses the API, not the CLI", "beats X but not Y",
-    # "sent by post, never by email". A predicate after the comma stays: "not
-    # yet", "not scheduled", "not reusable".
-    r',\s*(?:(?:and|but)\s+)?not' + _E + r'(?!\s+(?:yet|(?:\w+ly\s+)?[\w-]*(?:[^\We]ed|able|ible))\b)',
+    # Contrast on one phrase: "uses the API, not the CLI", "per layer (not per
+    # weight)", "beats X but not Y", "sent by post, never by email". A
+    # predicate stays: "not yet", "not scheduled", "not reusable".
+    _CONTRAST + r'(?!\s+(?:yet|(?:\w+ly\s+)?[\w-]*(?:[^\We]ed|able|ible))\b)',
+    # After another participle it is the alternative that was not taken:
+    # "rotated, not deleted", "added (not concatenated)". A stage of the work
+    # is still open and stays: "merged, not deployed".
+    r'(?<=[^\We]ed)\s*' + _CONTRAST + r'(?=\s+[\w-]*[^\We]ed\b)(?!\s+(?:' + _STAGES + r')\b)',
     _W + r'but\s+not' + _E + r'(?!\s+yet\b)',
     r'[,—–-]\s*never\s+(?:a|an|the|as|at|by|for|from|in|on|through|to|via|with)' + _E,
 ]), re.IGNORECASE)
@@ -124,12 +133,14 @@ _EPISTEMIC = re.compile('|'.join([
     r'\b' + _BE + r'\s+' + _ADV + r'(?:(?:widely|generally)\s+)?(?:believed|assumed|thought|presumed|suspected|unknown)' + _E,
     r"(?:" + _W + r"not|n['’]t)\s+(?:(?:yet|been|fully|entirely)\s+)*(?:confirmed|verified|certain|sure|clear|known)" + _E,
     _W + r'(?:I|we)\s+(?:think|believe|suspect|assume|guess)' + _E,
+    _W + r'not\s+necessarily' + _E,
 ]), re.IGNORECASE)
 
 _DEONTIC = re.compile('|'.join([
     _W + r'(?:must|shall|ought\s+to|mandatory|obligatory|optionally)' + _E,
     # "Should the job fail, retry" is a condition.
     r'(?!^\s*should\s+(?:the|a|an|any|this|that|it|you|we)\b)' + _W + r'should' + _E,
+    r"(?!^\s*should)\b(?:should|must|need)n['’]t\b",
     # "the need to X" is a noun; "have to do with" is a relation.
     r'(?<!the )(?<!a )(?<!any )(?<!no )' + _W + r'needs?\s+to' + _E,
     _W + r'(?:has|have)\s+to' + _E + r'(?!\s+do\s+with\b)',
@@ -145,7 +156,8 @@ _DEONTIC = re.compile('|'.join([
 
 # `may` is either word. MAY in capitals is the RFC 2119 permission. In lower
 # case it is a possibility, unless the frame grants permission: "may only",
-# "may be omitted", or a person or role followed by an action verb.
+# "may be omitted", or a person followed by an action verb. An agent, client
+# or caller can be a program, and a program that "may crash" has no leave to.
 _MAY_CAPS = re.compile(_W + r'MAY' + _E)
 _MAY = re.compile(_W + r'may' + _E)
 # "May" can only be the verb at the start of a sentence. There it is still a
@@ -156,9 +168,10 @@ _MAY_PERMISSION = re.compile(
     _W + r'(?:may\s+only\b'
     r'|may\s+(?:not\s+)?be\s+(?:used|omitted|skipped|reused|merged|edited|run|called|set|passed'
     r'|left|overridden|shared|copied|dropped|removed|added)\b'
-    r'|(?:you|anyone|(?:user|caller|operator|contributor|participant|member|author|agent|admin'
-    r'|reviewer|client|maintainer|employee)s?)\s+may\s+(?:not\s+)?'
-    r'(?!(?:not|also|still|even|be|have|need|want|feel|find|see|know|experience|notice|lose|fail|depend)\b))',
+    r'|(?:you|anyone|(?:user|operator|contributor|participant|member|author|admin'
+    r'|reviewer|maintainer|employee)s?)\s+may\s+(?:not\s+)?'
+    r'(?!(?:not|also|still|even|be|have|need|want|feel|find|see|know|experience|notice|lose|fail|depend'
+    r'|forget|miss|hit|encounter|expect|get|run\s+into)\b))',
     re.IGNORECASE)
 
 
