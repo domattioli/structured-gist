@@ -830,8 +830,6 @@ for name in sorted(os.listdir(root)):
         continue
     if c.get("r5_counts", {}).get("expect_r5"):
         continue
-    if "````" in open(os.path.join(d, "expected.md"), encoding="utf-8").read():
-        continue
     print(name + "\t" + str(c["width"]))
 PY
 )

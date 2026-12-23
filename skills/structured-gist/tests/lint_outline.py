@@ -192,21 +192,17 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     either).
     """
     lines = text.split('\n')
-    in_fence = False
+    fence = ''
     outline_lines = []
-    fence_pattern = re.compile(r'^```')
 
     for line in lines:
-        if fence_pattern.match(line):
-            if not in_fence:
-                in_fence = True
-            else:
-                break # end of fence block
-        elif in_fence and line.strip():
+        if not fence:
+            m = _FENCE.match(line)
+            fence = m.group(1) if m else ''
+        elif _closes_fence(line, fence):
+            break # end of fence block
+        elif line.strip():
             outline_lines.append(line)
-        elif not in_fence and not in_fence and line.strip():
-            # No fence found yet and line is non-empty; will accumulate if no fence appears
-            pass
 
     # If we found a fence, return what we extracted (block mode).
     if outline_lines:
@@ -448,6 +444,35 @@ def r17_comma_chain(text: str) -> Optional[str]:
     return None
 
 
+_FENCE = re.compile(r'^(`{3,}|~{3,})')
+
+
+def _closes_fence(line: str, fence: str) -> bool:
+    """True if `line` is a bare fence of the same character, at least as long."""
+    mark = line.rstrip()
+    return mark.startswith(fence) and not mark.strip(fence[0])
+
+
+def _without_code_leaves(lines: List[str]) -> List[str]:
+    """
+    Drop fenced code inside an outline. SKILL.md `## Leaf preservation` and
+    `## Drill-down` make it an intact leaf, so its lines hold no nodes and no
+    width budget. A fence that never closes is kept and linted as before.
+    """
+    kept: List[str] = []
+    i = 0
+    while i < len(lines):
+        m = _FENCE.match(lines[i].lstrip(' '))
+        end = next((j for j in range(i + 1, len(lines))
+                    if _closes_fence(lines[j].lstrip(' '), m.group(1))), None) if m else None
+        if end is None:
+            kept.append(lines[i])
+            i += 1
+        else:
+            i = end + 1
+    return kept
+
+
 def _parse_outline(text: str):
     """
     Shared parse for lint_text and lint_advisories.
@@ -458,6 +483,7 @@ def _parse_outline(text: str):
     marker_indent).
     """
     outline_lines, is_block_mode = extract_outline_from_text(text)
+    outline_lines = _without_code_leaves(outline_lines)
     if not outline_lines:
         return None
 
@@ -948,7 +974,8 @@ def lint_advisories(text: str, width: Optional[str] = None) -> List[Violation]:
     Returns:
         list of (lineno, rule_id, message) advisories
     """
-    fences = [m.group(0) for m in re.finditer(r'^```[^\n]*\n.*?^```', text, re.MULTILINE | re.DOTALL)]
+    fences = [m.group(0) for m in re.finditer(
+        r'^(`{3,}|~{3,})[^\n]*\n.*?^\1[`~]*[ \t]*$', text, re.MULTILINE | re.DOTALL)]
     blocks = [(f"fence {k}: ", body) for k, body in enumerate(fences, 1)] or [('', text)]
 
     advisories: List[Violation] = []

@@ -647,6 +647,39 @@ class TestNormativeBlocks:
             )
 
 
+class TestCodeInsideOutline:
+    """Fenced code inside an outline is a leaf: not linted, and not the end of the outline."""
+
+    _DIR = Path(__file__).parent / 'fixtures'
+
+    def test_code_leaf_is_not_linted(self):
+        assert lint_file(str(self._DIR / 'good_code_leaf.md')) == []
+
+    def test_outline_after_the_code_is_linted(self):
+        rules = {rule for _, rule, _ in lint_file(str(self._DIR / 'bad_code_leaf.md'))}
+        assert rules == {'R1', 'R6'}
+
+    def test_drill_down_quotes_lint_clean(self):
+        """The expected drill-down replies quote their source in a ```` fence."""
+        quoted = [p for p in sorted((self._DIR / 'drilldown').glob('*/expected.md'))
+                  if '````' in p.read_text(encoding='utf-8')]
+        assert quoted
+        for path in quoted:
+            assert lint_file(str(path)) == [], path.parent.name
+
+    def test_code_leaf_that_never_closes_is_still_linted(self):
+        outline = '- Release\n    ↪ run\n    ```sh\n    a. lowercase\n'
+        assert 'R1' in {rule for _, rule, _ in lint_text(outline)}
+
+    def test_tilde_fence_is_block_mode(self):
+        outline = '- Release\n    I. Build\n        ↪ ' + 'x' * 60
+        assert [r for _, r, _ in lint_text(f'~~~text\n{outline}\n~~~\n')] == ['R11']
+
+    def test_advisory_reads_past_the_code(self):
+        outline = '````text\n- Release\n```sh\nmake\n```\n    ↪ one, two, three\n````\n'
+        assert len(lint_advisories(outline)) == 1
+
+
 class TestFidelity:
     """Test the deterministic fidelity check (D5) over declared statements."""
 
