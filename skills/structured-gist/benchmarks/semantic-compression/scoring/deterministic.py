@@ -23,6 +23,7 @@ Usage:
     python3 deterministic.py     # scan regression/ + pressure-tests/, write results/deterministic.json
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -45,7 +46,10 @@ def read(path: Path) -> str:
 
 def score_case_tier_level(rendering_path: Path, source_text: str) -> dict:
     if not rendering_path.exists():
-        return {"status": "missing", "path": str(rendering_path)}
+        # Relative to ROOT, never absolute: this dict goes into tracked result
+        # files that must be byte-identical on every machine.
+        relative = os.path.relpath(rendering_path, ROOT)
+        return {"status": "missing", "path": Path(relative).as_posix()}
 
     text = read(rendering_path)
     outline_lines, is_block = lint_outline.extract_outline_from_text(text)
