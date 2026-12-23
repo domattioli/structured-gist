@@ -132,60 +132,35 @@ def _validate_record(record: Dict[str, Any]) -> List[str]:
     Validate a claim record against the schema.
     Returns list of validation errors (empty if valid).
     """
+    return _schema_errors(record, _SCHEMA, 'record')
+
+
+_JSON_TYPES = {'object': dict, 'string': str, 'integer': int}
+
+
+def _schema_errors(value: Any, schema: Dict[str, Any], path: str) -> List[str]:
+    """
+    Check a value against the JSON Schema keywords claim_list.schema.json
+    uses: type, enum, minimum, required, additionalProperties, properties.
+    """
+    expected = schema['type']
+    # bool is an int in Python, not in JSON.
+    if not isinstance(value, _JSON_TYPES[expected]) or isinstance(value, bool):
+        return [f"{path} must be {expected}, got {type(value).__name__}"]
+
     errors = []
-
-    # Check required keys
-    required_keys = {'claim', 'modality', 'polarity', 'source_span', 'parent_id'}
-    missing = required_keys - set(record.keys())
-    if missing:
-        errors.append(f"Missing required keys: {missing}")
-
-    # Check no extra keys
-    extra = set(record.keys()) - required_keys
-    if extra:
-        errors.append(f"Unexpected extra keys: {extra}")
-
-    # Check types and values
-    if 'claim' in record:
-        if not isinstance(record['claim'], str):
-            errors.append(f"'claim' must be string, got {type(record['claim'])}")
-
-    if 'modality' in record:
-        if not isinstance(record['modality'], str):
-            errors.append(f"'modality' must be string, got {type(record['modality'])}")
-        elif record['modality'] not in ['assertion', 'epistemic_hedge', 'deontic_hedge']:
-            errors.append(f"'modality' must be one of ['assertion', 'epistemic_hedge', 'deontic_hedge'], got {record['modality']}")
-
-    if 'polarity' in record:
-        if not isinstance(record['polarity'], str):
-            errors.append(f"'polarity' must be string, got {type(record['polarity'])}")
-        elif record['polarity'] not in ['affirmative', 'negative']:
-            errors.append(f"'polarity' must be one of ['affirmative', 'negative'], got {record['polarity']}")
-
-    if 'source_span' in record:
-        if not isinstance(record['source_span'], dict):
-            errors.append(f"'source_span' must be dict, got {type(record['source_span'])}")
-        else:
-            ss = record['source_span']
-            if 'start' not in ss:
-                errors.append("'source_span' missing 'start' key")
-            elif not isinstance(ss.get('start'), int):
-                errors.append(f"'source_span.start' must be int, got {type(ss.get('start'))}")
-
-            if 'end' not in ss:
-                errors.append("'source_span' missing 'end' key")
-            elif not isinstance(ss.get('end'), int):
-                errors.append(f"'source_span.end' must be int, got {type(ss.get('end'))}")
-
-            if 'text' not in ss:
-                errors.append("'source_span' missing 'text' key")
-            elif not isinstance(ss.get('text'), str):
-                errors.append(f"'source_span.text' must be string, got {type(ss.get('text'))}")
-
-    if 'parent_id' in record:
-        if not isinstance(record['parent_id'], str):
-            errors.append(f"'parent_id' must be string, got {type(record['parent_id'])}")
-
+    if 'enum' in schema and value not in schema['enum']:
+        errors.append(f"{path} must be one of {schema['enum']}, got {value!r}")
+    if 'minimum' in schema and value < schema['minimum']:
+        errors.append(f"{path} must be >= {schema['minimum']}, got {value}")
+    if expected == 'object':
+        properties = schema['properties']
+        errors += [f"{path} is missing key '{key}'" for key in schema['required'] if key not in value]
+        if not schema['additionalProperties']:
+            errors += [f"{path} has unexpected key '{key}'" for key in value if key not in properties]
+        for key, sub_schema in properties.items():
+            if key in value:
+                errors += _schema_errors(value[key], sub_schema, f"{path}.{key}")
     return errors
 
 

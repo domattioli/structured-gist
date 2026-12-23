@@ -471,6 +471,40 @@ class TestClaimListSchema:
                 f"polarity must be a short string enum value, got: {polarity}"
             )
 
+    @pytest.mark.parametrize("path,value", [
+        (('source_span', 'start'), -1),
+        (('source_span', 'start'), True),
+        (('source_span', 'start'), '0'),
+        (('source_span', 'line'), 3),
+        (('polarity',), 'neutral'),
+        (('modality',), None),
+        (('confidence',), 1),
+    ])
+    def test_record_outside_the_schema_file_is_rejected(self, import_claim_list, path, value):
+        """
+        Validation reads claim_list.schema.json. It used to be a hand-written
+        copy that let a negative offset and extra source_span keys through.
+        """
+        record = json.loads(import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n"))
+        assert import_claim_list._validate_record(record) == []
+        target = record
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        assert len(import_claim_list._validate_record(record)) == 1
+
+    @pytest.mark.parametrize("key", ['claim', 'modality', 'polarity', 'source_span', 'parent_id'])
+    def test_missing_key_is_rejected(self, import_claim_list, key):
+        record = json.loads(import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n"))
+        del record[key]
+        assert len(import_claim_list._validate_record(record)) == 1
+
+    def test_invalid_record_raises_value_error(self, import_claim_list, monkeypatch):
+        """README: invalid records raise ValueError rather than emitting bad data."""
+        monkeypatch.setattr(import_claim_list, '_build_parent_id', lambda depth, index: None)
+        with pytest.raises(ValueError, match='parent_id'):
+            import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n")
+
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
