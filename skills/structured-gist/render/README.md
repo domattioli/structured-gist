@@ -70,7 +70,8 @@ Defines required fields, types, and legal enum values for both `modality` and `p
 
 - **No external dependencies**: The skill remains dependency-free at runtime. The render target uses only Python 3 stdlib.
 - **Incremental addition**: New render targets can be added to this directory without modifying the core linter or pipeline.
-- **Stability**: Parent IDs are stable across re-renders of unchanged outlines, enabling reliable linking and referencing of claims.
+- **Stability**: Parent IDs are stable across re-renders of unchanged outlines, enabling reliable linking and referencing of claims. An ID is `node_<depth>_<index>`, where the index counts outline nodes from 0, so re-wrapping a line or changing the render mode does not change it. A node without a parent has the ID `root`.
+- **Wrapped lines**: A claim that block mode wraps over several lines is one record. `claim` joins the lines with single spaces. `source_span.text` is the exact source slice, line breaks and indent included.
 
 ## Testing
 

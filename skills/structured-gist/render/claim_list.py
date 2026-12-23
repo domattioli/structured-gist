@@ -14,6 +14,8 @@ No external dependencies beyond Python 3 stdlib.
 import json
 import re
 import sys
+from functools import reduce
+from math import gcd
 from pathlib import Path
 from typing import List, Tuple, Optional, Dict, Any
 from io import StringIO
@@ -189,23 +191,28 @@ def _validate_record(record: Dict[str, Any]) -> List[str]:
     return errors
 
 
-def _build_parent_id(depth: int, line_index: int) -> str:
+def _build_parent_id(depth: int, node_index: int) -> str:
     """
     Generate a stable parent_id for a node.
-    Uses depth and line index to create a stable identifier.
+    Uses depth and node index, so re-wrapping a line does not change it.
     """
-    return f"node_{depth}_{line_index}"
+    return f"node_{depth}_{node_index}"
 
 
-def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str]]:
+# An unfenced line that starts a new Markdown block never continues a node.
+_BLOCK_START = re.compile(r'\s*(?:#{1,6}\s|```|[|>])')
+
+
+def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str, bool]]:
     """
-    (offset, line) for each line extract_outline_from_text returned, in the
-    same order: the non-blank lines of the first fence, or of the whole text
-    when there is no fenced outline. The lines are the source's own, before
-    the responsive-mode rewrite.
+    (offset, line, follows_blank) for each line extract_outline_from_text
+    returned, in the same order: the non-blank lines of the first fence, or of
+    the whole text when there is no fenced outline. The lines are the source's
+    own, before the responsive-mode rewrite.
     """
     rows = []
     inside = not is_block_mode
+    follows_blank = True
     offset = 0
     for line in outline_text.split('\n'):
         if is_block_mode and line.startswith('```'):
@@ -213,9 +220,42 @@ def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str]
                 break
             inside = True
         elif inside and line.strip():
-            rows.append((offset, line))
+            rows.append((offset, line, follows_blank))
+        follows_blank = not line.strip()
         offset += len(line) + 1
     return rows
+
+
+def _parse_nodes(outline_text: str) -> List[Tuple[int, str, str, int, int]]:
+    """
+    Parse an outline into (depth, family, text, start, end) nodes, where
+    outline_text[start:end] is the node text in the source.
+
+    Two steps match lint_outline: a line without a marker continues the node
+    above it, and the indent unit is read from the outline (4 spaces in block
+    mode, 2 in inline). In an unfenced text a markerless line continues a node
+    only when it directly follows it, so prose around the outline stays out.
+    """
+    lines, is_block_mode = extract_outline_from_text(outline_text)
+    merged = []  # [line, start, end]
+    node_open = False
+    for line, (offset, source, follows_blank) in zip(lines, _source_rows(outline_text, is_block_mode)):
+        _, family, text = parse_line(line)
+        if family != 'unknown':
+            # The text ends its line, so its last occurrence there is the node.
+            start = offset + source.rfind(text)
+            merged.append([line, start, start + len(text)])
+            node_open = True
+        elif merged and (is_block_mode or (
+                node_open and not follows_blank and not _BLOCK_START.match(line))):
+            merged[-1][0] += ' ' + line.strip()
+            merged[-1][2] = offset + len(source.rstrip())
+        else:
+            node_open = False
+
+    indents = [len(line) - len(line.lstrip(' ')) for line, _, _ in merged]
+    unit = reduce(gcd, indents, 0) or 2
+    return [parse_line(line, unit=unit) + (start, end) for line, start, end in merged]
 
 
 def render_claim_list(outline_text: str) -> str:
@@ -231,30 +271,20 @@ def render_claim_list(outline_text: str) -> str:
     Raises:
         ValueError: If any emitted record fails schema validation
     """
-    # Extract and parse the outline
-    outline_lines, is_block_mode = extract_outline_from_text(outline_text)
-    if not outline_lines:
+    parsed = _parse_nodes(outline_text)
+    if not parsed:
         return ""
 
-    # Parse each line into (depth, family, text)
-    parsed = []
-    for i, line in enumerate(outline_lines):
-        depth, family, text = parse_line(line, unit=2)
-        parsed.append((i, depth, family, text, line))
-
-    source_rows = _source_rows(outline_text, is_block_mode)
-
-    # Build parent index: map each line to its parent's index
+    # Build parent index: map each node to its parent's index
     parent_index = {}
-    for i, (line_idx, depth, family, text, line) in enumerate(parsed):
+    for i, (depth, _family, _text, _start, _end) in enumerate(parsed):
         if depth == 0:
             parent_index[i] = None
         else:
             # Find nearest ancestor with depth < current depth
             parent = None
             for j in range(i - 1, -1, -1):
-                _, p_depth, _, _, _ = parsed[j]
-                if p_depth < depth:
+                if parsed[j][0] < depth:
                     parent = j
                     break
             parent_index[i] = parent
@@ -263,18 +293,11 @@ def render_claim_list(outline_text: str) -> str:
     records = []
     output = StringIO()
 
-    for i, (line_idx, depth, family, text, original_line) in enumerate(parsed):
-        # Offset of the node text on its own source line. The text ends the
-        # line, so its last occurrence there is the node itself.
-        row_offset, source_line = source_rows[i]
-        char_offset = row_offset + source_line.rfind(text)
-
+    for i, (depth, family, text, start, end) in enumerate(parsed):
         # Determine parent_id
         parent_i = parent_index[i]
         if parent_i is not None:
-            parent_depth = parsed[parent_i][1]
-            parent_family = parsed[parent_i][2]
-            parent_id = _build_parent_id(parent_depth, parent_i)
+            parent_id = _build_parent_id(parsed[parent_i][0], parent_i)
         else:
             parent_id = "root"
 
@@ -308,9 +331,9 @@ def render_claim_list(outline_text: str) -> str:
                 'modality': 'assertion',  # Default; could be enhanced with hedge detection
                 'polarity': 'affirmative',  # Default; could be enhanced with negation detection
                 'source_span': {
-                    'start': char_offset,
-                    'end': char_offset + len(claim_text),
-                    'text': claim_text
+                    'start': start,
+                    'end': end,
+                    'text': outline_text[start:end]
                 },
                 'parent_id': parent_id
             }
