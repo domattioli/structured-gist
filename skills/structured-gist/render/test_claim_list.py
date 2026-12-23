@@ -396,6 +396,33 @@ class TestClaimListParentTracking:
             )
 
 
+class TestClaimListSourceSpan:
+    """source_span must point at the emitting node, not at the first equal text."""
+
+    @pytest.mark.parametrize("outline_text,expected_line", [
+        # The same text twice.
+        ("- Topic\n  I. restart the job\n  II. restart the job\n", 2),
+        # A short text inside an earlier, longer node.
+        ("- Topic\n  I. run the tests twice\n  II. run\n", 2),
+        # A text that its own concept also holds.
+        ("- deploy\n  I. deploy\n", 1),
+        # The same words in the prose before the fence.
+        ("First run the tests.\n```text\n- Topic\n    I. run the tests\n```\n", 3),
+        # Responsive mode is rewritten before parsing; offsets stay the source's.
+        ("- **Purpose**\n  - **Goal**\n    - Purpose\n", 2),
+        # The marker's own letter: "a" is also in the marker "a.".
+        ("- Topic\n  I. x\n    a. a\n", 2),
+    ])
+    def test_span_of_last_claim(self, import_claim_list, outline_text, expected_line):
+        last = import_claim_list.render_claim_list(outline_text).splitlines()[-1]
+        record = json.loads(last)
+        span = record['source_span']
+        assert outline_text[span['start']:span['end']] == span['text'] == record['claim']
+        assert outline_text.count('\n', 0, span['start']) == expected_line
+        # The claim ends its line.
+        assert outline_text[span['end']] == '\n'
+
+
 class TestClaimListSchema:
     """Verify modality and polarity enumerations (FR-018b)."""
 

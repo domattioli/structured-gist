@@ -197,6 +197,27 @@ def _build_parent_id(depth: int, line_index: int) -> str:
     return f"node_{depth}_{line_index}"
 
 
+def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str]]:
+    """
+    (offset, line) for each line extract_outline_from_text returned, in the
+    same order: the non-blank lines of the first fence, or of the whole text
+    when there is no fenced outline. The lines are the source's own, before
+    the responsive-mode rewrite.
+    """
+    rows = []
+    inside = not is_block_mode
+    offset = 0
+    for line in outline_text.split('\n'):
+        if is_block_mode and line.startswith('```'):
+            if inside:
+                break
+            inside = True
+        elif inside and line.strip():
+            rows.append((offset, line))
+        offset += len(line) + 1
+    return rows
+
+
 def render_claim_list(outline_text: str) -> str:
     """
     Render an outline tree as a claim-list JSONL.
@@ -221,6 +242,8 @@ def render_claim_list(outline_text: str) -> str:
         depth, family, text = parse_line(line, unit=2)
         parsed.append((i, depth, family, text, line))
 
+    source_rows = _source_rows(outline_text, is_block_mode)
+
     # Build parent index: map each line to its parent's index
     parent_index = {}
     for i, (line_idx, depth, family, text, line) in enumerate(parsed):
@@ -241,11 +264,10 @@ def render_claim_list(outline_text: str) -> str:
     output = StringIO()
 
     for i, (line_idx, depth, family, text, original_line) in enumerate(parsed):
-        # Calculate character offset in original text
-        # Note: this is a simplified approximation; exact offsets would need more tracking
-        char_offset = outline_text.find(text)
-        if char_offset < 0:
-            char_offset = 0
+        # Offset of the node text on its own source line. The text ends the
+        # line, so its last occurrence there is the node itself.
+        row_offset, source_line = source_rows[i]
+        char_offset = row_offset + source_line.rfind(text)
 
         # Determine parent_id
         parent_i = parent_index[i]
