@@ -27,9 +27,10 @@ Checks:
     rationale
   - to_gold_view() / to_blind_weights_view() serialize deterministically
     (two calls produce byte-identical canonical JSON)
-  - dataset field inside derived_gold.json matches the directory it lives
-    in; hotpotqa cases keep native_metadata.pressure_only == true
-    (checked via the native snapshot, not re-derived here)
+  - case_id inside derived_gold.json and derived_blind_weights.json is the
+    name of the directory they live in, so one case's file cannot stand in
+    for another's; hotpotqa cases keep native_metadata.pressure_only ==
+    true (checked via the native snapshot, not re-derived here)
 
 Run: python3 validate_derived_gold.py [--dataset qmsum|qasper|hotpotqa|all]
      python3 validate_derived_gold.py --freeze-native-snapshot   # one-time, before any derived work
@@ -101,7 +102,7 @@ def check_case(dataset: str, case_id: str, failures: list, report: dict) -> None
     if derived is None:
         return  # not yet annotated -- not a failure, just not counted
 
-    if not derived.get("case_id", "").startswith(f"{dataset}-"):
+    if derived.get("case_id") != case_id:
         failures.append(f"{dataset}/{case_id}: derived_gold.json case_id {derived.get('case_id')!r} does not match its directory")
 
     for problem in common.check_lineage(dataset, case_id):
@@ -125,6 +126,8 @@ def check_case(dataset: str, case_id: str, failures: list, report: dict) -> None
     fact_ids = {f["id"] for f in derived["facts"]}
     rel_ids = {r["id"] for r in derived["relations"]}
     if weights is not None:
+        if weights.get("case_id") != case_id:
+            failures.append(f"{dataset}/{case_id}: derived_blind_weights.json case_id {weights.get('case_id')!r} does not match its directory")
         fw, rw = weights.get("fact_weights", {}), weights.get("relation_weights", {})
         rationale = weights.get("rationale", {})
         for fid in fact_ids:
