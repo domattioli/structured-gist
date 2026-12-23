@@ -30,14 +30,23 @@ Two representations of the same text are produced:
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import List
 
 _CODE_SPAN = re.compile(r"`([^`]*)`")
-_BOLD = re.compile(r"\*\*([^*]+)\*\*")
-_ITALIC = re.compile(r"(?<!\*)\*([^*]+)\*(?!\*)")
+# An emphasis mark touches the text it marks. Without that rule "3 * 4 and
+# 5 * 2", a "* item" bullet list or "a*b*c" lose their asterisks, and a copied
+# clause no longer matches its source. Bold may hold italic: **a *b* c**.
+_BOLD = re.compile(r"\*\*(?!\s)((?:(?!\*\*).)+?)(?<!\s)\*\*", re.S)
+_ITALIC = re.compile(r"(?<![\w*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\w*])")
 _STRIKE = re.compile(r"~~([^~]+)~~")
 _UNDERLINE = re.compile(r"</?u>")
 _MD_ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!])")
+# Inside code (`*.py`) and after a backslash (\*) these are literal characters,
+# so they are hidden from the emphasis patterns and put back afterwards.
+_HIDE = str.maketrans({"*": "\x02", "~": "\x03"})
+_UNHIDE = str.maketrans({"\x02": "*", "\x03": "~"})
+_ESCAPED_STAR = re.compile(r"\\\*")
 _WS = re.compile(r"\s+")
 # Lookahead requires the punctuation to be followed by whitespace/end (a
 # real word-final mark), NOT by another character -- otherwise this would
@@ -70,12 +79,14 @@ def normalize(text: str) -> str:
     shown in diagnostics."""
     if not text:
         return ""
-    s = text.translate(_QUOTE_MAP)
-    s = _CODE_SPAN.sub(r"\1", s)       # `x` -> x
+    s = unicodedata.normalize("NFC", text).translate(_QUOTE_MAP)
+    s = _CODE_SPAN.sub(lambda m: m[1].translate(_HIDE), s)  # `x` -> x
+    s = _ESCAPED_STAR.sub("\x02", s)
     s = _BOLD.sub(r"\1", s)            # **x** -> x
     s = _ITALIC.sub(r"\1", s)          # *x* -> x
     s = _STRIKE.sub(r"\1", s)          # ~~x~~ -> x
     s = _UNDERLINE.sub("", s)          # <u>/</u> -> (removed)
+    s = s.translate(_UNHIDE)
     s = _MD_ESCAPE.sub(r"\1", s)       # \_ -> _  etc (markdown escaping)
     s = _WS.sub(" ", s).strip()        # collapse indentation / line-wrap whitespace
     s = _SPACE_BEFORE_PUNCT.sub(r"\1", s)  # "session ." -> "session." (wrap-rejoin artifact)
