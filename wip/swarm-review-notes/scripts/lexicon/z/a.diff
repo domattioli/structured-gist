@@ -1,0 +1,143 @@
+diff --git a/skills/structured-gist/benchmarks/model-effort-sweep/judge.py b/skills/structured-gist/benchmarks/model-effort-sweep/judge.py
+index 8014fbb..654b7d3 100644
+--- a/skills/structured-gist/benchmarks/model-effort-sweep/judge.py
++++ b/skills/structured-gist/benchmarks/model-effort-sweep/judge.py
+@@ -27,7 +27,9 @@ without `source_supported` (counted as unverified, never as unsupported),
+ and the error file records why.
+ 
+ Resume: a judged file whose `_meta.pass2` is "done" or "not_needed" is
+-skipped. A file stuck after pass 1 reruns pass 2 only.
++skipped. A file stuck after pass 1 reruns pass 2 only. A file whose
++`_meta.rendering_sha256` does not match the current outline is stale: the
++outline was generated again, so both passes rerun.
+ 
+ Usage:
+     python3 judge.py --dry-run
+@@ -144,7 +146,14 @@ def merge_support(halluc: list, support: list) -> list:
+     return out
+ 
+ 
+-def needs_work(p: Path) -> str:
++def is_stale(verdict: dict, rendering: str) -> bool:
++    """True when the verdict was given for an outline other than `rendering`.
++    A verdict that records no hash cannot be checked and is not stale."""
++    recorded = verdict.get("_meta", {}).get("rendering_sha256")
++    return recorded is not None and recorded != sha256_text(rendering)
++
++
++def needs_work(p: Path, rendering: str) -> str:
+     """'pass1', 'pass2', or '' (done)."""
+     if not p.exists():
+         return "pass1"
+@@ -152,6 +161,8 @@ def needs_work(p: Path) -> str:
+         data = load_json(p)
+     except (json.JSONDecodeError, OSError):
+         return "pass1"
++    if is_stale(data, rendering):
++        return "pass1"
+     return "" if data.get("_meta", {}).get("pass2") in ("done", "not_needed") else "pass2"
+ 
+ 
+@@ -231,10 +242,11 @@ def plan(cfg: dict, cases: list, root: Path, args) -> list:
+                 if not meta.exists() or load_json(meta).get("exit_code") != 0:
+                     continue
+                 cell = cell_name(gen["name"], effort)
++                rendering = read(d / "standard.md")
+                 for judge in cfg["judges"]:
+                     if args.only_judge and judge["name"] not in args.only_judge:
+                         continue
+-                    stage = needs_work(judged_path(root, judge["name"], case["id"], cell))
++                    stage = needs_work(judged_path(root, judge["name"], case["id"], cell), rendering)
+                     items.append({"judge": judge, "case": case, "cell": cell,
+                                   "gen_effort": (gen["name"], effort), "stage": stage})
+     return items
+diff --git a/skills/structured-gist/benchmarks/model-effort-sweep/score.py b/skills/structured-gist/benchmarks/model-effort-sweep/score.py
+index 92f6836..3d97f70 100644
+--- a/skills/structured-gist/benchmarks/model-effort-sweep/score.py
++++ b/skills/structured-gist/benchmarks/model-effort-sweep/score.py
+@@ -30,6 +30,9 @@ Resolution, per item:
+     disagreements; their counts enter the resolved value as the mean of
+     the two judges' counts.
+ 
++A verdict for an older outline (its `_meta.rendering_sha256` does not match
++the current standard.md) is left out with a warning, never scored.
++
+ Writes:
+     results/sweep.json        per judge, resolved, a judge-independent
+                               `deterministic` table (every run with an
+@@ -53,7 +56,7 @@ from pathlib import Path
+ 
+ from generate import (CONFIG_PATH, HERE, cell_name, load_cases, load_config, load_json,
+                       read, run_dir, write_json)
+-from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, judged_path
++from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, is_stale, judged_path
+ 
+ SCORING_DIR = HERE.parent / "semantic-compression" / "scoring"
+ sys.path.insert(0, str(SCORING_DIR))
+@@ -220,12 +223,17 @@ def collect(cfg: dict, cases: list, root: Path, tiebreaks: dict) -> tuple:
+                     base["total_tokens"] = base["input_tokens"] + base["output_tokens"]
+                 # Judge-independent: recorded for every run with an outline.
+                 det_table.setdefault(cid, {})[cell] = dict(base)
++                rendering = read(d / "standard.md")
+                 verdicts = {}
+                 for j in judges:
+                     p = judged_path(root, j, cid, cell)
+                     if not p.exists():
+                         continue
+                     v = load_json(p)
++                    if is_stale(v, rendering):
++                        print(f"warning: {j} {cid} {cell}: the verdict is for an older outline, "
++                              "not scored; rerun judge.py", file=sys.stderr)
++                        continue
+                     verdicts[j] = v
+                     sem = combine.score_semantic(gold, v)
+                     per_judge[j].setdefault(cid, {})[cell] = {
+diff --git a/skills/structured-gist/benchmarks/model-effort-sweep/tests/test_sweep.py b/skills/structured-gist/benchmarks/model-effort-sweep/tests/test_sweep.py
+index 4832bf1..5232f19 100644
+--- a/skills/structured-gist/benchmarks/model-effort-sweep/tests/test_sweep.py
++++ b/skills/structured-gist/benchmarks/model-effort-sweep/tests/test_sweep.py
+@@ -329,6 +329,44 @@ def test_judge_invalid_json_retries_once_then_error_file(cfg_path, tmp_path):
+     assert err["pass"] == 1 and len(err["attempts"]) == 2
+ 
+ 
++def test_regenerated_outline_is_judged_again(cfg, cfg_path, tmp_path, gold, capsys):
++    d = make_run(tmp_path)
++    args = ["--config", str(cfg_path), "--root", str(tmp_path), "--only-judge", "fable"]
++    status = {"now": "retained"}
++    rec = Recorder(lambda *a: fake_result(json.dumps(full_verdict(gold, status=status["now"]))))
++    assert judge.main(args, call_fn=rec) == 0 and len(rec.calls) == 1
++
++    def retention():
++        sweep = score.build(cfg, generate.load_cases(cfg), tmp_path)
++        return sweep["per_judge"]["fable"].get(CASE, {}).get("haiku-low", {}).get("task_weighted_fact_retention")
++    assert retention() == 1.0
++
++    # A new outline replaces the judged one: the old verdict says nothing about it.
++    (d / "standard.md").write_text("```text\n- Something else\n```\n", encoding="utf-8")
++    status["now"] = "omitted"
++    capsys.readouterr()
++    assert retention() is None
++    assert "fable cause-chain-reversal haiku-low: the verdict is for an older outline" in capsys.readouterr().err
++    assert judge.main(args, call_fn=rec) == 0 and len(rec.calls) == 2
++    assert retention() == 0.0
++    judge.main(args, call_fn=rec)
++    assert len(rec.calls) == 2  # current again, resumed
++
++
++def test_stale_pass1_verdict_does_not_go_on_to_pass2(cfg_path, tmp_path, gold):
++    d = make_run(tmp_path)
++    args = ["--config", str(cfg_path), "--root", str(tmp_path), "--only-judge", "fable"]
++    v = json.dumps(full_verdict(gold, halluc=[{"claim": "old claim", "note": ""}]))
++    judge.main(args, call_fn=Recorder(
++        lambda b, m, e, p: fake_result(v if p.startswith(prompts.JUDGE_INSTRUCTION) else "not json")))
++    (d / "standard.md").write_text("```text\n- Something else\n```\n", encoding="utf-8")
++    rec = Recorder(fake_result(json.dumps(full_verdict(gold))))
++    assert judge.main(args, call_fn=rec) == 0
++    assert [c["prompt"].startswith(prompts.JUDGE_INSTRUCTION) for c in rec.calls] == [True]
++    out = json.loads(judge.judged_path(tmp_path, "fable", CASE, "haiku-low").read_text(encoding="utf-8"))
++    assert out["hallucinations"] == [] and out["_meta"]["pass2"] == "not_needed"
++
++
+ def test_judge_rejects_verdict_missing_gold_ids(gold):
+     v = full_verdict(gold)
+     del v["facts"][gold["facts"][0]["id"]]

@@ -1,0 +1,4 @@
+MUT=[('R12 out',"'R12', ",""),('deep out',"('skim', 'standard', 'deep'):\n                render","('skim', 'standard'):\n                render"),
+('old extend part',"        line_nodes.append(node_id)\n\n        # Render children of this part","        line_nodes.extend([node_id] * (len(lines) - len(line_nodes)))\n\n        # Render children of this part"),
+('old extend node',"        line_nodes.append(node_id)\n\n        # Render children (all","        line_nodes.extend([node_id] * (len(lines) - len(line_nodes)))\n\n        # Render children (all"),
+('R9 out',"'R9', ",""),('R13 out',"'R13', ",""),('R14 out',"'R14', ",""),('R15 out',", 'R15'}","}"),('skim out',"('skim', 'standard', 'deep'):\n                render","('standard', 'deep'):\n                render"),('standard out',"('skim', 'standard', 'deep'):\n                render","('skim', 'deep'):\n                render")]
