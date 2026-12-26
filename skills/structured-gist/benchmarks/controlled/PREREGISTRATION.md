@@ -49,8 +49,8 @@ Generator: `claude-opus-5-5` at `medium` effort, through the
 id; a resolved id that differs from the pinned id is refused and not scored
 (FR-021).
 
-Skill: `SKILL.md` version `0.12.0`, SHA-256
-`54b50489eae5bf09bc754c3693fd89dcddd4fdd652af880e684d16c904439888`. `reference/render-modes.md` SHA-256
+Skill: `SKILL.md` version `0.13.0`, SHA-256
+`b2195a3c5b2e2b6f711a2ec77ea0f9b3cd8634111724c9b4a32a0489a6c279ee`. `reference/render-modes.md` SHA-256
 `ecb5ae00b4493cb701d401fc5332aec9e11a186e57df089e63029828bc220ca1`.
 
 Prompt files in `prompts/` (SHA-256 of the exact bytes):
@@ -363,3 +363,8 @@ in the next window with the same confirmed estimate.
   linter rule was added or changed. Results from runs against 0.11.x do not
   carry over to this pin. No prompt, method, metric, threshold, case or judge
   id changed.
+- 2026-12-26. Change: skill arm re-pinned to `SKILL.md` version `0.13.0`
+  (SHA-256 `b2195a3c5b2e...`, was `54b50489eae5...` at `0.12.0`).
+  `reference/render-modes.md` is unchanged. Reason: release 0.13.0 changed
+  the version field only; the rest of the skill text is the same. No prompt,
+  method, metric, threshold, case or judge id changed.
