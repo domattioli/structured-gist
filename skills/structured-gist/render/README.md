@@ -45,9 +45,7 @@ jsonl_output = render_claim_list(outline_text)
 
 - **Explanation nodes** (`↪` family, `arrow`): ALWAYS emit a record from their own text.
 - **Enumerator nodes** (`I.`, `A.`, `i.`, `a.` families): ALWAYS emit a record from their own text.
-- **Attribute nodes** (`▸` family): Emit ONLY if:
-  - The attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.), OR
-  - The attribute has a non-summary `↪` child. In this case, the child's content is emitted as the claim, not the attribute's own text. A child is "non-summary" if it is not a near-verbatim restatement (>80% word overlap indicates summary).
+- **Attribute nodes** (`▸` family): Emit ONLY if the attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.). A bare label emits nothing. Its `↪` child carries the claim and emits it once, with the attribute as `parent_id`.
 - **Concept nodes** (`-` family, `dash`): NEVER emit a record, regardless of their text.
 
 **Derived View** (FR-020):

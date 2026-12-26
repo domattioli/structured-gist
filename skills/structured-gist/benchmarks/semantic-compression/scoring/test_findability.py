@@ -89,6 +89,21 @@ def test_single_support_span_baseline_and_eac():
     assert view["delta_eac"] == 0.0
 
 
+def test_question_view_reads_facts_and_relations_from_their_own_verdicts():
+    # A fact whose id starts with "r" next to a relation: the verdict lists
+    # decide which is which, not the first letter.
+    gold = _gold([_fact("rationale_loss", "alpha beta")], relations=[_fact("r1", "gamma delta")])
+    baseline = build_case_baseline(gold, tokenize("alpha beta gamma delta"))
+    required = ["rationale_loss", "r1"]
+
+    def view(relation_status):
+        judged = _judged_level({"rationale_loss": ("retained", "alpha beta")}, {"r1": (relation_status, "gamma delta")})
+        return score_question_view(required, judged, baseline, baseline.unit_pos, STRICT_STATUSES)
+
+    assert view("retained")["eligible"] is True
+    assert view("lost") == {"eligible": False, "reasons": ["r1:status=lost"]}
+
+
 # ---------------------------------------------------------------------------
 # Case-level baseline: multiple, non-adjacent support spans; baseline
 # preserves source order even when gold lists facts out of order.
@@ -280,6 +295,15 @@ def test_empty_gist_representation_is_ineligible_not_a_crash():
     raw = score_question_view(["f1"], judged, baseline, {"f1": Span(0, 2)}, STRICT_STATUSES)
     view = finalize_view(raw, len(baseline.tokens), 0)  # gist_total == 0
     assert view["eligible"] is False
+
+
+def test_fact_id_that_starts_with_r_is_a_fact():
+    """deontic-modality has facts named rationale_accuracy and rationale_loss."""
+    gold = _gold([_fact("rationale_loss", "alpha beta")])
+    baseline = build_case_baseline(gold, tokenize("alpha beta"))
+    judged = _judged_level({"rationale_loss": ("retained", "alpha beta")})
+    raw = score_question_view(["rationale_loss"], judged, baseline, {"rationale_loss": Span(0, 2)}, STRICT_STATUSES)
+    assert finalize_view(raw, len(baseline.tokens), 2)["eligible"] is True
 
 
 def test_no_required_units_case_does_not_crash():

@@ -67,8 +67,11 @@ VALIDATE_OUT=$(claude plugin validate "$TMP_DIR/structured-gist" 2>&1) || {
   die "dereferenced copy validation failed"
 }
 
-if echo "$VALIDATE_OUT" | grep -qi "warning"; then
-  die "dereferenced copy has warnings: $(echo "$VALIDATE_OUT" | grep -i warning)"
+# Read the verdict line. The CLI also prints plugin directory advice (no icon,
+# no README in the plugin folder) as warnings that do not change the verdict.
+if grep -qi "passed with warnings" <<< "$VALIDATE_OUT"; then
+  die "dereferenced copy has warnings:
+$VALIDATE_OUT"
 fi
 
 # ---------------------------------------------------------------------------
