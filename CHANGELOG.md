@@ -6,20 +6,19 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ## [0.13.0] — 2026-12-26
 
-The skill text and the 16 linter rules are the same as in 0.12.0. The claims command, the experimental knowledge-graph renderer and the benchmark scripts now refuse broken input with a clear error (#54).
+The skill text and the 16 linter rules are the same as in 0.12.0. The experimental knowledge-graph renderer and the benchmark scripts now refuse broken input with a clear error, and the claims command reports an unreadable file in one line (#54).
 
 ### Changed
 
 - `structured-gist-claims`: in marker outlines indented by two spaces, an explanation under a bare label gives one record instead of two. The `block` and `responsive` forms already gave one. Every record is checked against the schema, and its source span points at its own node.
-- Knowledge graphs: these are now refused: more than 10 ordered or 8 unordered parts under one node, a rank that is not a number, a graph without `source_id`, and text that breaks a linter rule. The error names the node and the rule. `--validate-only` also renders all three levels.
-- Knowledge graphs: an explanation is rendered before its sibling attributes.
+- Knowledge graphs: these are now refused: more than 10 ordered or 8 unordered parts under one node, a rank that is not a number, a graph without `source_id`, and text that breaks a linter rule. The error names the rule that failed and, where one node is at fault, that node. `--validate-only` now also renders the graph at all three detail levels (skim, standard, deep), so a graph it accepts also renders.
+- Knowledge graphs: a node's explanation now comes before its attributes, so the output order can differ from 0.12.0.
 
 ### Fixed
 
 - Knowledge graphs: a line break inside a text no longer starts a new outline line. The result no longer depends on `STRUCTURED_GIST_WIDTH`.
 - Benchmark scripts: `run.py` stops on a broken suite or a missing case, `weight_sweep.py` refuses a step that never ends, and the per-mode table of `compare_corpus.py` shows its values. No recorded result changed.
 - `validate_plugin.sh` passes when the Claude CLI prints advice and its verdict is a pass.
-
 
 ## [0.12.0] — 2026-12-16
 

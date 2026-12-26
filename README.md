@@ -8,7 +8,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22670068.svg)](https://doi.org/10.5281/zenodo.22670068)
 [![Mentioned in Awesome Claude Skills](https://awesome.re/mentioned-badge.svg)](https://github.com/karanb192/awesome-claude-skills)
 
-A skill turning agentic-AI word vomit into a skimmable gist. Information is encoded intuitively within a nested bulleted structure and via node depth; prose stays confined to explanation nodes. 
+A skill turning agentic-AI word vomit into a skimmable gist. Nesting depth encodes the role of each item; prose appears only in explanation nodes. 
 
 ## Contents
 
@@ -28,7 +28,7 @@ A skill turning agentic-AI word vomit into a skimmable gist. Information is enco
 
 ## 1. Motivation
 
-Claude's explanatory prose is increasingly a dense, rambling, incomprehensible mess with unexplained jargon and padded with filler. Word-count compression does not fix this. For instance, [caveman](https://github.com/JuliusBrussee/caveman), can shorten Claudish prose but does not reorganize it. Other mechanisms like [claudish-to-english](https://github.com/gvzdv/claudish-to-english) still rely on unstructured prose. Both are useful, but neither deterministically cuts through the noise.
+Claude's explanatory prose is increasingly a dense, rambling, incomprehensible mess with unexplained jargon and padded with filler. Word-count compression does not fix this. For instance, [caveman](https://github.com/JuliusBrussee/caveman), can shorten Claudish prose but does not reorganize it. Other mechanisms like [claudish-to-english](https://github.com/gvzdv/claudish-to-english) still rely on unstructured prose. Both are useful, but neither imposes a fixed structure.
 
 What's missing is structure: concept, sub-concept, and the relationship between them. This is also how a well-built lecture teaches a complex subject, and how a good slide deck gets built: one concept per slide, minimal words, relationships carried by layout instead of prose.
  
@@ -64,7 +64,7 @@ In Python, `from structured_gist.lint_outline import lint_text`.
 
 Output uses one granularity level, `standard`. The `skim` and `deep` levels are archived (see [Future work](#7-future-work)). No mode given defaults to `block` on all surfaces; pick `responsive` explicitly for a real GFM nested list on a markdown-rendering surface. In a terminal reply, `responsive` writes each attribute label as inline code, so a theme that colours inline code can show the labels in its accent colour; other surfaces keep bold labels. A mode word wins, then a mode that an AGENTS.md file pins for the surface, then `block`. The `block` line budget is 64 columns for files, committed fences and tool-posted bodies; terminal replies follow the terminal-width hint as `width auto`. `width auto` sizes it to the terminal (terminal width minus 8, clamped to 32-120), and `width N` sets it exactly with no cap.
 
-Two opt-in presets are also available: the summary preset (`/structured-gist summary`, alias `session-summary`) and the report preset (`/structured-gist report`, alias `findings`). Recaps list what only the operator can settle under a first `Needs operator` attribute.
+Two opt-in presets are also available: the summary preset (`/structured-gist summary`, alias `session-summary`) and the report preset (`/structured-gist report`, alias `findings`). Recaps start with a `Needs operator` attribute that lists what only you, the person running the agent, can settle.
 
 Trigger phrases: "structured-gist", "sg", "gist mode", "gist this", "outline this", "notes mode", "structure this", "distill this", "sg report", "sg summary".
 
@@ -78,7 +78,7 @@ As a paragraph, it reads:
 
 > structured-gist is a documentation tool that replaces verbose prose summaries with compact outlines, trading paragraphs a reader has to work through for a structure they can take in at a glance. Rather than relying on sentence grammar to carry relationships, it uses a role hierarchy in which each node's position in the tree encodes its meaning: a concept sits at the root, named attributes hang beneath it, ordinal or nominal enumerators sequence the branches, and prose explanations appear only as leaves. Because a format like that decays quickly when written by hand, a linter enforces it with sixteen rules in total. Two representative examples: one flags shallow-depth stalling, where a node occupies a level without contributing any real structure beneath it, and another detects punctuation-spliced facts, where two distinct claims are welded together with a comma or semicolon instead of being split into separate sibling nodes. The linter lives at lint_outline.py, depends only on the standard library, and applies all sixteen rules automatically. It fits session recaps, cause-chain explanations, and GitHub issue and PR comments: anywhere a reader needs to skim a structure rather than parse a paragraph for it.
 
-Rendered as an outline at `standard` granularity in `block` mode, the same content drops 68% from 190 to 61 words (list markers not counted). The drop comes from removing connective prose, not from rewording sentences. The tree also cuts parsing cost for the reader, but [Future work](#7-future-work) needs to quantify this.
+Rendered as an outline at `standard` granularity in `block` mode, the same content drops 68% from 190 to 61 words (list markers not counted). The drop comes from removing connective prose, not from rewording sentences. Whether the tree also lowers the reader's parsing cost has not been measured (see [Future work](#7-future-work)).
 
 ```text
 - structured-gist
@@ -116,12 +116,12 @@ There are two active render modes. `block` is the default on all surfaces; `resp
 
 **Key takeaways**
 
-- Standard depth keeps most of the meaning. In round 1 (11 cases), retention was 0.37 at skim, 0.89 at standard and 0.99 at deep. Only `standard` ships now. At 0.10.0, Sonnet `standard` retention on the 9-case suite is 0.98, up from 0.89, with less word reduction (11% against 43%). Since v0.6.0, `standard` is the only shipped level.
+- Standard depth keeps most of the meaning. Retention is the weighted share of the source's facts that survive in the outline (1.0 means all). In round 1 (11 cases), retention was 0.37 at skim, 0.89 at standard and 0.99 at deep. Only `standard` ships now. At 0.10.0, Sonnet `standard` retention on the 9-case suite is 0.98, up from 0.89, with less word reduction (11% against 43%).
 - Shorter is not better. Compression correlates negatively with usefulness (r = -0.75), so it is reported as a cost.
 - Losses come from omission and dropped relations. In round 1, no judged fact was ever reworded into a wrong meaning.
 - On 42 external cases (QMSum, Qasper, HotpotQA), relations are lost more often than facts.
 
-Representative measurements from the skill's version history, one metric per column so values in the same column can be compared across versions. Most versions only exercise one metric, so most cells are blank by design (`—`); a filled cell means that version measured that metric. See the [full benchmark ledger](skills/structured-gist/tests/benchmark.md) for methodology and complete history.
+Representative measurements from the skill's version history, one metric per column so values in the same column can be compared across versions. Most versions measured only one metric, so most cells are blank (`—`). See the [full benchmark ledger](skills/structured-gist/tests/benchmark.md) for methodology and complete history.
 
 | Version | Word count | Outline-quality composite | Rules gated | Tests passing | Weighted retention (skim → standard → deep) | Notes |
 |---|---|---|---|---|---|---|
@@ -290,9 +290,9 @@ accepted - launch decision is mine.
 
 Status and roadmap at 0.13.0:
 
-- **Now:** hedge-fidelity axis; the hedge lexicon is reviewed, the check itself is not finished ([#17](https://github.com/domattioli/structured-gist/issues/17)).
+- **Now:** a check that outlines keep the source's hedges (words such as "may"); the list of hedge words is revised after a review, the check itself is not finished ([#17](https://github.com/domattioli/structured-gist/issues/17)).
 - **Next:** run the pre-registered controlled benchmark that compares five rendering methods.
-- **Later:** measure real-agent behaviour of the drill-down mode, which 0.11.0 checks by fixture contract only ([#16](https://github.com/domattioli/structured-gist/issues/16)).
+- **Later:** test drill-down (expanding one node of an outline on request) with real agents; 0.11.0 checks it only against hand-written examples ([#16](https://github.com/domattioli/structured-gist/issues/16)).
 
 - **Explored directions**
   - A. SCU scoring
