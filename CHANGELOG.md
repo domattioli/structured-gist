@@ -10,7 +10,7 @@ The skill text and the 16 linter rules are the same as in 0.12.0. The claims com
 
 ### Changed
 
-- `structured-gist-claims`: in `responsive` outlines, an explanation under a bare label gives one record instead of two. `block` outlines already gave one. Every record is checked against the schema, and its source span points at its own node.
+- `structured-gist-claims`: in marker outlines indented by two spaces, an explanation under a bare label gives one record instead of two. The `block` and `responsive` forms already gave one. Every record is checked against the schema, and its source span points at its own node.
 - Knowledge graphs: these are now refused: more than 10 ordered or 8 unordered parts under one node, a rank that is not a number, a graph without `source_id`, and text that breaks a linter rule. The error names the node and the rule. `--validate-only` also renders all three levels.
 - Knowledge graphs: an explanation is rendered before its sibling attributes.
 
