@@ -302,7 +302,7 @@ def render_claim_list(outline_text: str) -> str:
     return output.getvalue()
 
 
-_FALLBACK_VERSION = "0.12.0"
+_FALLBACK_VERSION = "0.13.0"
 
 
 def _package_version():

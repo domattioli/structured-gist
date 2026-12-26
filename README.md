@@ -288,9 +288,9 @@ accepted - launch decision is mine.
 
 ## 7. Future work
 
-Status and roadmap at 0.12.0:
+Status and roadmap at 0.13.0:
 
-- **Now:** hedge-fidelity axis, waiting on review of the hedge lexicon ([#17](https://github.com/domattioli/structured-gist/issues/17)).
+- **Now:** hedge-fidelity axis; the hedge lexicon is reviewed, the check itself is not finished ([#17](https://github.com/domattioli/structured-gist/issues/17)).
 - **Next:** run the pre-registered controlled benchmark that compares five rendering methods.
 - **Later:** measure real-agent behaviour of the drill-down mode, which 0.11.0 checks by fixture contract only ([#16](https://github.com/domattioli/structured-gist/issues/16)).
 
