@@ -226,6 +226,20 @@ class TestClaimListAssertionVsBareLabelLogic:
             "Bare attribute text should not be emitted when a non-summary child exists"
         )
 
+    @pytest.mark.parametrize("outline_text", [
+        "- Cache\n  ▸ Purpose\n    ↪ keeps every reader fast\n",
+        "```text\n- Cache\n    ▸ Purpose\n        ↪ keeps every reader fast\n```\n",
+        "- **Cache**\n  - **Purpose**\n    - keeps every reader fast\n",
+    ], ids=["inline", "block", "responsive"])
+    def test_explanation_under_bare_label_emits_once(self, import_claim_list, outline_text):
+        """
+        One claim, one record, in every render mode. The 2-space form used to
+        emit this claim twice: once for the attribute, once for the ↪ child.
+        """
+        jsonl_output = import_claim_list.render_claim_list(outline_text)
+        claims = [json.loads(line)['claim'] for line in jsonl_output.splitlines()]
+        assert claims == ['keeps every reader fast']
+
     def test_concept_node_never_emits_record(self, import_claim_list):
         """
         T050a-4: A concept (-, dash family) node → NEVER emits a record,
@@ -382,6 +396,33 @@ class TestClaimListParentTracking:
             )
 
 
+class TestClaimListSourceSpan:
+    """source_span must point at the emitting node, not at the first equal text."""
+
+    @pytest.mark.parametrize("outline_text,expected_line", [
+        # The same text twice.
+        ("- Topic\n  I. restart the job\n  II. restart the job\n", 2),
+        # A short text inside an earlier, longer node.
+        ("- Topic\n  I. run the tests twice\n  II. run\n", 2),
+        # A text that its own concept also holds.
+        ("- deploy\n  I. deploy\n", 1),
+        # The same words in the prose before the fence.
+        ("First run the tests.\n```text\n- Topic\n    I. run the tests\n```\n", 3),
+        # Responsive mode is rewritten before parsing; offsets stay the source's.
+        ("- **Purpose**\n  - **Goal**\n    - Purpose\n", 2),
+        # The marker's own letter: "a" is also in the marker "a.".
+        ("- Topic\n  I. x\n    a. a\n", 2),
+    ])
+    def test_span_of_last_claim(self, import_claim_list, outline_text, expected_line):
+        last = import_claim_list.render_claim_list(outline_text).splitlines()[-1]
+        record = json.loads(last)
+        span = record['source_span']
+        assert outline_text[span['start']:span['end']] == span['text'] == record['claim']
+        assert outline_text.count('\n', 0, span['start']) == expected_line
+        # The claim ends its line.
+        assert outline_text[span['end']] == '\n'
+
+
 class TestClaimListSchema:
     """Verify modality and polarity enumerations (FR-018b)."""
 
@@ -429,6 +470,40 @@ class TestClaimListSchema:
             assert isinstance(polarity, str) and len(polarity) < 50, (
                 f"polarity must be a short string enum value, got: {polarity}"
             )
+
+    @pytest.mark.parametrize("path,value", [
+        (('source_span', 'start'), -1),
+        (('source_span', 'start'), True),
+        (('source_span', 'start'), '0'),
+        (('source_span', 'line'), 3),
+        (('polarity',), 'neutral'),
+        (('modality',), None),
+        (('confidence',), 1),
+    ])
+    def test_record_outside_the_schema_file_is_rejected(self, import_claim_list, path, value):
+        """
+        Validation reads claim_list.schema.json. It used to be a hand-written
+        copy that let a negative offset and extra source_span keys through.
+        """
+        record = json.loads(import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n"))
+        assert import_claim_list._validate_record(record) == []
+        target = record
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        assert len(import_claim_list._validate_record(record)) == 1
+
+    @pytest.mark.parametrize("key", ['claim', 'modality', 'polarity', 'source_span', 'parent_id'])
+    def test_missing_key_is_rejected(self, import_claim_list, key):
+        record = json.loads(import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n"))
+        del record[key]
+        assert len(import_claim_list._validate_record(record)) == 1
+
+    def test_invalid_record_raises_value_error(self, import_claim_list, monkeypatch):
+        """README: invalid records raise ValueError rather than emitting bad data."""
+        monkeypatch.setattr(import_claim_list, '_build_parent_id', lambda depth, index: None)
+        with pytest.raises(ValueError, match='parent_id'):
+            import_claim_list.render_claim_list("- Root\n  ↪ Some fact\n")
 
 
 if __name__ == '__main__':

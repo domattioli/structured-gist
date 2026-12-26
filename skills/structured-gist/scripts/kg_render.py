@@ -23,6 +23,11 @@ except ImportError as e:
     sys.exit(2)
 
 
+# Linter rules about one node's wording. The graph's author can fix these. Any
+# other violation in rendered output is a renderer bug.
+TEXT_RULES = {'R9', 'R12', 'R13', 'R14', 'R15'}
+
+
 def compute_depths(graph: dict) -> Dict[str, int]:
     """
     Compute depth of each node by following parent chain.
@@ -300,6 +305,14 @@ def _wrap_text(text: str, indent: str, max_width: int = 64, marker_len: int = 0)
     return lines, True
 
 
+def _one_line(text: str) -> str:
+    """
+    Join a node's text with single spaces, as wrapping does for long text. A
+    line break left in a short text would start a new outline line.
+    """
+    return ' '.join(text.split())
+
+
 def _emit_marker(depth: int, seq_num: int, is_ordered: bool) -> str:
     """
     Generate marker for a child based on depth and sequence.
@@ -352,6 +365,7 @@ def render(graph: dict, level: str = 'standard') -> str:
 
     # Traverse and render
     lines = []
+    line_nodes = []  # node IDs in render order; the linter counts a wrapped node as one line
 
     def render_children(node_id: str, indent_level: int) -> None:
         """Render children of a node in the specified order."""
@@ -393,6 +407,13 @@ def render(graph: dict, level: str = 'standard') -> str:
         if non_leaf_explanation:
             render_node(non_leaf_explanation, indent_level)
 
+        # Emit leaf explanations in document order. They go before attributes:
+        # after one, an explanation reads as that attribute's own (linter R16).
+        # They go after parts, which carry no such reading.
+        if attributes:
+            for leaf_id in leaf_explanations:
+                render_node(leaf_id, indent_level)
+
         # Emit attributes in document order
         for attr_id in attributes:
             render_node(attr_id, indent_level)
@@ -408,9 +429,9 @@ def render(graph: dict, level: str = 'standard') -> str:
             for seq_num, part_id in enumerate(unordered_parts, 1):
                 emit_part(part_id, seq_num, False, indent_level)
 
-        # Emit leaf explanations in document order
-        for leaf_id in leaf_explanations:
-            render_node(leaf_id, indent_level)
+        if not attributes:
+            for leaf_id in leaf_explanations:
+                render_node(leaf_id, indent_level)
 
     def render_node(node_id: str, indent_level: int = 0) -> None:
         """Recursively render a node and its children."""
@@ -419,7 +440,7 @@ def render(graph: dict, level: str = 'standard') -> str:
             return
 
         node_type = node.get('type')
-        text = node.get('text', '')
+        text = _one_line(node.get('text', ''))
         _unused_depth = depths[node_id]
 
         # Generate marker
@@ -462,6 +483,8 @@ def render(graph: dict, level: str = 'standard') -> str:
                         for cont_line in wrapped[1:]:
                             lines.append(indent_str + cont_line)
 
+        line_nodes.append(node_id)
+
         # Render children (all node types)
         render_children(node_id, indent_level + 1)
 
@@ -471,7 +494,7 @@ def render(graph: dict, level: str = 'standard') -> str:
         if not node:
             return
 
-        text = node.get('text', '')
+        text = _one_line(node.get('text', ''))
         depth = depths[node_id]
         indent_str = ' ' * (indent_level * 4)
 
@@ -497,6 +520,8 @@ def render(graph: dict, level: str = 'standard') -> str:
                 for cont_line in wrapped[1:]:
                     lines.append(indent_str + cont_line)
 
+        line_nodes.append(node_id)
+
         # Render children of this part
         render_children(node_id, indent_level + 1)
 
@@ -515,12 +540,23 @@ def render(graph: dict, level: str = 'standard') -> str:
     output_lines = ['```text'] + lines + ['```']
     output = '\n'.join(output_lines) + '\n'
 
-    # Self-lint the output
-    violations = lint_text(output)
+    # Self-lint the output against the width it was wrapped to, not the
+    # reader's STRUCTURED_GIST_WIDTH
+    violations = lint_text(output, width=64)
+    for lineno, rule, message in violations:
+        if rule in TEXT_RULES:
+            raise GraphError('ERR_TEXT_RULE', node=line_nodes[lineno - 1], detail=f'{rule}: {message}')
     if violations:
-        raise GraphError('INTERNAL_LINT_FAILURE', detail=f'Self-lint found {len(violations)} violations')
+        lineno, rule, message = violations[0]
+        raise GraphError('INTERNAL_LINT_FAILURE', node=line_nodes[lineno - 1],
+                       detail=f'Self-lint found {len(violations)} violations, first {rule}: {message}')
 
     return output
+
+
+# Markers the ladder has for one set of sibling parts. The linter reads roman
+# numerals up to X, and reads a ninth letter, "I.", as a numeral.
+MAX_PARTS = {'ordered-part': 10, 'unordered-part': 8}
 
 
 def validate_renderable(graph: dict) -> None:
@@ -530,6 +566,7 @@ def validate_renderable(graph: dict) -> None:
     Checks:
     - ERR_ARROW_RARITY: for each granularity level, check arrow count vs depth-1 siblings
     - ERR_PART_DEPTH: part-parented parts must render at depth 2 only
+    - ERR_PART_COUNT: more sibling parts than the ladder has markers
     - ERR_RENDER_OVERFLOW: unwrappable tokens or wrap-marker collision
     """
     nodes = graph.get('nodes', [])
@@ -605,6 +642,15 @@ def validate_renderable(graph: dict) -> None:
                     raise GraphError('ERR_PART_DEPTH', node=node_id,
                                    detail=f'Part-parented part must render at depth 2, got {child_depth}')
 
+    # ERR_PART_COUNT: every sibling part needs a marker of its own
+    for node in nodes:
+        child_types = [node_by_id[child_id].get('type') for _edge_type, child_id in children_map.get(node.get('id'), [])]
+        for part_type, limit in MAX_PARTS.items():
+            count = child_types.count(part_type)
+            if count > limit:
+                raise GraphError('ERR_PART_COUNT', node=node.get('id'),
+                               detail=f'{count} {part_type} children, the marker ladder has {limit}')
+
     # ERR_RENDER_OVERFLOW: check for unwrappable tokens
     # (This is complex to check without actual rendering; we check during render instead)
     # For validation, we do a simple check: any token > 64 chars is unrenderable
@@ -636,8 +682,11 @@ def main():
         validate_graph(graph)
 
         if args.validate_only:
-            # Run all validation stages (1-7)
+            # Run all validation stages (1-7). Line overflow and the text
+            # rules only show in the rendered lines, so render every level.
             validate_renderable(graph)
+            for level in ('skim', 'standard', 'deep'):
+                render(graph, level=level)
             print("OK")
             sys.exit(0)
 

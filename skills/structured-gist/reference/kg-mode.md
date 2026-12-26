@@ -1,6 +1,6 @@
 # KG mode (experimental) — full specification
 
-Pointer target from `SKILL.md` `## KG mode (experimental)`. This file is the public reference. The original design spec
+KG mode is run through its scripts (see `## CLI`); `SKILL.md` does not mention it. This file is the public reference. The original design spec
 (spec-023) lives in a private upstream repo and is not needed to use KG mode.
 
 Fence policy in this file: ` ```text ` fences contain ONLY lint-clean outlines
@@ -32,7 +32,8 @@ Node types map 1:1 to the role ladder: `concept` (root only, ≤3 words),
 
 Edge types: `has-attribute` (never from an attribute — R8), `composed-of`
 (parts; a part may have sub-parts only where they render at depth 2),
-`explains` (≤1 non-leaf explanation per parent, rendered first — R4). Roots
+`explains` (≤1 non-leaf explanation per parent, rendered first — R4; a leaf
+explanation renders before sibling attributes — R16 — and after sibling parts). Roots
 are parentless concepts; there is no grouping edge.
 
 Word budgets are uniform per role — deliberately tighter than linter R7 at
@@ -63,9 +64,15 @@ Two layers, one fixed first-error-wins order (contract `## Validation order`):
   attribute+part children on one node, multiple summary explanations,
   duplicate ranks).
 - **Render-level (kg_render.py, stage 7)**: arrow-rarity across all three
-  granularity levels, part-nesting depth, and render overflow (a line that
+  granularity levels, part-nesting depth, part count (at most 10 ordered or 8
+  unordered parts under one node, one ladder marker each), and render overflow (a line that
   cannot fit the 64-char budget, including wrap points that would start a
-  continuation line with a marker-lookalike token).
+  continuation line with a marker-lookalike token). `ERR_TEXT_RULE` covers
+  linter rules about one node's wording that stages 1–6 do not check (R9 fact
+  chains in explanations, R12–R15). Its detail starts with the rule number.
+
+`--validate-only` runs both layers and renders all three levels, so a graph it
+accepts also renders.
 
 Rejection format: `KG-REJECT <ERR_NAME> node=<id|-> edge=<idx|-> : <detail>`
 on stderr, exit 2. `INTERNAL_LINT_FAILURE` is a bug sentinel — every

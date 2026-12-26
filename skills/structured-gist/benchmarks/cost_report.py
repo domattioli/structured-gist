@@ -12,7 +12,7 @@ Metrics per source, per mode:
         from kg.md; retries from kg.meta.json
   - overhead_ratio = (kg.json_bytes + kg.md_bytes) / direct.md_bytes
   - est_tokens = bytes/4 (proxy; state in output headers)
-  - render_ms = wall-clock time for kg_render.py per source
+  - render_ms = wall-clock time for kg_render.py per source, null when the render failed
 """
 
 import argparse
@@ -21,7 +21,7 @@ import os
 import sys
 import time
 import subprocess
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional
 from statistics import mean, median, stdev
 
 # Determinism: bytes/4 as token proxy
@@ -60,10 +60,10 @@ def load_json_file(path: str) -> Dict[str, Any]:
         raise IOError(f"Failed to load JSON {path}: {e}")
 
 
-def time_render(kg_json_path: str, script_dir: str) -> float:
+def time_render(kg_json_path: str, script_dir: str) -> Optional[float]:
     """
     Time kg_render.py execution in ms.
-    Renders to /dev/null, returns elapsed time in ms.
+    Renders to /dev/null, returns elapsed time in ms, or None when the render failed.
     """
     kg_render_script = os.path.join(script_dir, '..', 'scripts', 'kg_render.py')
     try:
@@ -78,8 +78,8 @@ def time_render(kg_json_path: str, script_dir: str) -> float:
         elapsed = time.monotonic() - start
         return elapsed * 1000  # Convert to ms
     except Exception:
-        # Render failed or timeout; report 0
-        return 0.0
+        # Render failed or timeout: there is no time to report, and 0 would pull the mean down
+        return None
 
 
 def analyze_source(source_id: str, renderings_dir: str, script_dir: str) -> Dict[str, Any]:
@@ -150,7 +150,7 @@ def compute_aggregates(records: List[Dict[str, Any]]) -> Dict[str, Any]:
         return {}
 
     overhead_ratios = [r['overhead_ratio'] for r in records]
-    render_times = [r['render_ms'] for r in records]
+    render_times = [r['render_ms'] for r in records if r['render_ms'] is not None]
     retry_counts = [r['retries'] for r in records]
 
     # Retry distribution (string keys for JSON compatibility)
@@ -172,10 +172,11 @@ def compute_aggregates(records: List[Dict[str, Any]]) -> Dict[str, Any]:
         'overhead_ratio_stdev': stdev(overhead_ratios) if len(overhead_ratios) > 1 else 0.0,
         'total_retries': sum(retry_counts),
         'retry_distribution': retry_dist,
-        'render_ms_mean': mean(render_times),
-        'render_ms_median': median(render_times),
-        'render_ms_min': min(render_times),
-        'render_ms_max': max(render_times),
+        'render_failures': len(records) - len(render_times),
+        'render_ms_mean': mean(render_times) if render_times else None,
+        'render_ms_median': median(render_times) if render_times else None,
+        'render_ms_min': min(render_times) if render_times else None,
+        'render_ms_max': max(render_times) if render_times else None,
     }
 
 
@@ -202,13 +203,14 @@ def print_text_report(records: List[Dict[str, Any]], aggregates: Dict[str, Any])
     print("-" * len(header))
 
     for record in records:
+        render = 'failed' if record['render_ms'] is None else f"{record['render_ms']:.1f}"
         print(
             f"{record['source_id']:<30} "
             f"{record['direct_bytes']:<10} "
             f"{record['kg_total_emitted_bytes']:<10} "
             f"{record['overhead_ratio']:<10.2f} "
             f"{record['retries']:<8} "
-            f"{record['render_ms']:<10.1f}"
+            f"{render:<10}"
         )
 
     print()
@@ -230,10 +232,12 @@ def print_text_report(records: List[Dict[str, Any]], aggregates: Dict[str, Any])
           f"{aggregates['retry_distribution']['1']} @1, {aggregates['retry_distribution']['2+']} @2+")
     print()
     print("Render Time (kg_render.py):")
-    print(f"  mean:   {aggregates['render_ms_mean']:.1f} ms")
-    print(f"  median: {aggregates['render_ms_median']:.1f} ms")
-    print(f"  min:    {aggregates['render_ms_min']:.1f} ms")
-    print(f"  max:    {aggregates['render_ms_max']:.1f} ms")
+    if aggregates['render_ms_mean'] is not None:
+        print(f"  mean:   {aggregates['render_ms_mean']:.1f} ms")
+        print(f"  median: {aggregates['render_ms_median']:.1f} ms")
+        print(f"  min:    {aggregates['render_ms_min']:.1f} ms")
+        print(f"  max:    {aggregates['render_ms_max']:.1f} ms")
+    print(f"  failed: {aggregates['render_failures']} of {aggregates['num_sources']} sources (not in the times above)")
     print()
 
 
@@ -258,7 +262,7 @@ def main():
     # Resolve renderings dir
     script_dir = os.path.dirname(os.path.abspath(__file__))
     if args.renderings:
-        renderings_dir = args.renderings
+        renderings_dir = os.path.abspath(args.renderings)  # also drops a trailing slash
     else:
         renderings_dir = os.path.join(script_dir, 'renderings')
 

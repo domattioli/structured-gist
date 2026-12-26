@@ -16,6 +16,11 @@ JUDGED lane:
   - If cached: reads it (cache hit)
   - If not cached and no model access: outputs "unavailable" marker
   - Never fabricates results or falls back to deterministic output
+  - Exits 2 when any result is unavailable
+
+Both lanes check suite.json and every case in the lane first. A broken suite, a
+missing case or a missing input file stops the run with exit 1, and the results
+file stays as it was. A case without renderings/ only prints a warning.
 """
 import argparse
 import hashlib
@@ -33,7 +38,20 @@ ROOT = HERE  # Test cases are in HERE/regression and HERE/pressure-tests
 RESULTS = HERE / "results"
 TEST_CLASSES = ["regression", "pressure-tests"]
 LEVELS = ["skim", "standard", "deep"]
+LANES = ("deterministic", "judged")
 CACHE_DIR = HERE / ".cache" / "judged"
+
+
+# Hand-written notes for the README example. Each one describes one rendering, so
+# a case without an entry gets no "Key structure" section.
+README_KEY_STRUCTURE = {
+    "registrar-hedge": """
+**Key structure:**
+- The registrar hedge is the concept node `Registrar unconfirmed`, so the uncertainty is stated on the node itself
+- Its `▸ Candidates` attribute lists three enumerated children (a./b./c.), each keeping its own qualifier: Squarespace Domains as likely, Google Domains legacy as possibly, and another registrar
+- The `▸ First step` explanation keeps how to identify the registrar: from whois and the Squarespace/Domains dashboard, with the user
+""",
+}
 
 
 def read(path: Path) -> str:
@@ -53,38 +71,62 @@ def compute_suite_sha256() -> str:
     return hashlib.sha256(content).hexdigest()
 
 
+def fail(problems: list) -> None:
+    """Print every problem and stop the run before any results file is written."""
+    for problem in problems:
+        print(f"ERROR: {problem}", file=sys.stderr)
+    sys.exit(1)
+
+
+def lane_cases(lane: str, required_files: tuple) -> list:
+    """
+    Validate suite.json and return (case_id, test_class, case_dir) for one lane.
+    Any problem is an error: a skipped case would shrink the results in silence.
+    """
+    suite = load_json(HERE / "suite.json")
+    cases = suite.get("cases") if isinstance(suite, dict) else None
+    if not isinstance(cases, list) or not cases:
+        fail(["suite.json has no cases"])
+
+    found, problems, seen = [], [], set()
+    for i, case in enumerate(cases):
+        case_id = case.get("id") if isinstance(case, dict) else None
+        if not case_id:
+            problems.append(f"suite.json case {i} has no id")
+            continue
+        if case_id in seen:
+            problems.append(f"suite.json lists {case_id} twice")
+            continue
+        seen.add(case_id)
+        if case.get("lane") not in LANES:
+            problems.append(f"{case_id} has unknown lane {case.get('lane')!r}")
+            continue
+        if case["lane"] != lane:
+            continue
+
+        test_class = next((c for c in TEST_CLASSES if (ROOT / c / case_id).is_dir()), None)
+        if test_class is None:
+            problems.append(f"case {case_id} not found in regression/ or pressure-tests/")
+            continue
+        case_dir = ROOT / test_class / case_id
+        problems += [f"{case_id} missing {name}" for name in required_files
+                     if not (case_dir / name).is_file()]
+        found.append((case_id, test_class, case_dir))
+
+    if problems:
+        fail(problems)
+    return found
+
+
 def run_deterministic_lane() -> dict:
     """
     Run deterministic scoring lane: no model calls, 100% reproducible.
     Returns results dict suitable for JSON serialization.
     """
-    suite = load_json(HERE / "suite.json")
     results = {}
 
-    for case in suite.get("cases", []):
-        case_id = case["id"]
-        # Skip if lane doesn't match
-        if case.get("lane") != "deterministic":
-            continue
-
-        # Find the case in regression or pressure-tests
-        case_dir = None
-        for test_class in TEST_CLASSES:
-            candidate = ROOT / test_class / case_id
-            if candidate.is_dir():
-                case_dir = candidate
-                break
-
-        if not case_dir:
-            print(f"WARNING: case {case_id} not found in regression/ or pressure-tests/", file=sys.stderr)
-            continue
-
-        source_path = case_dir / "source.md"
-        if not source_path.exists():
-            print(f"WARNING: {case_id} missing source.md", file=sys.stderr)
-            continue
-
-        source_text = read(source_path)
+    for case_id, test_class, case_dir in lane_cases("deterministic", ("source.md",)):
+        source_text = read(case_dir / "source.md")
         rendering_root = case_dir / "renderings"
         if not rendering_root.exists():
             print(f"WARNING: {case_id} missing renderings/", file=sys.stderr)
@@ -100,6 +142,9 @@ def run_deterministic_lane() -> dict:
                 results[case_id][tier][level] = det_module.score_case_tier_level(
                     tier_dir / f"{level}.md", source_text
                 )
+
+    if not results:
+        fail(["no deterministic case has renderings/; nothing to score"])
 
     # Write with sort_keys for reproducibility
     RESULTS.mkdir(exist_ok=True)
@@ -129,39 +174,12 @@ def run_judged_lane() -> dict:
     Run judged scoring lane: requires model access or cached results.
     Returns results dict with "unavailable" markers for uncached cases.
     """
-    suite = load_json(HERE / "suite.json")
     results = {}
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-    for case in suite.get("cases", []):
-        case_id = case["id"]
-        # Skip if lane doesn't match
-        if case.get("lane") != "judged":
-            continue
-
-        # Find the case in regression or pressure-tests
-        case_dir = None
-        test_class = None
-        for tc in TEST_CLASSES:
-            candidate = ROOT / tc / case_id
-            if candidate.is_dir():
-                case_dir = candidate
-                test_class = tc
-                break
-
-        if not case_dir:
-            print(f"WARNING: judged case {case_id} not found in regression/ or pressure-tests/", file=sys.stderr)
-            continue
-
-        source_path = case_dir / "source.md"
-        gold_path = case_dir / "gold.json"
-        if not source_path.exists() or not gold_path.exists():
-            print(f"WARNING: {case_id} missing source.md or gold.json", file=sys.stderr)
-            continue
-
-        source_text = read(source_path)
-        gold_content = read(gold_path)
+    for case_id, test_class, case_dir in lane_cases("judged", ("source.md", "gold.json")):
+        gold_content = read(case_dir / "gold.json")
         rendering_root = case_dir / "renderings"
         if not rendering_root.exists():
             print(f"WARNING: {case_id} missing renderings/", file=sys.stderr)
@@ -229,6 +247,17 @@ def run_judged_lane() -> dict:
     return results
 
 
+def has_unavailable(results: dict) -> bool:
+    """True when any (case, tier, level) of a judged run has no cached result."""
+    return any(
+        r.get("status") == "unavailable"
+        for tiers in results.values()
+        for tier, levels in tiers.items()
+        if tier != "test_class"
+        for r in levels.values()
+    )
+
+
 def update_provenance(lane: str) -> None:
     """Update provenance.json with run metadata."""
     prov_path = HERE / "provenance.json"
@@ -282,6 +311,11 @@ def emit_readme_example(case_id: str, out_dir: Path) -> None:
     source_text = read(source_path)
     rendering_text = read(rendering_path)
 
+    source_words = len(source_text.split())
+    rendering_words = len(rendering_text.split())
+    compression = f"{100 * (1 - rendering_words / source_words):.1f}%" if source_words else "n/a (empty source)"
+    key_structure = README_KEY_STRUCTURE.get(case_id, "")
+
     # Generate markdown block
     markdown = f"""### {case_id} (Before / After)
 
@@ -298,15 +332,10 @@ def emit_readme_example(case_id: str, out_dir: Path) -> None:
 ```
 
 **Metrics:**
-- Source: {len(source_text.split())} words
-- Rendering: {len(rendering_text.split())} words
-- Compression: {100 * (1 - len(rendering_text.split()) / len(source_text.split())):.1f}%
-
-**Key structure:**
-- The registrar hedge is the concept node `Registrar unconfirmed`, so the uncertainty is stated on the node itself
-- Its `▸ Candidates` attribute lists three enumerated children (a./b./c.), each keeping its own qualifier: Squarespace Domains as likely, Google Domains legacy as possibly, and another registrar
-- The `▸ First step` explanation keeps how to identify the registrar: from whois and the Squarespace/Domains dashboard, with the user
-"""
+- Source: {source_words} words
+- Rendering: {rendering_words} words
+- Compression: {compression}
+{key_structure}"""
 
     # Write to out_dir/readme_example.md (tracked results/ is never touched here)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -348,12 +377,15 @@ def main():
         out_dir = args.out_dir or Path(tempfile.mkdtemp(prefix="readme_example_"))
         emit_readme_example(args.emit_readme_example, out_dir)
     elif args.lane:
+        unavailable = False
         if args.lane == "deterministic":
             run_deterministic_lane()
         elif args.lane == "judged":
-            run_judged_lane()
+            unavailable = has_unavailable(run_judged_lane())
         if args.update:
             update_provenance(args.lane)
+        if unavailable:
+            sys.exit(2)
     else:
         parser.print_help()
         sys.exit(1)

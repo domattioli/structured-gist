@@ -82,7 +82,7 @@ from text_norm import (  # noqa: E402
 # to match 0 nodes here -- reported explicitly rather than silently
 # assumed irrelevant. Matching is whole-node, case-insensitive, exact.
 STRUCTURAL_ALLOWLIST = frozenset({
-    "session summary", "changed", "decisions", "next", "state", "open questions",
+    "session summary", "needs operator", "changed", "decisions", "next", "state", "open questions",
 })
 
 MIN_FRAG_LENGTHS = (1, 2, 3)

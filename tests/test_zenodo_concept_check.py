@@ -15,7 +15,20 @@ STRAY = {"id": 23288172, "metadata": {"version": "0.11.0"}, "conceptrecid": "232
 
 def fake(concept_hits, repo_hits):
     def fetch(params):
+        if params.get("page", 1) > 1:
+            return []
         return concept_hits if params["q"].startswith("conceptrecid:") else repo_hits
+    return fetch
+
+
+def paged(total, cap=z.PAGE_SIZE):
+    """A concept with versions 1.0.0, 1.1.0, ... on a server that sends at most `cap` records a page."""
+    def fetch(params):
+        if not params["q"].startswith("conceptrecid:"):
+            return []
+        size, page = min(cap, params["size"]), params.get("page", 1)
+        return [{**GOOD, "id": n, "metadata": {"version": f"1.{n}.0"}}
+                for n in range((page - 1) * size, min(page * size, total))]
     return fetch
 
 
@@ -33,6 +46,39 @@ class ZenodoConceptCheckTests(unittest.TestCase):
 
     def test_version_under_concept_passes(self):
         self.assertEqual(z.check_once("v0.10.0", fake([GOOD], []))[0], "ok")
+
+    def test_version_on_a_later_page_is_found(self):
+        for cap, page_2, page_3 in ((z.PAGE_SIZE, "1.30.0", "1.59.0"), (10, "1.15.0", "1.25.0")):
+            with self.subTest(cap=cap):
+                self.assertEqual(z.check_once(page_2, paged(60, cap))[0], "ok")
+                self.assertEqual(z.check_once(page_3, paged(60, cap))[0], "ok")
+                self.assertEqual(z.check_once("1.60.0", paged(60, cap))[0], "missing")
+
+    def test_a_record_repeated_on_the_next_page_does_not_end_the_list(self):
+        pages = [[{**GOOD, "id": n, "metadata": {"version": f"1.{n}.0"}} for n in ids] for ids in ([1, 2], [2, 3], [])]
+
+        def shifted(params):
+            return pages[params["page"] - 1] if "page" in params else []
+        self.assertEqual(z.check_once("1.3.0", shifted)[0], "ok")
+        self.assertEqual(z.check_once("1.4.0", shifted)[0], "missing")
+
+    def test_a_list_that_cannot_be_read_to_its_end_is_never_missing(self):
+        def ignores_page(params):
+            return paged(25)({**params, "page": 1})
+
+        for name, fetch in (("ignores page", ignores_page), ("never ends", paged(10 ** 6))):
+            with self.subTest(name), self.assertRaisesRegex(RuntimeError, "may be incomplete"):
+                z.check_once("9.9.9", fetch)
+
+    def test_versions_are_compared_as_build_tools_spell_them(self):
+        for tag, spelled in (("v0.13.0-beta", "0.13.0b0"), ("0.12.0-post1", "0.12.0.post1"), ("0.12.0-1", "0.12.0.post1"),
+                             ("0.5.0-BETA.2", "0.5.0b2"), ("0.5.0-preview3", "0.5.0rc3"), ("1.0.0-rc.1-dev2", "1.0.0rc1.dev2"),
+                             ("0.13.0", "0.13.0"), ("0.13.0-odd", "0.13.0-odd")):
+            with self.subTest(tag):
+                self.assertEqual(z.normal_version(tag), spelled)
+                for on_zenodo, asked in ((spelled, tag), (tag, spelled)):
+                    hits = [{**GOOD, "metadata": {"version": on_zenodo}}]
+                    self.assertEqual(z.check_once(asked, fake(hits, []))[0], "ok")
 
     def test_stray_concept_fails_at_once(self):
         self.assertEqual(z.check_once("0.11.0", fake([GOOD], [STRAY]))[0], "stray")

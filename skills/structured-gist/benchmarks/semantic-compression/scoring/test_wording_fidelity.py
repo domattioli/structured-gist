@@ -5,11 +5,12 @@ construction, the text_norm.py / outline_nodes.py it's built on). No network,
 no model calls, no randomness -- every expected value here is worked out by
 hand in the test's own comment.
 """
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from wording_fidelity import score_rendering  # noqa: E402
+from wording_fidelity import STRUCTURAL_ALLOWLIST, score_rendering  # noqa: E402
 
 
 def _fence(*lines: str) -> str:
@@ -113,3 +114,12 @@ def test_empty_source_makes_every_node_non_verbatim_without_crashing():
     assert r["verbatim_node_rate"] == 0.0
     assert r["extractive_coverage_min1"] == 0.0
     assert r["extractive_coverage_min3"] == 0.0
+
+
+def test_allowlist_holds_every_section_of_the_summary_preset():
+    """The preset block in SKILL.md is the only source of this vocabulary."""
+    skill = (Path(__file__).resolve().parents[3] / "SKILL.md").read_text(encoding="utf-8")
+    block = re.search(r"```text\n- Session summary\n.*?```", skill, re.S).group(0)
+    sections = {m.lower() for m in re.findall(r"^    ▸ ([^:\n]+?)(?:: .*)?$", block, re.M)}
+    assert {"changed", "next"} <= sections
+    assert sections | {"session summary"} == STRUCTURAL_ALLOWLIST

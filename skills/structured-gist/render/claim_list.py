@@ -127,90 +127,40 @@ def _has_verb_predicate(text: str) -> bool:
     return False
 
 
-def _is_summary(attr_text: str, child_text: str) -> bool:
-    """
-    Determine if a child's text is a near-verbatim restatement of the attribute.
-    A child is "summary" (excluded from emission) if it merely restates the parent
-    almost verbatim — use word overlap heuristic.
-
-    Returns True if >80% of words in child are present in attribute.
-    """
-    if not attr_text or not child_text:
-        return False
-
-    # Normalize both texts
-    attr_words = set(w.lower().rstrip('.,;:!?') for w in attr_text.split())
-    child_words = [w.lower().rstrip('.,;:!?') for w in child_text.split()]
-
-    if not child_words:
-        return False
-
-    # Count how many child words appear in attribute
-    overlap = sum(1 for w in child_words if w in attr_words)
-    overlap_ratio = overlap / len(child_words)
-
-    return overlap_ratio >= 0.8
-
-
 def _validate_record(record: Dict[str, Any]) -> List[str]:
     """
     Validate a claim record against the schema.
     Returns list of validation errors (empty if valid).
     """
+    return _schema_errors(record, _SCHEMA, 'record')
+
+
+_JSON_TYPES = {'object': dict, 'string': str, 'integer': int}
+
+
+def _schema_errors(value: Any, schema: Dict[str, Any], path: str) -> List[str]:
+    """
+    Check a value against the JSON Schema keywords claim_list.schema.json
+    uses: type, enum, minimum, required, additionalProperties, properties.
+    """
+    expected = schema['type']
+    # bool is an int in Python, not in JSON.
+    if not isinstance(value, _JSON_TYPES[expected]) or isinstance(value, bool):
+        return [f"{path} must be {expected}, got {type(value).__name__}"]
+
     errors = []
-
-    # Check required keys
-    required_keys = {'claim', 'modality', 'polarity', 'source_span', 'parent_id'}
-    missing = required_keys - set(record.keys())
-    if missing:
-        errors.append(f"Missing required keys: {missing}")
-
-    # Check no extra keys
-    extra = set(record.keys()) - required_keys
-    if extra:
-        errors.append(f"Unexpected extra keys: {extra}")
-
-    # Check types and values
-    if 'claim' in record:
-        if not isinstance(record['claim'], str):
-            errors.append(f"'claim' must be string, got {type(record['claim'])}")
-
-    if 'modality' in record:
-        if not isinstance(record['modality'], str):
-            errors.append(f"'modality' must be string, got {type(record['modality'])}")
-        elif record['modality'] not in ['assertion', 'epistemic_hedge', 'deontic_hedge']:
-            errors.append(f"'modality' must be one of ['assertion', 'epistemic_hedge', 'deontic_hedge'], got {record['modality']}")
-
-    if 'polarity' in record:
-        if not isinstance(record['polarity'], str):
-            errors.append(f"'polarity' must be string, got {type(record['polarity'])}")
-        elif record['polarity'] not in ['affirmative', 'negative']:
-            errors.append(f"'polarity' must be one of ['affirmative', 'negative'], got {record['polarity']}")
-
-    if 'source_span' in record:
-        if not isinstance(record['source_span'], dict):
-            errors.append(f"'source_span' must be dict, got {type(record['source_span'])}")
-        else:
-            ss = record['source_span']
-            if 'start' not in ss:
-                errors.append("'source_span' missing 'start' key")
-            elif not isinstance(ss.get('start'), int):
-                errors.append(f"'source_span.start' must be int, got {type(ss.get('start'))}")
-
-            if 'end' not in ss:
-                errors.append("'source_span' missing 'end' key")
-            elif not isinstance(ss.get('end'), int):
-                errors.append(f"'source_span.end' must be int, got {type(ss.get('end'))}")
-
-            if 'text' not in ss:
-                errors.append("'source_span' missing 'text' key")
-            elif not isinstance(ss.get('text'), str):
-                errors.append(f"'source_span.text' must be string, got {type(ss.get('text'))}")
-
-    if 'parent_id' in record:
-        if not isinstance(record['parent_id'], str):
-            errors.append(f"'parent_id' must be string, got {type(record['parent_id'])}")
-
+    if 'enum' in schema and value not in schema['enum']:
+        errors.append(f"{path} must be one of {schema['enum']}, got {value!r}")
+    if 'minimum' in schema and value < schema['minimum']:
+        errors.append(f"{path} must be >= {schema['minimum']}, got {value}")
+    if expected == 'object':
+        properties = schema['properties']
+        errors += [f"{path} is missing key '{key}'" for key in schema['required'] if key not in value]
+        if not schema['additionalProperties']:
+            errors += [f"{path} has unexpected key '{key}'" for key in value if key not in properties]
+        for key, sub_schema in properties.items():
+            if key in value:
+                errors += _schema_errors(value[key], sub_schema, f"{path}.{key}")
     return errors
 
 
@@ -220,6 +170,27 @@ def _build_parent_id(depth: int, line_index: int) -> str:
     Uses depth and line index to create a stable identifier.
     """
     return f"node_{depth}_{line_index}"
+
+
+def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str]]:
+    """
+    (offset, line) for each line extract_outline_from_text returned, in the
+    same order: the non-blank lines of the first fence, or of the whole text
+    when there is no fenced outline. The lines are the source's own, before
+    the responsive-mode rewrite.
+    """
+    rows = []
+    inside = not is_block_mode
+    offset = 0
+    for line in outline_text.split('\n'):
+        if is_block_mode and line.startswith('```'):
+            if inside:
+                break
+            inside = True
+        elif inside and line.strip():
+            rows.append((offset, line))
+        offset += len(line) + 1
+    return rows
 
 
 def render_claim_list(outline_text: str) -> str:
@@ -246,6 +217,8 @@ def render_claim_list(outline_text: str) -> str:
         depth, family, text = parse_line(line, unit=2)
         parsed.append((i, depth, family, text, line))
 
+    source_rows = _source_rows(outline_text, is_block_mode)
+
     # Build parent index: map each line to its parent's index
     parent_index = {}
     for i, (line_idx, depth, family, text, line) in enumerate(parsed):
@@ -266,11 +239,10 @@ def render_claim_list(outline_text: str) -> str:
     output = StringIO()
 
     for i, (line_idx, depth, family, text, original_line) in enumerate(parsed):
-        # Calculate character offset in original text
-        # Note: this is a simplified approximation; exact offsets would need more tracking
-        char_offset = outline_text.find(text)
-        if char_offset < 0:
-            char_offset = 0
+        # Offset of the node text on its own source line. The text ends the
+        # line, so its last occurrence there is the node itself.
+        row_offset, source_line = source_rows[i]
+        char_offset = row_offset + source_line.rfind(text)
 
         # Determine parent_id
         parent_i = parent_index[i]
@@ -297,30 +269,12 @@ def render_claim_list(outline_text: str) -> str:
             should_emit = True
             claim_text = text
         elif family == 'attr':
-            # Attribute nodes emit only if:
-            # 1. Own text contains a verb/predicate, OR
-            # 2. Has a non-summary ↪ child
-
-            # Check for verb in own text
+            # Attribute nodes emit only if their own text holds a verb or
+            # predicate. A bare label emits nothing: its ↪ child, if any,
+            # already emits the claim, with this attribute as its parent.
             if _has_verb_predicate(text):
                 should_emit = True
                 claim_text = text
-            else:
-                # Check for non-summary arrow child
-                # A child is the next line at greater depth whose parent is this line
-                child_text = None
-                for j in range(i + 1, len(parsed)):
-                    child_line_idx, child_depth, child_family, child_text_raw, _ = parsed[j]
-                    if child_depth <= depth:
-                        # No more children
-                        break
-                    if child_depth == depth + 1 and child_family == 'arrow':
-                        # This is a direct child
-                        # Check if it's non-summary
-                        if not _is_summary(text, child_text_raw):
-                            should_emit = True
-                            claim_text = child_text_raw
-                            break
 
         # Build and validate record
         if should_emit and claim_text:
@@ -377,15 +331,18 @@ def main(argv=None):
                         version=f"%(prog)s {_package_version()}")
     args = parser.parse_args(argv)
 
-    if args.file is not None:
-        # Read from file
-        with open(args.file, 'r', encoding='utf-8') as f:
-            text = f.read()
-    else:
-        # Read from stdin
-        text = sys.stdin.read()
-
     try:
+        if args.file is not None:
+            # Read from file
+            with open(args.file, 'r', encoding='utf-8') as f:
+                text = f.read()
+        else:
+            # Read from stdin, as UTF-8 whatever the locale: in another
+            # encoding the outline markers do not parse
+            if hasattr(sys.stdin, 'reconfigure'):
+                sys.stdin.reconfigure(encoding='utf-8')
+            text = sys.stdin.read()
+
         jsonl = render_claim_list(text)
         print(jsonl, end='')
         sys.exit(0)
