@@ -535,11 +535,13 @@ def lint_text(text: str, width: Optional[str] = None) -> List[Violation]:
                None → use env STRUCTURED_GIST_WIDTH or default 64
 
     Returns:
-        list of (lineno, rule_id, message) violations
+        list of (lineno, rule_id, message) violations. Text without any
+        outline line gives one NO_OUTLINE entry at line 0, never an empty list.
     """
     result = _parse_outline(text)
-    if result is None:
-        return []
+    if result is None or not result[0]:
+        return [(0, 'NO_OUTLINE', "no outline found: no line starts with an outline marker "
+                 "(only the first code block is read when the text has one)")]
     parsed, raw_line_info, is_block_mode = result
 
     violations: List[Violation] = []

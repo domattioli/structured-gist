@@ -47,7 +47,7 @@ The outline linter and claim-list renderer also ship on PyPI, stdlib only:
 
 ```bash
 pip install structured-gist
-structured-gist-lint your_output.md              # exit 1 on any violation
+structured-gist-lint your_output.md              # exit 1 on any violation, or when it finds no outline
 structured-gist-lint --advisory your_output.md   # also print R17 advisories
 structured-gist-claims your_output.md            # JSONL claim list
 ```
