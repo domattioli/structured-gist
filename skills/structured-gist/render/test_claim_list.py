@@ -176,6 +176,23 @@ class TestClaimListAssertionVsBareLabelLogic:
             "Enumerator children should produce records"
         )
 
+    @pytest.mark.parametrize("label", [
+        # Report and summary preset branches, then the SKILL.md attribute names.
+        "Question", "Method", "Observed", "Inferred", "Next",
+        "Needs operator", "Changed", "Decisions", "State", "Open questions",
+        "Purpose", "Mechanism", "Actor", "Location", "Timing", "Certainty", "Scope", "Trigger",
+        "**Observed**",
+    ])
+    def test_the_skills_own_labels_are_not_claims(self, import_claim_list, label):
+        """
+        "Observed", "Changed" and "Timing" end in -ed/-ing, "Needs operator"
+        and "Open questions" hold a listed verb, so each came out as a claim.
+        """
+        outline_text = f"```text\n- Cache\n    ▸ {label}\n        ↪ readers stay fast\n```\n"
+        jsonl_output = import_claim_list.render_claim_list(outline_text)
+        claims = [json.loads(line)['claim'] for line in jsonl_output.splitlines()]
+        assert claims == ['readers stay fast']
+
     def test_attribute_with_verb_emits_record(self, import_claim_list):
         """
         T050a-2: An attribute node whose own text DOES contain a verb/predicate

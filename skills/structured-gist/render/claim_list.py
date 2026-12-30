@@ -59,7 +59,9 @@ def _has_verb_predicate(text: str) -> bool:
     - Words ending in -ed (past tense forms)
     - Words ending in -ing (gerund/progressive forms)
 
-    Does NOT count bare noun phrases like "Configuration" or "Name".
+    Does NOT count bare noun phrases like "Configuration" or "Name", nor any
+    one-word text: "Observed", "Timing" and "Process" are labels, although the
+    word on its own could be a verb.
     """
     if not text or not text.strip():
         return False
@@ -69,7 +71,9 @@ def _has_verb_predicate(text: str) -> bool:
     if cleaned.startswith('**') and cleaned.endswith('**'):
         cleaned = cleaned[2:-2].strip()
 
-    if not cleaned:
+    # Preset branch names (SKILL.md) that hold a word from the verb list
+    preset_labels = {'needs operator', 'open questions'}
+    if len(cleaned.split()) < 2 or cleaned.lower() in preset_labels:
         return False
 
     # Common auxiliary and modal verbs
