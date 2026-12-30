@@ -175,7 +175,11 @@ def _build_parent_id(depth: int, node_index: int) -> str:
 
 
 # An unfenced line that starts a new Markdown block never continues a node.
-_BLOCK_START = re.compile(r'\s*(?:#{1,6}\s|```|[|>])')
+_BLOCK_START = re.compile(
+    r'\s*(?:#{1,6}\s|```|~~~|[|>]'
+    r'|[*+]\s|\d{1,9}[.)]\s'                   # list items that are not outline markers
+    r'|(?:-[ \t]*){3,}$|(?:\*[ \t]*){3,}$|(?:_[ \t]*){3,}$)'  # thematic breaks
+)
 
 
 def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str, bool]]:
@@ -219,7 +223,7 @@ def _parse_nodes(outline_text: str) -> List[Tuple[int, str, str, int, int]]:
         if family != 'unknown':
             # The text ends its line, so its last occurrence there is the node.
             start = offset + source.rfind(text)
-            merged.append([line, start, start + len(text)])
+            merged.append([line.rstrip(), start, start + len(text)])
             node_open = True
         elif merged and (is_block_mode or (
                 node_open and not follows_blank and not _BLOCK_START.match(line))):

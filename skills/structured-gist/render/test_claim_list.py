@@ -149,8 +149,8 @@ class TestClaimListAssertionVsBareLabelLogic:
 
     def test_attribute_bare_label_no_verb_no_child_emits_no_record(self, import_claim_list):
         """
-        T050a-1: An attribute node whose own text has no verb/predicate and has NO
-        non-summary ↪ child → emits NO record.
+        T050a-1: An attribute node whose own text has no verb/predicate emits NO
+        record of its own, whatever its children are.
 
         Example: "▸ Name" (bare label, no verb)
         """
@@ -199,10 +199,8 @@ class TestClaimListAssertionVsBareLabelLogic:
 
     def test_attribute_with_explanation_child_emits_child_record(self, import_claim_list):
         """
-        T050a-3: An attribute node with a non-summary ↪ child → emits a record from
-        the CHILD's content instead of the attribute's own text.
-
-        The child is "non-summary" (not a bare restatement). Example:
+        T050a-3: An explanation (↪) under a bare-label attribute emits one record
+        of its own. The label emits none, so the claim appears once. Example:
         Attribute: "▸ Feature"
         Child: "↪ allows users to customize their dashboard"
 
@@ -451,6 +449,28 @@ class TestClaimListWrappedLines:
         )
         claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
         assert claims == ['warm it before the cutover', 'drop it']
+
+
+    @pytest.mark.parametrize("next_block", [
+        "1. next thing", "2) next thing", "* star item", "+ plus item", "---", "- - -", "***", "___", "~~~\ncode\n~~~",
+    ])
+    def test_unfenced_claim_stops_at_the_next_markdown_block(self, import_claim_list, next_block):
+        outline_text = f"- Cache\n  I. warm it\n{next_block}\n"
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it']
+
+    def test_unfenced_wrap_may_start_with_a_number(self, import_claim_list):
+        outline_text = "- Cache\n  I. warm it for\n  30 minutes\n"
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it for 30 minutes']
+
+    def test_crlf_text_leaves_no_carriage_return_in_the_claim(self, import_claim_list):
+        crlf = BLOCK.replace('\n', '\r\n')
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(crlf).splitlines()]
+        assert [r['claim'] for r in records] == ['Deploys must not run on Friday', 'warm the cache']
+        for r in records:
+            span = r['source_span']
+            assert crlf[span['start']:span['end']] == span['text']
 
 
 class TestClaimListParentIdAcrossForms:
