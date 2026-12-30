@@ -1,5 +1,5 @@
 {
-  "_status": "DRAFT: must not be used to score any case until the operator signs off (FR-007a). Applied from the operator's review of 2026-11-14: citations checked and corrected, common non-hedge words pruned, duplicate removed, deontic_modals split out on its own axis. Pending: the hedge-use classifier run with three free models, then operator sign-off. Only the operator changes this status to REVIEWED.",
+  "_status": "DRAFT: must not be used to score any case until the operator signs off (FR-007a). Applied from the operator's review of 2026-11-14: citations checked and corrected, common non-hedge words pruned, duplicate removed, deontic words split out on their own axis. Applied later, also from the operator: 'unconfirmed', 'unlikely', 'suggests', 'appears to' and 'seems to' added, 'fails to' and 'cannot be' removed, 'about', 'some' and '~' accepted in outlines only, obligation and permission kept apart. Pending: the hedge-use classifier run with three free models, then operator sign-off. Only the operator changes this status to REVIEWED.",
   "modal_verbs": {
     "axis": "epistemic",
     "citation": "Hyland, K. (1998). Hedging in Scientific Research Articles. John Benjamins Publishing Company. https://doi.org/10.1075/pbns.54",
@@ -45,6 +45,11 @@
       "in the region of",
       "in the order of",
       "on the order of"
+    ],
+    "outline_terms": [
+      "about",
+      "some",
+      "~"
     ]
   },
   "evidential_frames": {
@@ -66,7 +71,10 @@
       "it is suggested",
       "it is argued",
       "it has been claimed",
-      "as if"
+      "as if",
+      "appears to",
+      "seems to",
+      "suggests"
     ]
   },
   "knowledge_shields": {
@@ -110,7 +118,8 @@
       "possible",
       "potential",
       "putative",
-      "so-called"
+      "so-called",
+      "unconfirmed"
     ]
   },
   "quantifier_hedges": {
@@ -130,6 +139,9 @@
       "in certain cases",
       "in some respects",
       "to varying degrees"
+    ],
+    "outline_terms": [
+      "some"
     ]
   },
   "negation_hedges": {
@@ -141,24 +153,30 @@
       "is not always",
       "is not entirely",
       "may not be",
-      "cannot be",
       "is not clear",
       "is not established",
-      "fails to",
       "does not appear to",
-      "questionable"
+      "questionable",
+      "unlikely"
     ]
   },
-  "deontic_modals": {
+  "deontic_obligation": {
     "axis": "deontic",
     "citation": "Palmer, F. R. (2001). Mood and Modality (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9781139167178; Bradner, S. (1997). Key words for use in RFCs to Indicate Requirement Levels (RFC 2119). RFC Editor. https://doi.org/10.17487/RFC2119",
-    "description": "Obligation, recommendation and permission markers that set the normative force of a rule. Scored apart from the epistemic axis; may, should and shall also appear in modal_verbs because they carry both senses",
+    "description": "Obligation and recommendation markers that set the normative force of a rule. Scored apart from the epistemic axis; should and shall are also in modal_verbs because of the double sense.",
     "terms": [
       "must",
       "shall",
       "should",
+      "required"
+    ]
+  },
+  "deontic_permission": {
+    "axis": "deontic",
+    "citation": "Palmer, F. R. (2001). Mood and Modality (2nd ed.). Cambridge University Press. https://doi.org/10.1017/CBO9781139167178; Bradner, S. (1997). Key words for use in RFCs to Indicate Requirement Levels (RFC 2119). RFC Editor. https://doi.org/10.17487/RFC2119",
+    "description": "Permission markers that leave a rule open. Apart from deontic_obligation, so that \"must\" in the source and \"may\" in the outline is a lost obligation. Scored apart from the epistemic axis; may is also in modal_verbs because of the double sense.",
+    "terms": [
       "may",
-      "required",
       "optional"
     ]
   }
