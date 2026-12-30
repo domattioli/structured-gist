@@ -448,6 +448,9 @@ def r17_comma_chain(text: str) -> Optional[str]:
     return None
 
 
+_LETTER_FAMILY = {'uroman': 'ualpha', 'lroman': 'lalpha'}
+
+
 def _parse_outline(text: str):
     """
     Shared parse for lint_text and lint_advisories.
@@ -505,8 +508,18 @@ def _parse_outline(text: str):
 
     # Step 3: Parse all lines (merged_lines only) and apply rules
     parsed = []
+    last_letters: List[str] = [] # last letter marker seen at each open depth ('' = none)
     for i, line in enumerate(merged_lines):
         depth, family, text = parse_line(line, unit=unit)
+        # I., V. and X. read as roman on their own. Right after H., U. or W.
+        # they are the next letter of a lettered list.
+        marker = line.split('.')[0].strip()
+        del last_letters[depth + 1:]
+        last_letters += [''] * (depth + 1 - len(last_letters))
+        if family in _LETTER_FAMILY and last_letters[depth] and marker == chr(ord(last_letters[depth]) + 1):
+            family = _LETTER_FAMILY[family]
+        if family in ('ualpha', 'lalpha'):
+            last_letters[depth] = marker
         parsed.append((i + 1, depth, family, text, line)) # lineno is 1-indexed within merged
 
     return parsed, raw_line_info, is_block_mode
