@@ -438,8 +438,8 @@ class TestWordcountMonotonicity:
 class TestPartCount:
     """
     An 11th ordered part rendered as "11. text", which is not a ladder marker:
-    the linter read it as more text of part ten. A 9th unordered part got "I.",
-    a roman numeral, and ended in INTERNAL_LINT_FAILURE.
+    the linter read it as more text of part ten. Unordered parts use the letters
+    A to Z; the linter reads the ninth, "I.", as a letter in such a list.
     """
 
     @staticmethod
@@ -451,13 +451,14 @@ class TestPartCount:
             'edges': [{'from': 'c', 'to': f'p{i}', 'type': 'composed-of'} for i in range(count)],
         }
 
-    @pytest.mark.parametrize("part_type,limit", [('ordered-part', 10), ('unordered-part', 8)])
+    @pytest.mark.parametrize("part_type,limit", [('ordered-part', 10), ('unordered-part', 26)])
     def test_limit(self, part_type, limit):
         from kg import GraphError
         from kg_render import render, validate_renderable
-        from lint_outline import extract_outline_from_text, parse_line
-        lines, _ = extract_outline_from_text(render(self._graph(part_type, limit)))
-        assert len({parse_line(line)[1] for line in lines[1:]}) == 1
+        from lint_outline import _parse_outline
+        rows = _parse_outline(render(self._graph(part_type, limit)))[0]
+        assert len(rows) == limit + 1
+        assert len({family for _, _, family, _, _ in rows[1:]}) == 1
         with pytest.raises(GraphError, match='ERR_PART_COUNT node=c '):
             validate_renderable(self._graph(part_type, limit + 1))
 
