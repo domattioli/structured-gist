@@ -423,6 +423,51 @@ class TestClaimListSourceSpan:
         assert outline_text[span['end']] == '\n'
 
 
+BLOCK = """```text
+- Cache
+    ▸ Limits
+        ↪ Deploys must
+        not run on Friday
+        a. warm the cache
+```
+"""
+
+
+class TestClaimListWrappedLines:
+    """Block mode hard-wraps long lines (R11). The claim is the whole node."""
+
+    def test_wrapped_claim_is_not_cut(self, import_claim_list):
+        """This claim used to come out as "Deploys must"."""
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(BLOCK).splitlines()]
+        assert [r['claim'] for r in records] == ['Deploys must not run on Friday', 'warm the cache']
+        span = records[0]['source_span']
+        assert span['text'] == 'Deploys must\n        not run on Friday'
+        assert BLOCK[span['start']:span['end']] == span['text']
+
+    def test_unfenced_wrap_joins_but_later_prose_does_not(self, import_claim_list):
+        outline_text = (
+            "- Cache\n\n    I. warm it\n    before the cutover\n\nA later paragraph.\nIts second line.\n\n"
+            "    II. drop it\n## Next section\n"
+        )
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it before the cutover', 'drop it']
+
+
+class TestClaimListParentIdAcrossForms:
+    """The same outline gives the same parent_ids at every indent and wrap."""
+
+    @pytest.mark.parametrize("outline_text", [
+        BLOCK,
+        BLOCK.replace('Deploys must\n        not', 'Deploys must not'),
+        "- Cache\n  ▸ Limits\n    ↪ Deploys must not run on Friday\n    a. warm the cache\n",
+        "- Cache\n ▸ Limits\n  ↪ Deploys must not run on Friday\n  a. warm the cache\n",
+        "- **Cache**\n  - **Limits**\n    - Deploys must not run on Friday\n    - a. warm the cache\n",
+    ], ids=["block-wrapped", "block", "2-space", "1-space", "responsive"])
+    def test_parent_id_is_depth_and_node_index(self, import_claim_list, outline_text):
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert [r['parent_id'] for r in records] == ['node_1_1', 'node_1_1']
+
+
 class TestClaimListSchema:
     """Verify modality and polarity enumerations (FR-018b)."""
 
