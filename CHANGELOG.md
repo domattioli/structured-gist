@@ -4,6 +4,22 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ## [Unreleased]
 
+### Added
+
+- Benchmark: `hedge_survival.py` measures how many hedges ("likely", "must") on kept claims are still in the outline (#17). It refuses to score until the operator signs off the word list, so there are no results yet.
+
+### Changed
+
+- `structured-gist-lint` reports `NO_OUTLINE` and exits 1 when a file has no outline. It used to print PASS for an empty file, plain prose, or a file whose first code block is not an outline.
+- `structured-gist-claims`: the `parent_id` values change once. The number in `node_<depth>_<number>` now counts nodes instead of lines, and the depth follows the outline's own indent. After this change, re-wrapping a line keeps the ID. IDs stored from 0.13.0 or earlier do not match.
+- `structured-gist-claims`: one-word labels ("Observed", "Timing") and the branch names "Needs operator" and "Open questions" no longer come out as claims.
+- Knowledge graphs: a node can have 26 unordered parts, up from 8.
+
+### Fixed
+
+- Linter: `I.`, `V.` and `X.` in a lettered list are read as letters when they follow `H.`, `U.` and `W.`. A list with nine or more letters no longer breaks R6. Recorded benchmark numbers stay as measured and can differ from this linter until the next run.
+- `structured-gist-claims`: a claim that wraps over several lines is no longer cut after the first line.
+
 ## [0.13.0] — 2026-12-26
 
 The skill text and the 16 linter rules are the same as in 0.12.0. The experimental knowledge-graph renderer and the benchmark scripts now refuse broken input with a clear error, and the claims command reports an unreadable file in one line (#54).
