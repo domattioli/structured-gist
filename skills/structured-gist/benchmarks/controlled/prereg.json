@@ -122,8 +122,8 @@
     },
     "render_modes_md_sha256": "ecb5ae00b4493cb701d401fc5332aec9e11a186e57df089e63029828bc220ca1",
     "skill_invocation": "block",
-    "skill_md_sha256": "54b50489eae5bf09bc754c3693fd89dcddd4fdd652af880e684d16c904439888",
-    "skill_version": "0.12.0"
+    "skill_md_sha256": "b2195a3c5b2e2b6f711a2ec77ea0f9b3cd8634111724c9b4a32a0489a6c279ee",
+    "skill_version": "0.13.0"
   },
   "judges": {
     "call_order_seed": "master_seed:order:judge_id",

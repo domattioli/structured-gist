@@ -1,6 +1,6 @@
 ---
 name: structured-gist
-version: "0.12.0"
+version: "0.13.0"
 benchmark: fact_retention_delta
 description: 'Rewrite explanatory or process-recap prose as a nested lecture-note outline on a fixed marker ladder (concept → attribute → enumerator → `↪` explanation). Triggers: "structured-gist", "sg", "gist this", "outline this", "notes mode", "sg report", "sg summary". Do NOT use for code, commit messages, bot-template fields, single-fact answers, security or irreversible-action warnings, or plain-prose requests. Structure only, never wording.'
 ---
