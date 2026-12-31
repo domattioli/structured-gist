@@ -46,6 +46,9 @@ Writes:
     results/SWEEP_SCORES.md   generated tables
     results/DISAGREEMENTS.md  one row per disagreeing item
     tiebreaks.json            when absent, or to add nulls for new disagreements
+
+runs/ and judged/ are not committed, so a fresh clone has scores but no
+outlines. In that state score.py stops and leaves the scores as they are.
 """
 import argparse
 import copy
@@ -352,6 +355,10 @@ def build(cfg: dict, cases: list, root: Path) -> dict:
     tb_path = root / TIEBREAKS_NAME
     tiebreaks = load_json(tb_path) if tb_path.exists() else {}
     per_judge, resolved, det_table, disagreements = collect(cfg, cases, root, tiebreaks)
+    recorded = root / "results" / "sweep.json"
+    if not det_table and recorded.exists() and load_json(recorded).get("deterministic"):
+        raise SystemExit(f"error: no generated outline under {root / 'runs'}; "
+                         f"{recorded} holds scores and was left unchanged")
     judges = [j["name"] for j in cfg["judges"]]
     by_cell = {}
     for d in disagreements:
