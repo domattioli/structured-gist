@@ -35,6 +35,22 @@ def _lint_all_blocks(path):
     return results
 
 
+class TestApostrophesAreNotQuotes:
+    """R12 exempts a quoted fragment, not the text between two contractions."""
+
+    @pytest.mark.parametrize('text', [
+        "don't ship because it's red",
+        "isn't cached since it's private",
+        "users' tokens expire because admins' do",
+    ])
+    def test_connective_between_apostrophes_is_caught(self, text):
+        assert (2, 'R12') in [v[:2] for v in lint_text(f'- Release\n    I. {text}\n')]
+
+    def test_quoted_fragment_stays_exempt(self):
+        outline = "- Release\n    I. log says 'failed because cold'\n"
+        assert lint_text(outline) == []
+
+
 class TestRealExamples:
     """Test that the real structured-gist examples pass linting."""
 
