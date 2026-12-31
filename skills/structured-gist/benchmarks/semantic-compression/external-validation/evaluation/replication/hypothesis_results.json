@@ -555,7 +555,7 @@
       },
       {
         "case_id": "qasper-09",
-        "conformance_violations": 145,
+        "conformance_violations": 136,
         "critical_lost_frac": 0.0,
         "fact_retention": 1.0,
         "level": "deep",
@@ -887,12 +887,12 @@
       },
       {
         "case_id": "qmsum-09",
-        "conformance_violations": 201,
+        "conformance_violations": 214,
         "critical_lost_frac": 0.0,
         "fact_retention": 0.8043,
         "level": "deep",
         "recoverability": 1.0,
-        "reduction_pct": 80.65,
+        "reduction_pct": 80.68,
         "relation_retention": 0.5,
         "spr": 0.7258
       },
@@ -920,7 +920,7 @@
       },
       {
         "case_id": "qmsum-10",
-        "conformance_violations": 262,
+        "conformance_violations": 263,
         "critical_lost_frac": 0.0,
         "fact_retention": 0.9559,
         "level": "deep",
@@ -953,12 +953,12 @@
       },
       {
         "case_id": "qmsum-11",
-        "conformance_violations": 262,
+        "conformance_violations": 263,
         "critical_lost_frac": 0.0,
         "fact_retention": 1.0,
         "level": "deep",
         "recoverability": 1.0,
-        "reduction_pct": 59.58,
+        "reduction_pct": 59.59,
         "relation_retention": 1.0,
         "spr": 1.0
       },
@@ -986,7 +986,7 @@
       },
       {
         "case_id": "qmsum-12",
-        "conformance_violations": 208,
+        "conformance_violations": 210,
         "critical_lost_frac": 0.0,
         "fact_retention": 0.9565,
         "level": "deep",
@@ -1437,7 +1437,7 @@
       },
       "reduction_vs_fact_retention": {
         "n": 72,
-        "spearman_rho": -0.843
+        "spearman_rho": -0.842
       },
       "reduction_vs_recoverability": {
         "n": 72,
@@ -1478,7 +1478,7 @@
         "critical_units_lost": 0,
         "critical_units_partial": 1,
         "critical_units_total": 17,
-        "extractive_coverage_min2_mean": 0.8749,
+        "extractive_coverage_min2_mean": 0.8764,
         "fact_retention_mean": 1.0,
         "recoverability_mean": 1.0,
         "reduction_pct_mean": 7.4612,
@@ -1487,7 +1487,7 @@
         "unsupported_claims": 0,
         "unverified_claims": 0,
         "unweighted_retention_mean": 1.0,
-        "verbatim_node_rate_mean": 0.418
+        "verbatim_node_rate_mean": 0.4201
       },
       "skim": {
         "conformance_clean_rate": 0.0,
@@ -1496,7 +1496,7 @@
         "critical_units_lost": 3,
         "critical_units_partial": 11,
         "critical_units_total": 17,
-        "extractive_coverage_min2_mean": 0.6066,
+        "extractive_coverage_min2_mean": 0.6072,
         "fact_retention_mean": 0.5527,
         "recoverability_mean": 0.625,
         "reduction_pct_mean": 82.3675,
@@ -1514,7 +1514,7 @@
         "critical_units_lost": 0,
         "critical_units_partial": 1,
         "critical_units_total": 17,
-        "extractive_coverage_min2_mean": 0.8326,
+        "extractive_coverage_min2_mean": 0.835,
         "fact_retention_mean": 1.0,
         "recoverability_mean": 1.0,
         "reduction_pct_mean": 25.875,
@@ -1523,18 +1523,18 @@
         "unsupported_claims": 0,
         "unverified_claims": 0,
         "unweighted_retention_mean": 1.0,
-        "verbatim_node_rate_mean": 0.2761
+        "verbatim_node_rate_mean": 0.2797
       }
     },
     "qasper": {
       "deep": {
         "conformance_clean_rate": 0.0,
-        "conformance_violation_mean": 73.4,
+        "conformance_violation_mean": 72.5,
         "critical_loss_rate": 0.0476,
         "critical_units_lost": 1,
         "critical_units_partial": 2,
         "critical_units_total": 21,
-        "extractive_coverage_min2_mean": 0.5839,
+        "extractive_coverage_min2_mean": 0.5874,
         "fact_retention_mean": 0.9462,
         "recoverability_mean": 0.9,
         "reduction_pct_mean": 51.356,
@@ -1570,7 +1570,7 @@
         "critical_units_lost": 2,
         "critical_units_partial": 1,
         "critical_units_total": 21,
-        "extractive_coverage_min2_mean": 0.4847,
+        "extractive_coverage_min2_mean": 0.4884,
         "fact_retention_mean": 0.8354,
         "recoverability_mean": 0.9,
         "reduction_pct_mean": 76.105,
@@ -1585,15 +1585,15 @@
     "qmsum": {
       "deep": {
         "conformance_clean_rate": 0.1667,
-        "conformance_violation_mean": 45.4583,
+        "conformance_violation_mean": 46.1667,
         "critical_loss_rate": 0.1583,
         "critical_units_lost": 22,
         "critical_units_partial": 24,
         "critical_units_total": 139,
-        "extractive_coverage_min2_mean": 0.3628,
+        "extractive_coverage_min2_mean": 0.3651,
         "fact_retention_mean": 0.7159,
         "recoverability_mean": 0.75,
-        "reduction_pct_mean": 85.8725,
+        "reduction_pct_mean": 85.8742,
         "relation_retention_mean": 0.5552,
         "spr_mean": 0.6912,
         "unsupported_claims": 3,
@@ -1608,7 +1608,7 @@
         "critical_units_lost": 113,
         "critical_units_partial": 17,
         "critical_units_total": 139,
-        "extractive_coverage_min2_mean": 0.2181,
+        "extractive_coverage_min2_mean": 0.219,
         "fact_retention_mean": 0.1221,
         "recoverability_mean": 0.2083,
         "reduction_pct_mean": 98.5617,
@@ -1626,7 +1626,7 @@
         "critical_units_lost": 46,
         "critical_units_partial": 34,
         "critical_units_total": 139,
-        "extractive_coverage_min2_mean": 0.3479,
+        "extractive_coverage_min2_mean": 0.3494,
         "fact_retention_mean": 0.5488,
         "recoverability_mean": 0.625,
         "reduction_pct_mean": 92.8729,

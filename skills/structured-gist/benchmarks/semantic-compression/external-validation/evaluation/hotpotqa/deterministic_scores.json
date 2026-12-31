@@ -119,8 +119,8 @@
           },
           "enumerator": {
             "total": 19,
-            "verbatim": 9,
-            "verbatim_node_rate": 0.4737
+            "verbatim": 11,
+            "verbatim_node_rate": 0.5789
           },
           "explanation": {
             "total": 56,
@@ -129,11 +129,11 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9198,
-        "extractive_coverage_min2": 0.8163,
-        "extractive_coverage_min3": 0.7085,
+        "extractive_coverage_min1": 0.9195,
+        "extractive_coverage_min2": 0.8228,
+        "extractive_coverage_min3": 0.7145,
         "longest_novel_span_length": 7,
-        "non_verbatim_node_count": 73,
+        "non_verbatim_node_count": 71,
         "non_verbatim_nodes": [
           {
             "depth": 1,
@@ -348,20 +348,8 @@
           {
             "depth": 2,
             "family": "lalpha",
-            "index": 49,
-            "text": "wabi — transient and stark beauty"
-          },
-          {
-            "depth": 2,
-            "family": "lalpha",
             "index": 50,
             "text": "sabi — beauty of natural patina and aging"
-          },
-          {
-            "depth": 2,
-            "family": "lalpha",
-            "index": 51,
-            "text": "yūgen — profound grace and subtlety"
           },
           {
             "depth": 1,
@@ -574,9 +562,9 @@
             "text": "confronting new information that contradicts said beliefs, ideals, and values"
           }
         ],
-        "novel_span_count": 64,
-        "novel_span_count_ge3": 17,
-        "output_token_count": 686,
+        "novel_span_count": 62,
+        "novel_span_count_ge3": 16,
+        "output_token_count": 683,
         "representative_novel_spans": [
           {
             "end": 76,
@@ -585,9 +573,9 @@
             "text": "relation to ufd/gcd domain if not noetherian"
           },
           {
-            "end": 329,
+            "end": 326,
             "length": 6,
-            "start": 323,
+            "start": 320,
             "text": "of taste and beauty east/west distinction"
           },
           {
@@ -603,16 +591,16 @@
             "text": "relation to pid every"
           },
           {
-            "end": 295,
+            "end": 347,
             "length": 4,
-            "start": 291,
-            "text": "core ideals wabi —"
+            "start": 343,
+            "text": "current scope now encompasses"
           }
         ],
         "status": "scored",
         "total_semantic_nodes": 123,
-        "verbatim_node_count": 50,
-        "verbatim_node_rate": 0.4065
+        "verbatim_node_count": 52,
+        "verbatim_node_rate": 0.4228
       }
     },
     "skim": {
@@ -714,9 +702,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8629,
-        "extractive_coverage_min2": 0.6129,
-        "extractive_coverage_min3": 0.3387,
+        "extractive_coverage_min1": 0.8618,
+        "extractive_coverage_min2": 0.6179,
+        "extractive_coverage_min3": 0.3415,
         "longest_novel_span_length": 8,
         "non_verbatim_node_count": 10,
         "non_verbatim_nodes": [
@@ -783,7 +771,7 @@
         ],
         "novel_span_count": 15,
         "novel_span_count_ge3": 8,
-        "output_token_count": 124,
+        "output_token_count": 123,
         "representative_novel_spans": [
           {
             "end": 38,
@@ -792,27 +780,27 @@
             "text": "group and prime-ideal factorization a core topic in"
           },
           {
-            "end": 70,
+            "end": 69,
             "length": 6,
-            "start": 64,
+            "start": 63,
             "text": "the us is uniquely exceptional in"
           },
           {
-            "end": 105,
+            "end": 104,
             "length": 6,
-            "start": 99,
+            "start": 98,
             "text": "bangladeshi government body disseminating islamic values"
           },
           {
-            "end": 60,
-            "length": 5,
+            "end": 59,
+            "length": 4,
             "start": 55,
-            "text": "beauty — wabi sabi yūgen"
+            "text": "beauty wabi sabi yūgen"
           },
           {
-            "end": 122,
+            "end": 121,
             "length": 4,
-            "start": 118,
+            "start": 117,
             "text": "psychological discomfort from holding"
           }
         ],
@@ -901,8 +889,8 @@
           },
           "enumerator": {
             "total": 5,
-            "verbatim": 0,
-            "verbatim_node_rate": 0.0
+            "verbatim": 2,
+            "verbatim_node_rate": 0.4
           },
           "explanation": {
             "total": 27,
@@ -911,11 +899,11 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8968,
-        "extractive_coverage_min2": 0.7639,
-        "extractive_coverage_min3": 0.629,
+        "extractive_coverage_min1": 0.8958,
+        "extractive_coverage_min2": 0.7756,
+        "extractive_coverage_min3": 0.6393,
         "longest_novel_span_length": 6,
-        "non_verbatim_node_count": 51,
+        "non_verbatim_node_count": 49,
         "non_verbatim_nodes": [
           {
             "depth": 1,
@@ -1034,20 +1022,8 @@
           {
             "depth": 2,
             "family": "lalpha",
-            "index": 25,
-            "text": "wabi — transient and stark beauty"
-          },
-          {
-            "depth": 2,
-            "family": "lalpha",
             "index": 26,
             "text": "sabi — beauty of natural patina and aging"
-          },
-          {
-            "depth": 2,
-            "family": "lalpha",
-            "index": 27,
-            "text": "yūgen — profound grace and subtlety"
           },
           {
             "depth": 1,
@@ -1224,9 +1200,9 @@
             "text": "confronting new information that contradicts existing beliefs and values"
           }
         ],
-        "novel_span_count": 54,
-        "novel_span_count_ge3": 16,
-        "output_token_count": 504,
+        "novel_span_count": 52,
+        "novel_span_count_ge3": 15,
+        "output_token_count": 499,
         "representative_novel_spans": [
           {
             "end": 57,
@@ -1241,15 +1217,15 @@
             "text": "an extension l/k and how"
           },
           {
-            "end": 233,
+            "end": 229,
             "length": 5,
-            "start": 228,
+            "start": 224,
             "text": "scope now includes both traditional"
           },
           {
-            "end": 240,
+            "end": 236,
             "length": 5,
-            "start": 235,
+            "start": 231,
             "text": "modern sometimes culturally influenced ones"
           },
           {
@@ -1261,8 +1237,8 @@
         ],
         "status": "scored",
         "total_semantic_nodes": 70,
-        "verbatim_node_count": 19,
-        "verbatim_node_rate": 0.2714
+        "verbatim_node_count": 21,
+        "verbatim_node_rate": 0.3
       }
     }
   },
@@ -2054,9 +2030,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9262,
-        "extractive_coverage_min2": 0.8366,
-        "extractive_coverage_min3": 0.7135,
+        "extractive_coverage_min1": 0.9258,
+        "extractive_coverage_min2": 0.841,
+        "extractive_coverage_min3": 0.7173,
         "longest_novel_span_length": 5,
         "non_verbatim_node_count": 63,
         "non_verbatim_nodes": [
@@ -2439,26 +2415,26 @@
             "text": "the only species of Psilocybe section Stuntzii found in Mexico, known only from the type location in Neverias, Sierra de Cacoma, Jalisco"
           }
         ],
-        "novel_span_count": 60,
+        "novel_span_count": 58,
         "novel_span_count_ge3": 7,
-        "output_token_count": 569,
+        "output_token_count": 566,
         "representative_novel_spans": [
           {
-            "end": 169,
+            "end": 168,
             "length": 5,
-            "start": 164,
+            "start": 163,
             "text": "altered perception distorted time sense"
           },
           {
-            "end": 295,
+            "end": 293,
             "length": 5,
-            "start": 290,
+            "start": 288,
             "text": "or shrooms use mainly used"
           },
           {
-            "end": 407,
+            "end": 404,
             "length": 5,
-            "start": 402,
+            "start": 399,
             "text": "more elongated-necked cheilocystidia chemistry presumed"
           },
           {
@@ -2616,9 +2592,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9408,
-        "extractive_coverage_min2": 0.8968,
-        "extractive_coverage_min3": 0.8527,
+        "extractive_coverage_min1": 0.9406,
+        "extractive_coverage_min2": 0.8999,
+        "extractive_coverage_min3": 0.8556,
         "longest_novel_span_length": 4,
         "non_verbatim_node_count": 71,
         "non_verbatim_nodes": [
@@ -3049,9 +3025,9 @@
             "text": "**Credits**"
           }
         ],
-        "novel_span_count": 64,
+        "novel_span_count": 61,
         "novel_span_count_ge3": 8,
-        "output_token_count": 862,
+        "output_token_count": 859,
         "representative_novel_spans": [
           {
             "end": 78,
@@ -3060,15 +3036,15 @@
             "text": "series role a follow-up"
           },
           {
-            "end": 500,
+            "end": 499,
             "length": 4,
-            "start": 496,
+            "start": 495,
             "text": "format each film ranges"
           },
           {
-            "end": 729,
+            "end": 728,
             "length": 4,
-            "start": 725,
+            "start": 724,
             "text": "series role a follow-up"
           },
           {
@@ -3078,9 +3054,9 @@
             "text": "franchise's films cast"
           },
           {
-            "end": 333,
+            "end": 332,
             "length": 3,
-            "start": 330,
+            "start": 329,
             "text": "the plant was"
           }
         ],
@@ -3341,10 +3317,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9029,
-        "extractive_coverage_min2": 0.8228,
-        "extractive_coverage_min3": 0.6968,
-        "longest_novel_span_length": 7,
+        "extractive_coverage_min1": 0.9044,
+        "extractive_coverage_min2": 0.8242,
+        "extractive_coverage_min3": 0.698,
+        "longest_novel_span_length": 6,
         "non_verbatim_node_count": 66,
         "non_verbatim_nodes": [
           {
@@ -3746,18 +3722,18 @@
         ],
         "novel_span_count": 66,
         "novel_span_count_ge3": 10,
-        "output_token_count": 587,
+        "output_token_count": 586,
         "representative_novel_spans": [
           {
-            "end": 218,
-            "length": 7,
+            "end": 217,
+            "length": 6,
             "start": 211,
-            "text": "there oct 1910 – summer 1912 growth"
+            "text": "there oct 1910 summer 1912 growth"
           },
           {
-            "end": 333,
+            "end": 332,
             "length": 5,
-            "start": 328,
+            "start": 327,
             "text": "format 4–15 minutes each self-contained"
           },
           {
@@ -3901,9 +3877,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9335,
-        "extractive_coverage_min2": 0.8847,
-        "extractive_coverage_min3": 0.8359,
+        "extractive_coverage_min1": 0.9333,
+        "extractive_coverage_min2": 0.8867,
+        "extractive_coverage_min3": 0.8378,
         "longest_novel_span_length": 4,
         "non_verbatim_node_count": 36,
         "non_verbatim_nodes": [
@@ -4124,38 +4100,38 @@
             "text": "**Aftermath**"
           }
         ],
-        "novel_span_count": 32,
+        "novel_span_count": 31,
         "novel_span_count_ge3": 8,
-        "output_token_count": 451,
+        "output_token_count": 450,
         "representative_novel_spans": [
           {
-            "end": 260,
+            "end": 259,
             "length": 4,
-            "start": 256,
+            "start": 255,
             "text": "at that time leader"
           },
           {
-            "end": 97,
+            "end": 96,
             "length": 3,
-            "start": 94,
+            "start": 93,
             "text": "name translates as"
           },
           {
-            "end": 125,
+            "end": 124,
             "length": 3,
-            "start": 122,
+            "start": 121,
             "text": "iskre identity translates"
           },
           {
-            "end": 151,
+            "end": 150,
             "length": 3,
-            "start": 148,
+            "start": 147,
             "text": "identity translates as"
           },
           {
-            "end": 198,
+            "end": 197,
             "length": 3,
-            "start": 195,
+            "start": 194,
             "text": "identity translates as"
           }
         ],
@@ -4988,9 +4964,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9137,
-        "extractive_coverage_min2": 0.8413,
-        "extractive_coverage_min3": 0.7797,
+        "extractive_coverage_min1": 0.9136,
+        "extractive_coverage_min2": 0.8426,
+        "extractive_coverage_min3": 0.7809,
         "longest_novel_span_length": 6,
         "non_verbatim_node_count": 60,
         "non_verbatim_nodes": [
@@ -5355,9 +5331,9 @@
             "text": "**Records** Home to five world records for automobile racing, making it one of the fastest dirt tracks in the world."
           }
         ],
-        "novel_span_count": 64,
+        "novel_span_count": 63,
         "novel_span_count_ge3": 9,
-        "output_token_count": 649,
+        "output_token_count": 648,
         "representative_novel_spans": [
           {
             "end": 401,
@@ -5378,15 +5354,15 @@
             "text": "dirt-surfaced oval past names"
           },
           {
-            "end": 470,
+            "end": 469,
             "length": 4,
-            "start": 466,
+            "start": 465,
             "text": "paper-clip style layout history"
           },
           {
-            "end": 527,
+            "end": 526,
             "length": 4,
-            "start": 523,
+            "start": 522,
             "text": "wheelies 2016 regular classes"
           }
         ],
@@ -6801,8 +6777,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.9548,
-        "extractive_coverage_min2": 0.8683,
-        "extractive_coverage_min3": 0.8044,
+        "extractive_coverage_min2": 0.8682,
+        "extractive_coverage_min3": 0.8042,
         "longest_novel_span_length": 6,
         "non_verbatim_node_count": 76,
         "non_verbatim_nodes": [
@@ -7265,12 +7241,12 @@
         ],
         "novel_span_count": 103,
         "novel_span_count_ge3": 15,
-        "output_token_count": 1283,
+        "output_token_count": 1282,
         "representative_novel_spans": [
           {
-            "end": 491,
+            "end": 490,
             "length": 6,
-            "start": 485,
+            "start": 484,
             "text": "received on-the-job vocal training from naushad"
           },
           {
@@ -7280,21 +7256,21 @@
             "text": "title as given in source"
           },
           {
-            "end": 463,
+            "end": 462,
             "length": 5,
-            "start": 458,
+            "start": 457,
             "text": "training basic music training from"
           },
           {
-            "end": 542,
+            "end": 541,
             "length": 5,
-            "start": 537,
+            "start": 536,
             "text": "acting career 1946–1963 sang only"
           },
           {
-            "end": 567,
+            "end": 566,
             "length": 5,
-            "start": 562,
+            "start": 561,
             "text": "peak stardom 1948–1951 became bollywood's"
           }
         ],
@@ -8016,8 +7992,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.936,
-        "extractive_coverage_min2": 0.7949,
-        "extractive_coverage_min3": 0.6589,
+        "extractive_coverage_min2": 0.7947,
+        "extractive_coverage_min3": 0.6585,
         "longest_novel_span_length": 10,
         "non_verbatim_node_count": 64,
         "non_verbatim_nodes": [
@@ -8408,12 +8384,12 @@
         ],
         "novel_span_count": 110,
         "novel_span_count_ge3": 21,
-        "output_token_count": 985,
+        "output_token_count": 984,
         "representative_novel_spans": [
           {
-            "end": 545,
+            "end": 544,
             "length": 10,
-            "start": 535,
+            "start": 534,
             "text": "adakari that lent modernity a nostalgic traditional tinge titles called"
           },
           {
@@ -8423,21 +8399,21 @@
             "text": "title as given in source"
           },
           {
-            "end": 436,
+            "end": 435,
             "length": 5,
-            "start": 431,
+            "start": 430,
             "text": "peak stardom 1948–1951 became bollywood's"
           },
           {
-            "end": 469,
+            "end": 468,
             "length": 5,
-            "start": 464,
+            "start": 463,
             "text": "role versus 50,000–1 lakh for"
           },
           {
-            "end": 489,
+            "end": 488,
             "length": 5,
-            "start": 484,
+            "start": 483,
             "text": "training basic music training from"
           }
         ],
@@ -9612,9 +9588,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.936,
-        "extractive_coverage_min2": 0.8752,
-        "extractive_coverage_min3": 0.8003,
+        "extractive_coverage_min1": 0.9359,
+        "extractive_coverage_min2": 0.8766,
+        "extractive_coverage_min3": 0.8016,
         "longest_novel_span_length": 8,
         "non_verbatim_node_count": 37,
         "non_verbatim_nodes": [
@@ -9841,26 +9817,26 @@
             "text": "**Publishers** Originally published by the U.S. Department of Defense Computer Security Center, then by the National Computer Security Center."
           }
         ],
-        "novel_span_count": 54,
+        "novel_span_count": 53,
         "novel_span_count_ge3": 5,
-        "output_token_count": 641,
+        "output_token_count": 640,
         "representative_novel_spans": [
           {
-            "end": 285,
+            "end": 284,
             "length": 8,
-            "start": 277,
+            "start": 276,
             "text": "term describing users attitude toward security behavior users"
           },
           {
-            "end": 307,
+            "end": 306,
             "length": 6,
-            "start": 301,
+            "start": 300,
             "text": "prioritizing desired features over security usage"
           },
           {
-            "end": 296,
+            "end": 295,
             "length": 4,
-            "start": 292,
+            "start": 291,
             "text": "after a security warning"
           },
           {
@@ -9870,9 +9846,9 @@
             "text": "in journals including"
           },
           {
-            "end": 589,
+            "end": 588,
             "length": 3,
-            "start": 586,
+            "start": 585,
             "text": "recertification requires completing"
           }
         ],
@@ -10268,9 +10244,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9554,
-        "extractive_coverage_min2": 0.905,
-        "extractive_coverage_min3": 0.8684,
+        "extractive_coverage_min1": 0.9552,
+        "extractive_coverage_min2": 0.9046,
+        "extractive_coverage_min3": 0.8678,
         "longest_novel_span_length": 7,
         "non_verbatim_node_count": 51,
         "non_verbatim_nodes": [
@@ -10583,7 +10559,7 @@
         ],
         "novel_span_count": 57,
         "novel_span_count_ge3": 5,
-        "output_token_count": 874,
+        "output_token_count": 870,
         "representative_novel_spans": [
           {
             "end": 153,
@@ -10604,15 +10580,15 @@
             "text": "0–16 team record"
           },
           {
-            "end": 338,
+            "end": 336,
             "length": 3,
-            "start": 335,
+            "start": 333,
             "text": "playing career a"
           },
           {
-            "end": 825,
+            "end": 821,
             "length": 3,
-            "start": 822,
+            "start": 818,
             "text": "player playing career"
           }
         ],
@@ -11222,8 +11198,8 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9468,
-        "extractive_coverage_min2": 0.8785,
+        "extractive_coverage_min1": 0.9465,
+        "extractive_coverage_min2": 0.879,
         "extractive_coverage_min3": 0.7949,
         "longest_novel_span_length": 7,
         "non_verbatim_node_count": 40,
@@ -11469,38 +11445,38 @@
             "text": "**Family** Nephew of former MLB pitcher Phil Niekro and son of former MLB pitcher Joe Niekro."
           }
         ],
-        "novel_span_count": 60,
+        "novel_span_count": 59,
         "novel_span_count_ge3": 10,
-        "output_token_count": 790,
+        "output_token_count": 785,
         "representative_novel_spans": [
           {
-            "end": 139,
+            "end": 138,
             "length": 7,
-            "start": 132,
+            "start": 131,
             "text": "career record combined with his prior 0–3"
           },
           {
-            "end": 193,
+            "end": 192,
             "length": 4,
-            "start": 189,
+            "start": 188,
             "text": "1934 to 1938 cast"
           },
           {
-            "end": 94,
+            "end": 93,
             "length": 3,
-            "start": 91,
+            "start": 90,
             "text": "dubious mlb records"
           },
           {
-            "end": 109,
+            "end": 108,
             "length": 3,
-            "start": 106,
+            "start": 105,
             "text": "a credited victory"
           },
           {
-            "end": 219,
+            "end": 218,
             "length": 3,
-            "start": 216,
+            "start": 215,
             "text": "reception stratton said"
           }
         ],

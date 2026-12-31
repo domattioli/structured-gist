@@ -1,5 +1,7 @@
 # Findability (Evidence Access Cost): findings (measurement only)
 
+> **Rescored 2026-12-31.** `results/FINDABILITY_SCORES.md` now also covers the renderings added since this page was written (v0.4.12, v0.5.0b1 and v0.10.0), and a dash that stands alone no longer counts as a word. The numbers on this page are from the first run and describe its smaller corpus.
+
 **Key takeaways**
 
 - Question: does outline order make kept facts faster to find? On average, no.

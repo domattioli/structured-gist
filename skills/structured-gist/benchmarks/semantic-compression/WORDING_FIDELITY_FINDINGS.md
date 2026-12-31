@@ -1,5 +1,7 @@
 # Wording fidelity: findings (measurement only)
 
+> **Rescored 2026-12-31.** `results/WORDING_FIDELITY_SCORES.md` now also covers the renderings added since this page was written (v0.4.12, v0.5.0b1 and v0.10.0), and a dash that stands alone no longer counts as a word. The numbers on this page are from the first run and describe its smaller corpus.
+
 **Key takeaways**
 
 - Words mostly come from the source. Two-word copied runs cover 0.32 (skim) to 0.68 (deep) of the output.

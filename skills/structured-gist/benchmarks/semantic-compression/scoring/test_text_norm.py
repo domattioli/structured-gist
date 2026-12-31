@@ -74,8 +74,8 @@ def test_code_span_with_a_backtick_in_it_keeps_its_asterisks():
     assert normalize("Type `` ` *a* `` or `*b*` and *c*.") == "Type *a* or *b* and c."
 
 
-def test_only_the_letter_case_and_edge_punctuation_of_a_token_are_dropped():
-    assert tokenize("The *.md files (all) -- 3 * 4.") == ["the", "md", "files", "all", "--", "3", "4"]
+def test_only_letter_case_edge_punctuation_and_lone_dashes_are_dropped():
+    assert tokenize("The *.md files (all) -- 3 * 4.") == ["the", "md", "files", "all", "3", "4"]
 
 
 def test_paraphrase_still_fails():

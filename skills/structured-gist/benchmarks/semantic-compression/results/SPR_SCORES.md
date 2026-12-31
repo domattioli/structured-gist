@@ -18,7 +18,7 @@
 ## SPR and component metrics per (case, tier, level)
 
 | case | tier | level | compression | legacy fact retention | blinded fact recall | weighted relation recall | SPR | recoverability | critical lost/partial/total | conform_viol |
-|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|
 | causality-heavy-explain | sonnet-v0.10.0 | standard | 8.67 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 0/0/21 | 0 |
 | causality-heavy-explain | sonnet | skim | 86.18 | 0.5556 | 0.566 | 0.0625 | 0.4091 | 0.5625 | 10/7/21 | 0 |
 | causality-heavy-explain | sonnet | standard | 55.01 | 0.8 | 0.783 | 0.5625 | 0.7143 | 0.9375 | 4/6/21 | 6 |
