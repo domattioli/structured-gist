@@ -27,6 +27,10 @@ AUTO_MAX_WIDTH = 120
 
 _RESPONSIVE_ITEM = re.compile(r'^(\s*)-\s+(.*)$')
 
+# Roman enumerators, 1 to 39. L., C., D. and M. on their own stay letters.
+_UROMAN = re.compile(r'^(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})\.\s+')
+_LROMAN = re.compile(r'^(?=[ivx])x{0,3}(?:ix|iv|v?i{0,3})\.\s+')
+
 
 def _looks_like_ladder_marker(s: str) -> bool:
     """
@@ -41,11 +45,9 @@ def _looks_like_ladder_marker(s: str) -> bool:
     """
     if s.startswith('▸ ') or s.startswith('↪ ') or s.startswith('→ '):
         return True
-    if re.match(r'^(I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+', s):
+    if _UROMAN.match(s) or _LROMAN.match(s):
         return True
     if re.match(r'^[A-Z]\.\s+', s):
-        return True
-    if re.match(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+', s):
         return True
     if re.match(r'^[a-z]\.\s+', s):
         return True
@@ -313,8 +315,8 @@ def parse_line(line: str, unit: int = 2) -> Tuple[int, str, str]:
         text = s[2:].strip()
         return depth, 'attr', text
 
-    # Check for uppercase roman numeral (I, II, III, ..., X)
-    uroman_match = re.match(r'^(I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+', s)
+    # Check for uppercase roman numeral (I, II, III, ..., XXXIX)
+    uroman_match = _UROMAN.match(s)
     if uroman_match:
         text = s[len(uroman_match.group(0)):].strip()
         return depth, 'uroman', text
@@ -325,8 +327,8 @@ def parse_line(line: str, unit: int = 2) -> Tuple[int, str, str]:
         text = s[len(match.group(0)):].strip()
         return depth, 'ualpha', text
 
-    # Check for lowercase roman numeral (i, ii, iii, ..., x)
-    lroman_match = re.match(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+', s)
+    # Check for lowercase roman numeral (i, ii, iii, ..., xxxix)
+    lroman_match = _LROMAN.match(s)
     if lroman_match:
         text = s[len(lroman_match.group(0)):].strip()
         return depth, 'lroman', text
