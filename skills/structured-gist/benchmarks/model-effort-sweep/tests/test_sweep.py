@@ -279,6 +279,18 @@ def test_generate_limit(cfg_path, tmp_path):
     assert len(rec.calls) == 2
 
 
+@pytest.mark.parametrize("step", [generate, judge])
+@pytest.mark.parametrize("value", ["-1", "-180"])
+def test_negative_limit_is_refused(cfg_path, tmp_path, step, value, capsys):
+    make_run(tmp_path)
+    rec = Recorder(fake_result("```text\n- X\n```"))
+    with pytest.raises(SystemExit) as e:
+        step.main(["--config", str(cfg_path), "--root", str(tmp_path), "--only-case", CASE,
+                   "--only-model", "haiku", "--limit", value], call_fn=rec)
+    assert e.value.code == 2 and "must be 0 or more" in capsys.readouterr().err
+    assert rec.calls == []
+
+
 def test_generate_refuses_codex_without_auth(cfg_path, tmp_path):
     rec = Recorder(fake_result("x"))
     rc = generate.main(["--config", str(cfg_path), "--root", str(tmp_path), "--only-model", "sol",

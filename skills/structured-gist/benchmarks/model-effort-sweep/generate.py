@@ -92,12 +92,21 @@ def cell_name(model_name: str, effort: str) -> str:
     return f"{model_name}-{effort}"
 
 
+def item_limit(s: str) -> int:
+    """--limit value. A negative one would slice items off the end of the
+    list and start all the others."""
+    n = int(s)
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"must be 0 or more, got {n}")
+    return n
+
+
 def add_filter_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--dry-run", action="store_true", help="print the plan; make no model calls")
     ap.add_argument("--only-model", action="append", help="generator name (repeatable)")
     ap.add_argument("--only-effort", action="append", help="effort level (repeatable)")
     ap.add_argument("--only-case", action="append", help="case id (repeatable)")
-    ap.add_argument("--limit", type=int, default=None, help="run at most N pending items")
+    ap.add_argument("--limit", type=item_limit, default=None, help="run at most N pending items")
     ap.add_argument("--config", type=Path, default=CONFIG_PATH)
     ap.add_argument("--root", type=Path, default=HERE,
                     help="directory holding runs/, judged/, results/ (default: this folder)")
