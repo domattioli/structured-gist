@@ -291,6 +291,28 @@ def test_full_derived_gold_offline_validator_passes():
 EXPECTED_DERIVED_COUNTS = {"qmsum": 24, "qasper": 10, "hotpotqa": 8}
 
 
+def test_file_from_another_case_is_flagged(monkeypatch):
+    def problems():
+        failures = []
+        validate_derived_gold.check_case("qmsum", "qmsum-02", failures, {})
+        return failures
+    assert problems() == []
+
+    # qmsum-02 and qmsum-21 use the same fact and relation ids, so every
+    # check on the ids alone accepts the wrong file.
+    other = common.load_blind_weights("qmsum", "qmsum-21")
+    own_weights = common.load_blind_weights
+    monkeypatch.setattr(common, "load_blind_weights", lambda dataset, case_id: other)
+    assert problems() == [
+        "qmsum/qmsum-02: derived_blind_weights.json case_id 'qmsum-21' does not match its directory"]
+
+    monkeypatch.setattr(common, "load_blind_weights", own_weights)
+    renamed = {**common.load_derived_gold("qmsum", "qmsum-02"), "case_id": "qmsum-21"}
+    monkeypatch.setattr(common, "load_derived_gold", lambda dataset, case_id: renamed)
+    assert problems() == [
+        "qmsum/qmsum-02: derived_gold.json case_id 'qmsum-21' does not match its directory"]
+
+
 def test_exact_expected_derived_case_count_per_dataset():
     for dataset, expected in EXPECTED_DERIVED_COUNTS.items():
         assert len(_derived_case_ids(dataset)) == expected, dataset
