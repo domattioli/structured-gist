@@ -288,9 +288,9 @@ accepted - launch decision is mine.
 
 ## 7. Future work
 
-Status and roadmap at 0.13.0:
+Status and roadmap at 0.14.0:
 
-- **Now:** a check that outlines keep the source's hedges (words such as "may"); the list of hedge words is revised after a review, the check itself is not finished ([#17](https://github.com/domattioli/structured-gist/issues/17)).
+- **Now:** a check that outlines keep the source's hedges (words such as "may"); a first tool that finds lost qualifiers is in the repository, the hedge score still waits for a reviewed word list ([#17](https://github.com/domattioli/structured-gist/issues/17)).
 - **Next:** run the pre-registered controlled benchmark that compares five rendering methods.
 - **Later:** test drill-down (expanding one node of an outline on request) with real agents; 0.11.0 checks it only against hand-written examples ([#16](https://github.com/domattioli/structured-gist/issues/16)).
 
