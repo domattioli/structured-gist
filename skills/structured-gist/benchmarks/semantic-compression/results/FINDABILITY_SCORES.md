@@ -2,8 +2,16 @@
 
 Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Headline metric is unit-rank EAC / locality span**, computed over the retained-unit set `R` this specific (case, tier, level) rendering actually retained and could align -- source order vs. gist order over the identical set `R`, so compression/deletion cannot affect either number. The older token-normalized, case-level-baseline EAC is reported separately as a diagnostic only (see `FINDABILITY_FINDINGS.md` "Failure mode 2"). Regenerate with `python3 scoring/findability.py`.
 
-| case | tier | level | qtype | support units | |R| | eligible (strict) | source EAC | gist EAC | delta EAC | source span | gist span | delta span |
+| case | tier | level | qtype | support units | \|R\| | eligible (strict) | source EAC | gist EAC | delta EAC | source span | gist span | delta span |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| causality-heavy-explain | sonnet-v0.10.0 | standard | relational | 1 | 28 | yes | 0.75 | 0.75 | 0.0 | 0.0357 | 0.0357 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | relational | 2 | 28 | yes | 0.25 | 0.25 | 0.0 | 0.1071 | 0.1429 | 0.0358 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | relational | 1 | 28 | yes | 0.4643 | 0.4286 | -0.0357 | 0.0357 | 0.0357 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | factual | 2 | 28 | yes | 0.6429 | 0.6429 | 0.0 | 0.1071 | 0.1071 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | relational | 1 | 28 | yes | 1.0 | 0.9286 | -0.0714 | 0.0357 | 0.0357 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | factual | 1 | 28 | yes | 0.9643 | 1.0 | 0.0357 | 0.0357 | 0.0357 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | factual | 2 | 28 | yes | 0.8214 | 0.8214 | 0.0 | 0.0714 | 0.0714 | 0.0 |
+| causality-heavy-explain | sonnet-v0.10.0 | standard | relational | 2 | 28 | yes | 0.8214 | 0.8214 | 0.0 | 0.0714 | 0.0714 | 0.0 |
 | causality-heavy-explain | sonnet | skim | relational | 1 | - | no (r7:status=lost,unaligned_in_rendering) | - | - | - | - | - | - |
 | causality-heavy-explain | sonnet | skim | relational | 2 | - | no (r1:status=lost,unaligned_in_rendering,r2:status=lost,unaligned_in_rendering) | - | - | - | - | - | - |
 | causality-heavy-explain | sonnet | skim | relational | 1 | - | no (r4:status=lost,unaligned_in_rendering) | - | - | - | - | - | - |
@@ -52,6 +60,14 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | cause-chain-reversal | haiku | deep | relational | 1 | - | no (r6:status=partial,unaligned_in_rendering) | - | - | - | - | - | - |
 | cause-chain-reversal | haiku | deep | factual | 1 | 21 | yes | 0.9524 | 0.8571 | -0.0953 | 0.0476 | 0.0476 | 0.0 |
 | cause-chain-reversal | haiku | deep | factual | 1 | 21 | yes | 0.381 | 0.5238 | 0.1428 | 0.0476 | 0.0476 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | factual | 1 | 25 | yes | 0.12 | 0.12 | 0.0 | 0.04 | 0.04 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | factual | 2 | 25 | yes | 0.6 | 0.64 | 0.04 | 0.12 | 0.28 | 0.16 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | relational | 1 | 25 | yes | 0.64 | 0.68 | 0.04 | 0.04 | 0.04 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | relational | 2 | 25 | yes | 0.8 | 0.8 | 0.0 | 0.12 | 0.12 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | factual | 2 | 25 | yes | 0.88 | 0.92 | 0.04 | 0.08 | 0.08 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | relational | 1 | 25 | yes | 0.28 | 0.28 | 0.0 | 0.04 | 0.04 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | factual | 1 | 25 | yes | 0.96 | 0.84 | -0.12 | 0.04 | 0.04 | 0.0 |
+| cause-chain-reversal | sonnet-v0.10.0 | standard | factual | 1 | 25 | yes | 0.48 | 0.36 | -0.12 | 0.04 | 0.04 | 0.0 |
 | cause-chain-reversal | sonnet | skim | factual | 1 | 11 | yes | 0.2727 | 0.2727 | 0.0 | 0.0909 | 0.0909 | 0.0 |
 | cause-chain-reversal | sonnet | skim | factual | 2 | 11 | yes | 0.6364 | 0.6364 | 0.0 | 0.1818 | 0.1818 | 0.0 |
 | cause-chain-reversal | sonnet | skim | relational | 1 | - | no (r3:status=partial) | - | - | - | - | - | - |
@@ -100,6 +116,14 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | migration-tristate | haiku | deep | relational | 1 | 20 | yes | 1.0 | 1.0 | 0.0 | 0.05 | 0.05 | 0.0 |
 | migration-tristate | haiku | deep | factual | 1 | 20 | yes | 0.2 | 0.2 | 0.0 | 0.05 | 0.05 | 0.0 |
 | migration-tristate | haiku | deep | factual | 1 | 20 | yes | 0.8 | 0.8 | 0.0 | 0.05 | 0.05 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.3333 | 0.3333 | 0.0 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 2 | 24 | yes | 0.4583 | 0.4583 | 0.0 | 0.0833 | 0.0833 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.5417 | 0.5417 | 0.0 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.5833 | 0.5833 | 0.0 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.6667 | 0.7083 | 0.0416 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | relational | 1 | 24 | yes | 1.0 | 1.0 | 0.0 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.1667 | 0.2083 | 0.0416 | 0.0417 | 0.0417 | 0.0 |
+| migration-tristate | sonnet-v0.10.0 | standard | factual | 1 | 24 | yes | 0.7917 | 0.7917 | 0.0 | 0.0417 | 0.0417 | 0.0 |
 | migration-tristate | sonnet | skim | factual | 1 | 4 | yes | 0.25 | 0.5 | 0.25 | 0.25 | 0.25 | 0.0 |
 | migration-tristate | sonnet | skim | factual | 2 | - | no (f8:status=omitted,unaligned_in_rendering,f9:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
 | migration-tristate | sonnet | skim | factual | 1 | - | no (f10:status=partial) | - | - | - | - | - | - |
@@ -124,6 +148,38 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | migration-tristate | sonnet | deep | relational | 1 | 24 | yes | 1.0 | 0.9583 | -0.0417 | 0.0417 | 0.0417 | 0.0 |
 | migration-tristate | sonnet | deep | factual | 1 | 24 | yes | 0.1667 | 0.2917 | 0.125 | 0.0417 | 0.0417 | 0.0 |
 | migration-tristate | sonnet | deep | factual | 1 | 24 | yes | 0.7917 | 0.7917 | 0.0 | 0.0417 | 0.0417 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.05 | 0.05 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.3 | 0.3 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.95 | 0.95 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.35 | 0.35 | 0.0 | 0.3 | 0.3 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.65 | 0.7 | 0.05 | 0.1 | 0.1 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.8 | 0.8 | 0.0 | 0.1 | 0.1 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.9 | 0.9 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0-nolint | standard | relational | 2 | 20 | yes | 0.5 | 0.45 | -0.05 | 0.3 | 0.3 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 1 | 20 | yes | 0.05 | 0.05 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 1 | 20 | yes | 0.3 | 0.3 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | relational | 1 | 20 | yes | 0.95 | 0.95 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 2 | 20 | yes | 0.35 | 0.35 | 0.0 | 0.3 | 0.3 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 2 | 20 | yes | 0.65 | 0.65 | 0.0 | 0.1 | 0.1 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 2 | 20 | yes | 0.8 | 0.8 | 0.0 | 0.1 | 0.1 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | factual | 1 | 20 | yes | 0.9 | 0.9 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | opus-v0.10.0 | standard | relational | 2 | 20 | yes | 0.5 | 0.5 | 0.0 | 0.3 | 0.35 | 0.05 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.05 | 0.05 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.3 | 0.3 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.95 | 0.95 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.35 | 0.35 | 0.0 | 0.3 | 0.3 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.65 | 0.65 | 0.0 | 0.1 | 0.1 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.8 | 0.85 | 0.05 | 0.1 | 0.15 | 0.05 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.9 | 0.9 | 0.0 | 0.05 | 0.05 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0-nolint | standard | relational | 2 | 20 | yes | 0.5 | 0.45 | -0.05 | 0.3 | 0.35 | 0.05 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 0.0526 | 0.0526 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 0.3158 | 0.3158 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | relational | 1 | 19 | yes | 0.9474 | 0.9474 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 2 | 19 | yes | 0.3684 | 0.3684 | 0.0 | 0.3158 | 0.3158 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 2 | 19 | yes | 0.6842 | 0.6842 | 0.0 | 0.1053 | 0.1053 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 2 | 19 | yes | 0.8421 | 0.8421 | 0.0 | 0.1053 | 0.1053 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 0.8947 | 0.8947 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| near-identical-numbers | sonnet-v0.10.0 | standard | relational | 2 | 19 | yes | 0.5263 | 0.4737 | -0.0526 | 0.3158 | 0.2632 | -0.0526 |
 | near-identical-numbers | sonnet | skim | factual | 1 | 4 | yes | 0.25 | 0.25 | 0.0 | 0.25 | 0.25 | 0.0 |
 | near-identical-numbers | sonnet | skim | factual | 1 | 4 | yes | 0.5 | 0.5 | 0.0 | 0.25 | 0.25 | 0.0 |
 | near-identical-numbers | sonnet | skim | relational | 1 | 4 | yes | 1.0 | 1.0 | 0.0 | 0.25 | 0.25 | 0.0 |
@@ -148,6 +204,14 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | near-identical-numbers | sonnet | deep | factual | 2 | - | no (f13:unaligned_in_rendering) | - | - | - | - | - | - |
 | near-identical-numbers | sonnet | deep | factual | 1 | 19 | yes | 0.8947 | 0.8947 | 0.0 | 0.0526 | 0.0526 | 0.0 |
 | near-identical-numbers | sonnet | deep | relational | 2 | 19 | yes | 0.5263 | 0.4211 | -0.1052 | 0.3158 | 0.2632 | -0.0526 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | factual | 1 | 20 | yes | 0.1 | 0.05 | -0.05 | 0.05 | 0.05 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | factual | 1 | 20 | yes | 0.15 | 0.1 | -0.05 | 0.05 | 0.05 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | factual | 2 | 20 | yes | 0.7 | 0.7 | 0.0 | 0.15 | 0.1 | -0.05 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | relational | 1 | 20 | yes | 0.65 | 0.6 | -0.05 | 0.05 | 0.05 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | factual | 2 | 20 | yes | 0.85 | 0.85 | 0.0 | 0.1 | 0.1 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | relational | 1 | 20 | yes | 1.0 | 0.95 | -0.05 | 0.05 | 0.05 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | relational | 1 | 20 | yes | 0.4 | 0.4 | 0.0 | 0.05 | 0.05 | 0.0 |
+| negation-and-true-peers | sonnet-v0.10.0 | standard | relational | 1 | - | no (r4:status=partial) | - | - | - | - | - | - |
 | negation-and-true-peers | sonnet | skim | factual | 1 | - | no (f5:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
 | negation-and-true-peers | sonnet | skim | factual | 1 | - | no (f6:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
 | negation-and-true-peers | sonnet | skim | factual | 2 | - | no (f14:status=omitted,unaligned_in_rendering,f15:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
@@ -172,6 +236,14 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | negation-and-true-peers | sonnet | deep | relational | 1 | - | no (r3:unaligned_in_rendering) | - | - | - | - | - | - |
 | negation-and-true-peers | sonnet | deep | relational | 1 | - | no (r2:unaligned_in_rendering) | - | - | - | - | - | - |
 | negation-and-true-peers | sonnet | deep | relational | 1 | - | no (r4:unaligned_in_rendering) | - | - | - | - | - | - |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 3 | 28 | yes | 0.1429 | 0.1429 | 0.0 | 0.1429 | 0.1429 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 2 | 28 | yes | 0.2143 | 0.2143 | 0.0 | 0.0714 | 0.0714 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | relational | 2 | 28 | yes | 0.5 | 0.5 | 0.0 | 0.0714 | 0.0714 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | relational | 1 | 28 | yes | 0.5714 | 0.5714 | 0.0 | 0.0357 | 0.0357 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 3 | 28 | yes | 0.6786 | 0.6786 | 0.0 | 0.1071 | 0.1071 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 3 | 28 | yes | 0.8214 | 0.8214 | 0.0 | 0.1429 | 0.1429 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 1 | 28 | yes | 0.9643 | 0.9286 | -0.0357 | 0.0357 | 0.0357 | 0.0 |
+| real-benchmark-archaeology | sonnet-v0.10.0 | standard | factual | 1 | 28 | yes | 1.0 | 1.0 | 0.0 | 0.0357 | 0.0357 | 0.0 |
 | real-benchmark-archaeology | sonnet | skim | factual | 3 | - | no (f3:status=partial) | - | - | - | - | - | - |
 | real-benchmark-archaeology | sonnet | skim | factual | 2 | - | no (f6:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
 | real-benchmark-archaeology | sonnet | skim | relational | 2 | - | no (r2:status=partial,f13:status=partial) | - | - | - | - | - | - |
@@ -196,6 +268,38 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | real-benchmark-archaeology | sonnet | deep | factual | 3 | 27 | yes | 0.8148 | 0.8148 | 0.0 | 0.1481 | 0.1481 | 0.0 |
 | real-benchmark-archaeology | sonnet | deep | factual | 1 | 27 | yes | 0.963 | 0.9259 | -0.0371 | 0.037 | 0.037 | 0.0 |
 | real-benchmark-archaeology | sonnet | deep | factual | 1 | 27 | yes | 1.0 | 1.0 | 0.0 | 0.037 | 0.037 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | factual | 3 | 20 | yes | 0.15 | 0.15 | 0.0 | 0.15 | 0.15 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.2 | 0.25 | 0.05 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | relational | 2 | 20 | yes | 0.35 | 0.35 | 0.0 | 0.1 | 0.1 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.55 | 0.55 | 0.0 | 0.1 | 0.1 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.7 | 0.7 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.65 | 0.65 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.95 | 0.95 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | opus-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 1.0 | 1.0 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | factual | 3 | 18 | yes | 0.1667 | 0.2222 | 0.0555 | 0.1667 | 0.1667 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | relational | 1 | 18 | yes | 0.2222 | 0.0556 | -0.1666 | 0.0556 | 0.0556 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | relational | 2 | 18 | yes | 0.3889 | 0.3889 | 0.0 | 0.1111 | 0.1111 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | factual | 2 | 18 | yes | 0.6111 | 0.6111 | 0.0 | 0.1111 | 0.1111 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | factual | 1 | 18 | yes | 0.7778 | 0.7778 | 0.0 | 0.0556 | 0.0556 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | relational | 1 | 18 | yes | 0.7222 | 0.7222 | 0.0 | 0.0556 | 0.0556 | 0.0 |
+| real-hook-discovery | opus-v0.10.0 | standard | factual | 1 | - | no (f14:status=partial) | - | - | - | - | - | - |
+| real-hook-discovery | opus-v0.10.0 | standard | factual | 1 | 18 | yes | 1.0 | 1.0 | 0.0 | 0.0556 | 0.0556 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | factual | 3 | 20 | yes | 0.15 | 0.2 | 0.05 | 0.15 | 0.2 | 0.05 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.2 | 0.15 | -0.05 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | relational | 2 | 20 | yes | 0.35 | 0.35 | 0.0 | 0.1 | 0.1 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | factual | 2 | 20 | yes | 0.55 | 0.55 | 0.0 | 0.1 | 0.1 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.7 | 0.7 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | relational | 1 | 20 | yes | 0.65 | 0.65 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 0.95 | 0.9 | -0.05 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0-nolint | standard | factual | 1 | 20 | yes | 1.0 | 1.0 | 0.0 | 0.05 | 0.05 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | factual | 3 | 19 | yes | 0.1579 | 0.1579 | 0.0 | 0.1579 | 0.1579 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | relational | 1 | 19 | yes | 0.2105 | 0.2105 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | relational | 2 | 19 | yes | 0.3684 | 0.3684 | 0.0 | 0.1053 | 0.1053 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | factual | 2 | 19 | yes | 0.5789 | 0.5789 | 0.0 | 0.1053 | 0.1053 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 0.7368 | 0.7368 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | relational | 1 | 19 | yes | 0.6842 | 0.6842 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 0.9474 | 0.9474 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| real-hook-discovery | sonnet-v0.10.0 | standard | factual | 1 | 19 | yes | 1.0 | 1.0 | 0.0 | 0.0526 | 0.0526 | 0.0 |
 | real-hook-discovery | sonnet | skim | factual | 3 | - | no (f1:status=partial,f2:status=partial) | - | - | - | - | - | - |
 | real-hook-discovery | sonnet | skim | relational | 1 | - | no (r1:status=lost,unaligned_in_rendering) | - | - | - | - | - | - |
 | real-hook-discovery | sonnet | skim | relational | 2 | - | no (r2:status=lost,unaligned_in_rendering) | - | - | - | - | - | - |
@@ -220,6 +324,26 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | real-hook-discovery | sonnet | deep | relational | 1 | 19 | yes | 0.6842 | 0.6842 | 0.0 | 0.0526 | 0.0526 | 0.0 |
 | real-hook-discovery | sonnet | deep | factual | 1 | 19 | yes | 0.9474 | 0.9474 | 0.0 | 0.0526 | 0.0526 | 0.0 |
 | real-hook-discovery | sonnet | deep | factual | 1 | 19 | yes | 1.0 | 1.0 | 0.0 | 0.0526 | 0.0526 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 1 | 22 | yes | 0.0455 | 0.0455 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | relational | 1 | 22 | yes | 0.9545 | 0.9545 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 2 | 22 | yes | 0.1818 | 0.1364 | -0.0454 | 0.1364 | 0.0909 | -0.0455 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 2 | 22 | yes | 0.3636 | 0.3182 | -0.0454 | 0.0909 | 0.1364 | 0.0455 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | relational | 1 | 22 | yes | 0.3636 | 0.3182 | -0.0454 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 1 | 22 | yes | 0.4545 | 0.4545 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 2 | 22 | yes | 0.6364 | 0.6364 | 0.0 | 0.1364 | 0.1364 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | relational | 1 | - | no (r3:status=partial,unaligned_in_source) | - | - | - | - | - | - |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 1 | 22 | yes | 0.2727 | 0.4091 | 0.1364 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0-nolint | standard | factual | 1 | 22 | yes | 0.2273 | 0.1818 | -0.0455 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 1 | 21 | yes | 0.0476 | 0.0476 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | relational | 1 | 21 | yes | 0.9524 | 1.0 | 0.0476 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 2 | 21 | yes | 0.1905 | 0.1905 | 0.0 | 0.1429 | 0.1429 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 2 | 21 | yes | 0.381 | 0.381 | 0.0 | 0.0952 | 0.0952 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | relational | 1 | 21 | yes | 0.381 | 0.381 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 1 | 21 | yes | 0.4286 | 0.4286 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 2 | 21 | yes | 0.619 | 0.5714 | -0.0476 | 0.1429 | 0.0952 | -0.0477 |
+| registrar-hedge | opus-v0.10.0 | standard | relational | 1 | - | no (r3:status=partial,unaligned_in_source) | - | - | - | - | - | - |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 1 | 21 | yes | 0.2857 | 0.2857 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | opus-v0.10.0 | standard | factual | 1 | 21 | yes | 0.2381 | 0.2381 | 0.0 | 0.0476 | 0.0476 | 0.0 |
 | registrar-hedge | opus-v0.4.12 | skim | factual | 1 | 11 | yes | 0.0909 | 0.0909 | 0.0 | 0.0909 | 0.0909 | 0.0 |
 | registrar-hedge | opus-v0.4.12 | skim | relational | 1 | 11 | yes | 0.9091 | 1.0 | 0.0909 | 0.0909 | 0.0909 | 0.0 |
 | registrar-hedge | opus-v0.4.12 | skim | factual | 2 | 11 | yes | 0.3636 | 0.3636 | 0.0 | 0.2727 | 0.2727 | 0.0 |
@@ -280,6 +404,26 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | registrar-hedge | opus-v0.5.0b1 | deep | relational | 1 | - | no (r3:status=partial,unaligned_in_source) | - | - | - | - | - | - |
 | registrar-hedge | opus-v0.5.0b1 | deep | factual | 1 | 22 | yes | 0.2727 | 0.2727 | 0.0 | 0.0455 | 0.0455 | 0.0 |
 | registrar-hedge | opus-v0.5.0b1 | deep | factual | 1 | 22 | yes | 0.2273 | 0.2273 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 1 | 21 | yes | 0.0476 | 0.0476 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | relational | 1 | 21 | yes | 0.9524 | 0.9524 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 2 | 21 | yes | 0.1905 | 0.1905 | 0.0 | 0.1429 | 0.1429 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 2 | 21 | yes | 0.381 | 0.381 | 0.0 | 0.0952 | 0.0952 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | relational | 1 | 21 | yes | 0.381 | 0.381 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 1 | 21 | yes | 0.4286 | 0.4286 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 2 | 21 | yes | 0.619 | 0.619 | 0.0 | 0.1429 | 0.1429 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | relational | 1 | - | no (r3:status=partial,unaligned_in_source) | - | - | - | - | - | - |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 1 | 21 | yes | 0.2857 | 0.2857 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0-nolint | standard | factual | 1 | 21 | yes | 0.2381 | 0.2381 | 0.0 | 0.0476 | 0.0476 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 1 | 22 | yes | 0.0455 | 0.0455 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | relational | 1 | 22 | yes | 0.9545 | 0.9545 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 2 | 22 | yes | 0.1818 | 0.1818 | 0.0 | 0.1364 | 0.1364 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 2 | 22 | yes | 0.3636 | 0.3636 | 0.0 | 0.0909 | 0.0909 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | relational | 1 | 22 | yes | 0.3636 | 0.3636 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 1 | 22 | yes | 0.4545 | 0.4545 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 2 | 22 | yes | 0.6364 | 0.6364 | 0.0 | 0.1364 | 0.1364 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | relational | 1 | - | no (r3:status=partial,unaligned_in_source) | - | - | - | - | - | - |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 1 | 22 | yes | 0.2727 | 0.2727 | 0.0 | 0.0455 | 0.0455 | 0.0 |
+| registrar-hedge | sonnet-v0.10.0 | standard | factual | 1 | 22 | yes | 0.2273 | 0.2273 | 0.0 | 0.0455 | 0.0455 | 0.0 |
 | registrar-hedge | sonnet | skim | factual | 1 | - | no (f1:status=partial) | - | - | - | - | - | - |
 | registrar-hedge | sonnet | skim | relational | 1 | 4 | yes | 1.0 | 1.0 | 0.0 | 0.25 | 0.25 | 0.0 |
 | registrar-hedge | sonnet | skim | factual | 2 | - | no (f2:status=omitted,unaligned_in_rendering,f3:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
@@ -334,6 +478,14 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 | synthetic-scale-verylarge | haiku | deep | factual | 2 | 50 | yes | 0.62 | 0.62 | 0.0 | 0.04 | 0.04 | 0.0 |
 | synthetic-scale-verylarge | haiku | deep | relational | 1 | 50 | yes | 0.96 | 0.92 | -0.04 | 0.02 | 0.02 | 0.0 |
 | synthetic-scale-verylarge | haiku | deep | factual | 1 | 50 | yes | 0.9 | 0.96 | 0.06 | 0.02 | 0.02 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | relational | 1 | 54 | yes | 0.3889 | 0.4074 | 0.0185 | 0.0185 | 0.0185 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | factual | 1 | 54 | yes | 0.0926 | 0.0926 | 0.0 | 0.0185 | 0.0185 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | relational | 2 | 54 | yes | 0.1852 | 0.2037 | 0.0185 | 0.0556 | 0.0556 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | factual | 2 | 54 | yes | 0.2963 | 0.2778 | -0.0185 | 0.0556 | 0.037 | -0.0186 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | relational | 1 | 54 | yes | 0.5741 | 0.5926 | 0.0185 | 0.0185 | 0.0185 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | factual | 2 | 54 | yes | 0.6296 | 0.7037 | 0.0741 | 0.037 | 0.0926 | 0.0556 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | relational | 1 | 54 | yes | 0.963 | 0.963 | 0.0 | 0.0185 | 0.0185 | 0.0 |
+| synthetic-scale-verylarge | sonnet-v0.10.0 | standard | factual | 1 | 54 | yes | 0.9074 | 0.9074 | 0.0 | 0.0185 | 0.0185 | 0.0 |
 | synthetic-scale-verylarge | sonnet | skim | relational | 1 | - | no (r3:status=partial) | - | - | - | - | - | - |
 | synthetic-scale-verylarge | sonnet | skim | factual | 1 | - | no (f5:status=partial) | - | - | - | - | - | - |
 | synthetic-scale-verylarge | sonnet | skim | relational | 2 | - | no (f7:status=omitted,unaligned_in_rendering,f8:status=omitted,unaligned_in_rendering) | - | - | - | - | - | - |
@@ -363,29 +515,29 @@ Measurement only -- see `../FINDABILITY_FINDINGS.md` for full methodology. **Hea
 
 | question type | n | avg delta EAC | avg delta locality-span |
 |---|---|---|---|
-| factual | 147 | 0.0267 | 0.0067 |
-| relational | 62 | -0.0195 | 0.001 |
+| factual | 247 | 0.0159 | 0.0048 |
+| relational | 108 | -0.0152 | 0.0013 |
 
 ## Delta EAC / delta locality-span by granularity level (strict-eligible, unit-rank)
 
 | level | n | avg delta EAC | avg delta locality-span |
 |---|---|---|---|
 | skim | 27 | 0.02 | 0.0 |
-| standard | 79 | 0.0113 | 0.0079 |
+| standard | 225 | 0.002 | 0.004 |
 | deep | 103 | 0.0125 | 0.004 |
 
 ## Delta EAC by support-unit count (single vs. multi-support, strict-eligible, unit-rank)
 
 | support | n | avg delta EAC | avg delta locality-span |
 |---|---|---|---|
-| single | 146 | 0.0138 | 0.0 |
-| multi | 63 | 0.0113 | 0.0165 |
+| single | 234 | 0.0064 | 0.0 |
+| multi | 121 | 0.0064 | 0.0109 |
 
-**Strict eligibility (unit-rank):** 209/354 (case, tier, level, question) combinations were strict-findability-scorable (59.0%). See `results/findability.json` for the per-question `reasons` on every ineligible one, and each rendering's `retained_set.strict.excluded` for why any given unit did not make it into `R`.
+**Strict eligibility (unit-rank):** 355/506 (case, tier, level, question) combinations were strict-findability-scorable (70.2%). See `results/findability.json` for the per-question `reasons` on every ineligible one, and each rendering's `retained_set.strict.excluded` for why any given unit did not make it into `R`.
 
 ## Diagnostic only: token-normalized, case-level-baseline EAC (no longer the headline metric -- see `FINDABILITY_FINDINGS.md` "Failure mode 2")
 
 | question type | n | avg delta EAC (diagnostic, token-based) |
 |---|---|---|
-| factual | 147 | 0.0332 |
-| relational | 62 | -0.0386 |
+| factual | 247 | 0.0236 |
+| relational | 108 | -0.0202 |

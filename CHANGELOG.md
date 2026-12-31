@@ -7,18 +7,27 @@ Release notes for tagged versions. The release workflow publishes the section th
 ### Added
 
 - Benchmark: `hedge_survival.py` measures how many hedges ("likely", "must") on kept claims are still in the outline (#17). It refuses to score until the operator signs off the word list, so there are no results yet.
+- `tests/qualifier_check.py SOURCE OUTLINE` reports a "not", "only", "may" or "unless" that the source has and the outline lost (#17). It compares words and calls no model. It is an aid, not a gate: in a test it found 53 of 152 deleted qualifiers, and a PASS says so. The file is in the repository, not in the Python package.
+- `structured-gist-claims` now fills `modality` and `polarity` from the words of the claim. "Deploys must not run on Friday" is a negative `deontic_hedge`. Before, every record said `assertion` and `affirmative`. The rules and their limits are in `render/README.md`.
 
 ### Changed
 
 - `structured-gist-lint` reports `NO_OUTLINE` and exits 1 when a file has no outline. It used to print PASS for an empty file, plain prose, or a file whose first code block is not an outline.
 - `structured-gist-claims`: the `parent_id` values change once. The number in `node_<depth>_<number>` now counts nodes instead of lines, and the depth follows the outline's own indent. After this change, re-wrapping a line keeps the ID. IDs stored from 0.13.0 or earlier do not match.
 - `structured-gist-claims`: one-word labels ("Observed", "Timing") and the branch names "Needs operator" and "Open questions" no longer come out as claims.
-- Knowledge graphs: a node can have 26 unordered parts, up from 8.
+- Knowledge graphs: a node can have 26 unordered parts, up from 8, and 39 ordered parts, up from 10.
+- Benchmark results are rescored with the current linter and scorers. No model was called and no rendering changed. In the direct-against-graph comparison, the direct composite rises from 0.5620 to 0.5758, because one lettered list is no longer misread; the graph mode still leads with 0.7129 and the recommendation is still "iterate". Five long external outlines have other lint counts (qmsum-09: 201 to 214, qasper-09: 145 to 136). The wording and findability tables now include the v0.10.0 renderings.
 
 ### Fixed
 
-- Linter: `I.`, `V.` and `X.` in a lettered list are read as letters when they follow `H.`, `U.` and `W.`. A list with nine or more letters no longer breaks R6. Recorded benchmark numbers stay as measured and can differ from this linter until the next run.
+- Linter: `I.`, `V.` and `X.` in a lettered list are read as letters when they follow `H.`, `U.` and `W.`. A list with nine or more letters no longer breaks R6.
 - `structured-gist-claims`: a claim that wraps over several lines is no longer cut after the first line.
+- Linter: outlines that it used to skip or misread are now checked. These are outlines with tab indents, Windows line ends or a byte order mark, outlines in a `~~~` block, and roman enumerators from `XI.` to `XXXIX.`. The claims command reads the same lines as the linter.
+- Linter: fenced code inside an outline is a leaf. Its lines are no longer checked as nodes and give no claims.
+- Linter: R12 finds "because" between two apostrophes ("the job's late because it's slow").
+- Fidelity check: a second copy of the claim without its hedge, a hedge that belongs to another node, and "may not" read as "may" no longer pass. A second declared hedge no longer replaces the first.
+- Benchmark scripts: a sweep judges a regenerated outline again, lists new disagreements, keeps recorded results when there are no runs, and refuses a negative `--limit`. An interrupted HotpotQA download resumes correctly, and a gold file must belong to its case.
+- Wording benchmark: a dash that stands alone no longer counts as a word.
 
 ## [0.13.0] — 2026-12-26
 

@@ -69,9 +69,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7379,
-        "extractive_coverage_min2": 0.3485,
-        "extractive_coverage_min3": 0.1303,
+        "extractive_coverage_min1": 0.7355,
+        "extractive_coverage_min2": 0.3517,
+        "extractive_coverage_min3": 0.1315,
         "longest_novel_span_length": 36,
         "non_verbatim_node_count": 58,
         "non_verbatim_nodes": [
@@ -426,36 +426,36 @@
         ],
         "novel_span_count": 78,
         "novel_span_count_ge3": 52,
-        "output_token_count": 660,
+        "output_token_count": 654,
         "representative_novel_spans": [
           {
-            "end": 237,
+            "end": 236,
             "length": 36,
-            "start": 201,
+            "start": 200,
             "text": "bavaria case showing that a where question can mean location or instructions depending on context smartkom progress recap tablet parser and generation done speech synthesis in progress by fey data and rephrasing problem presents preliminary data"
           },
           {
-            "end": 586,
-            "length": 26,
-            "start": 560,
-            "text": "— set aside as idiomatic rather than genuinely construal-illustrating building/museum polysemy building vs institution vs exhibit-holder senses — already present in grad c's existing data overall"
+            "end": 580,
+            "length": 24,
+            "start": 556,
+            "text": "set aside as idiomatic rather than genuinely construal-illustrating building/museum polysemy building vs institution vs exhibit-holder senses already present in grad c's existing data overall"
           },
           {
-            "end": 102,
+            "end": 101,
             "length": 21,
-            "start": 81,
+            "start": 80,
             "text": "classes and infer what a tourism-domain utterance is actually construing draft status group has not yet read the current draft closely"
           },
           {
-            "end": 494,
+            "end": 492,
             "length": 17,
-            "start": 477,
+            "start": 475,
             "text": "judged too complicated to formalize cleanly with no clean prior analysis to build on castle admission-fee case"
           },
           {
-            "end": 124,
+            "end": 123,
             "length": 14,
-            "start": 110,
+            "start": 109,
             "text": "castle addition minor spelling errata found jackendorf interesting comment process any comment on spelling"
           }
         ],
@@ -812,9 +812,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.729,
-        "extractive_coverage_min2": 0.3154,
-        "extractive_coverage_min3": 0.0818,
+        "extractive_coverage_min1": 0.7283,
+        "extractive_coverage_min2": 0.3162,
+        "extractive_coverage_min3": 0.082,
         "longest_novel_span_length": 36,
         "non_verbatim_node_count": 48,
         "non_verbatim_nodes": [
@@ -1109,7 +1109,7 @@
         ],
         "novel_span_count": 51,
         "novel_span_count_ge3": 36,
-        "output_token_count": 428,
+        "output_token_count": 427,
         "representative_novel_spans": [
           {
             "end": 207,
@@ -1199,9 +1199,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7892,
-        "extractive_coverage_min2": 0.3722,
-        "extractive_coverage_min3": 0.1013,
+        "extractive_coverage_min1": 0.7864,
+        "extractive_coverage_min2": 0.3771,
+        "extractive_coverage_min3": 0.1026,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 61,
         "non_verbatim_nodes": [
@@ -1572,38 +1572,38 @@
             "text": "existing Munich data is too simple/command-line with no metaphor, so the new collection aims to elicit richer, less-constrained language while still including some clearly-labeled navigational tasks (implicit \"enter\" vs explicit \"look/photograph\") to keep the resulting corpus labelable, and to compare human-computer vs human-human pragmatics."
           }
         ],
-        "novel_span_count": 112,
-        "novel_span_count_ge3": 67,
-        "output_token_count": 849,
+        "novel_span_count": 111,
+        "novel_span_count_ge3": 64,
+        "output_token_count": 838,
         "representative_novel_spans": [
           {
-            "end": 386,
+            "end": 380,
             "length": 28,
-            "start": 358,
+            "start": 352,
             "text": "as ordered number lists whose layout is hard to follow the group considers writing a small script to generate or edit these tables more easily and flags srini"
           },
           {
-            "end": 219,
+            "end": 214,
             "length": 23,
-            "start": 196,
+            "start": 191,
             "text": "earlier failure the previous day's demo got stuck always returning tango regardless of evidence which the group attributes to hand-tuned not learned probabilities"
           },
           {
-            "end": 425,
+            "end": 419,
             "length": 22,
-            "start": 403,
+            "start": 397,
             "text": "read middle-layer regions plan problem adding more direct links from individual discourse cues would make the network spider-web-ish and hard to hand-edit"
           },
           {
-            "end": 447,
+            "end": 441,
             "length": 20,
-            "start": 427,
+            "start": 421,
             "text": "cues are added proposed fix group observed cues into separate regions discourse cues syntactic info like verb/object/modifiers context each with"
           },
           {
-            "end": 836,
+            "end": 825,
             "length": 20,
-            "start": 816,
+            "start": 805,
             "text": "new collection aims to elicit richer less-constrained language while still including some clearly-labeled navigational tasks implicit enter vs explicit look/photograph"
           }
         ],
@@ -1964,9 +1964,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7831,
-        "extractive_coverage_min2": 0.3744,
-        "extractive_coverage_min3": 0.0951,
+        "extractive_coverage_min1": 0.7801,
+        "extractive_coverage_min2": 0.3795,
+        "extractive_coverage_min3": 0.0964,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 58,
         "non_verbatim_nodes": [
@@ -2319,38 +2319,38 @@
             "text": "existing Munich data is too simple with no metaphor, so the new collection aims to elicit richer, less-constrained language while including some clearly-labeled navigational tasks to keep the resulting corpus labelable, and to compare human-computer vs human-human pragmatics."
           }
         ],
-        "novel_span_count": 88,
-        "novel_span_count_ge3": 53,
-        "output_token_count": 673,
+        "novel_span_count": 87,
+        "novel_span_count_ge3": 50,
+        "output_token_count": 664,
         "representative_novel_spans": [
           {
-            "end": 327,
+            "end": 321,
             "length": 28,
-            "start": 299,
+            "start": 293,
             "text": "including about a possible xml bayes-net format middle-layer regions plan problem adding more direct links from individual discourse cues would make the network spider-web-ish and hard to hand-edit"
           },
           {
-            "end": 347,
+            "end": 341,
             "length": 18,
-            "start": 329,
+            "start": 323,
             "text": "cues are added proposed fix group observed cues into separate regions discourse cues syntactic info context each with"
           },
           {
-            "end": 171,
+            "end": 166,
             "length": 17,
-            "start": 154,
+            "start": 149,
             "text": "earlier failure the previous day's demo got stuck always returning tango regardless of evidence attributed to hand-tuned"
           },
           {
-            "end": 436,
+            "end": 428,
             "length": 14,
-            "start": 422,
+            "start": 414,
             "text": "within some configurable lookback depth which the group agrees to bound for practicality plan-recognition"
           },
           {
-            "end": 660,
+            "end": 651,
             "length": 14,
-            "start": 646,
+            "start": 637,
             "text": "new collection aims to elicit richer less-constrained language while including some clearly-labeled navigational tasks"
           }
         ],
@@ -2406,9 +2406,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7959,
-        "extractive_coverage_min2": 0.3856,
-        "extractive_coverage_min3": 0.0882,
+        "extractive_coverage_min1": 0.7955,
+        "extractive_coverage_min2": 0.3875,
+        "extractive_coverage_min3": 0.0894,
         "longest_novel_span_length": 30,
         "non_verbatim_node_count": 75,
         "non_verbatim_nodes": [
@@ -2865,24 +2865,24 @@
         ],
         "novel_span_count": 120,
         "novel_span_count_ge3": 78,
-        "output_token_count": 975,
+        "output_token_count": 973,
         "representative_novel_spans": [
           {
-            "end": 660,
+            "end": 659,
             "length": 30,
-            "start": 630,
+            "start": 629,
             "text": "with andreas's and thilo's help aiming toward a non-cheating recognizer-based not hand-transcript-based version front-end recognizer tuning plp vs mfcc plp performance is now matching or beating mfcc vtln success applying"
           },
           {
-            "end": 64,
-            "length": 20,
+            "end": 63,
+            "length": 19,
             "start": 44,
-            "text": "who's driving the second piece since time is short automatic segmentation shift current cheat all prior meeting-recognition experiments used hand"
+            "text": "who's driving the second piece since time is short automatic segmentation shift current cheat all prior meeting-recognition experiments used"
           },
           {
-            "end": 738,
+            "end": 737,
             "length": 18,
-            "start": 720,
+            "start": 719,
             "text": "small male-only set allows brute-force experimentation cumulative gains vtln plus earlier front-end fixes bark-to-mel change dc-offset high-pass fix"
           },
           {
@@ -2892,9 +2892,9 @@
             "text": "recognition basis which the group now considers cheating motivation with thilo's automatic segmenter now working"
           },
           {
-            "end": 599,
+            "end": 598,
             "length": 14,
-            "start": 585,
+            "start": 584,
             "text": "one person once speaker identity is anonymized pitch quality note the close-talking mikes give"
           }
         ],
@@ -2943,9 +2943,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6391,
-        "extractive_coverage_min2": 0.1579,
-        "extractive_coverage_min3": 0.0226,
+        "extractive_coverage_min1": 0.6364,
+        "extractive_coverage_min2": 0.1591,
+        "extractive_coverage_min3": 0.0227,
         "longest_novel_span_length": 34,
         "non_verbatim_node_count": 41,
         "non_verbatim_nodes": [
@@ -3198,7 +3198,7 @@
         ],
         "novel_span_count": 11,
         "novel_span_count_ge3": 9,
-        "output_token_count": 133,
+        "output_token_count": 132,
         "representative_novel_spans": [
           {
             "end": 34,
@@ -3219,9 +3219,9 @@
             "text": "interruption sub-study pitch quality note next steps front-end recognizer tuning plp vs mfcc vtln success"
           },
           {
-            "end": 133,
+            "end": 132,
             "length": 14,
-            "start": 119,
+            "start": 118,
             "text": "tandem next steps debugging status feature dimensionality idea word-error optimization idea stephane's concatenation trick"
           },
           {
@@ -3281,9 +3281,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8056,
-        "extractive_coverage_min2": 0.3949,
-        "extractive_coverage_min3": 0.093,
+        "extractive_coverage_min1": 0.8053,
+        "extractive_coverage_min2": 0.3966,
+        "extractive_coverage_min3": 0.0943,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 73,
         "non_verbatim_nodes": [
@@ -3728,7 +3728,7 @@
         ],
         "novel_span_count": 103,
         "novel_span_count_ge3": 67,
-        "output_token_count": 828,
+        "output_token_count": 827,
         "representative_novel_spans": [
           {
             "end": 589,
@@ -3737,10 +3737,10 @@
             "text": "with andreas's and thilo's help aiming toward a non-cheating recognizer-based version front-end recognizer tuning plp vs mfcc plp performance is now matching or beating mfcc vtln success applying"
           },
           {
-            "end": 64,
-            "length": 20,
+            "end": 63,
+            "length": 19,
             "start": 44,
-            "text": "who's driving the second piece since time is short automatic segmentation shift current cheat all prior meeting-recognition experiments used hand"
+            "text": "who's driving the second piece since time is short automatic segmentation shift current cheat all prior meeting-recognition experiments used"
           },
           {
             "end": 555,
@@ -3828,9 +3828,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7627,
-        "extractive_coverage_min2": 0.3733,
-        "extractive_coverage_min3": 0.1284,
+        "extractive_coverage_min1": 0.7602,
+        "extractive_coverage_min2": 0.3771,
+        "extractive_coverage_min3": 0.1297,
         "longest_novel_span_length": 32,
         "non_verbatim_node_count": 63,
         "non_verbatim_nodes": [
@@ -4214,38 +4214,38 @@
           }
         ],
         "novel_span_count": 151,
-        "novel_span_count_ge3": 89,
-        "output_token_count": 1184,
+        "novel_span_count_ge3": 86,
+        "output_token_count": 1172,
         "representative_novel_spans": [
           {
-            "end": 1032,
+            "end": 1022,
             "length": 32,
-            "start": 1000,
+            "start": 990,
             "text": "alone he recalls a decade-old conference where plain fft beat an auditory-inspired front-end in at least one comparison despite the front-end's greater variability acoustic-event qualifier project core idea grad g's qualifying-exam proposal"
           },
           {
-            "end": 187,
+            "end": 186,
             "length": 20,
-            "start": 167,
+            "start": 166,
             "text": "though it's unclear whether a remote/home login without local keystrokes triggers eviction aurora post-submission work lda experiment plugging redesigned clean-speech-trained"
           },
           {
-            "end": 431,
+            "end": 429,
             "length": 19,
-            "start": 412,
+            "start": 410,
             "text": "new setup and separately confirms a 64hz cutoff no longer hurts ti-digits endpoint/vad debate well-matched definition well-matched simply means"
           },
           {
-            "end": 736,
-            "length": 19,
-            "start": 717,
-            "text": "to counteract the very variance-reduction that orthogonalizing klt throws away — echoing an earlier discussion with herve about multi-band"
+            "end": 474,
+            "length": 18,
+            "start": 456,
+            "text": "questions whether it's even a realistic condition to weight heavily since real users rarely pre-record their own car's"
           },
           {
-            "end": 477,
+            "end": 627,
             "length": 18,
-            "start": 459,
-            "text": "questions whether it's even a realistic condition to weight heavily since real users rarely pre-record their own car's"
+            "start": 609,
+            "text": "first- or second-order taylor expansion as another approach worth exploring subspace vs wiener relationship the signal-subspace method is"
           }
         ],
         "status": "scored",
@@ -4643,9 +4643,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7689,
-        "extractive_coverage_min2": 0.3959,
-        "extractive_coverage_min3": 0.1554,
+        "extractive_coverage_min1": 0.7683,
+        "extractive_coverage_min2": 0.397,
+        "extractive_coverage_min3": 0.1558,
         "longest_novel_span_length": 18,
         "non_verbatim_node_count": 59,
         "non_verbatim_nodes": [
@@ -5006,7 +5006,7 @@
         ],
         "novel_span_count": 96,
         "novel_span_count_ge3": 55,
-        "output_token_count": 740,
+        "output_token_count": 738,
         "representative_novel_spans": [
           {
             "end": 84,
@@ -5015,9 +5015,9 @@
             "text": "and delaying everyone else's work p-make vs run-command p-make manages a whole batch of dependent jobs and caps"
           },
           {
-            "end": 522,
+            "end": 520,
             "length": 16,
-            "start": 506,
+            "start": 504,
             "text": "literature meeting-recorder data icsi's own meeting recordings are being run through an untrained switchboard-based large-vocabulary recognizer"
           },
           {
@@ -5027,15 +5027,15 @@
             "text": "jobs you're running in parallel eviction behavior aurora post-submission work lda experiment plugging redesigned clean-speech-trained"
           },
           {
-            "end": 405,
+            "end": 403,
             "length": 15,
-            "start": 390,
+            "start": 388,
             "text": "techniques from researchers in granada and at lucent originally cmu which approximate the nonlinear channel-plus-noise"
           },
           {
-            "end": 339,
+            "end": 337,
             "length": 14,
-            "start": 325,
+            "start": 323,
             "text": "use audio outside them and adding endpoint info will shrink each system's apparent contribution"
           }
         ],
@@ -5096,9 +5096,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7892,
-        "extractive_coverage_min2": 0.3722,
-        "extractive_coverage_min3": 0.1013,
+        "extractive_coverage_min1": 0.7864,
+        "extractive_coverage_min2": 0.3771,
+        "extractive_coverage_min3": 0.1026,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 61,
         "non_verbatim_nodes": [
@@ -5469,38 +5469,38 @@
             "text": "existing Munich data is too simple/command-line with no metaphor, so the new collection aims to elicit richer, less-constrained language while still including some clearly-labeled navigational tasks (implicit \"enter\" vs explicit \"look/photograph\") to keep the resulting corpus labelable, and to compare human-computer vs human-human pragmatics."
           }
         ],
-        "novel_span_count": 112,
-        "novel_span_count_ge3": 67,
-        "output_token_count": 849,
+        "novel_span_count": 111,
+        "novel_span_count_ge3": 64,
+        "output_token_count": 838,
         "representative_novel_spans": [
           {
-            "end": 386,
+            "end": 380,
             "length": 28,
-            "start": 358,
+            "start": 352,
             "text": "as ordered number lists whose layout is hard to follow the group considers writing a small script to generate or edit these tables more easily and flags srini"
           },
           {
-            "end": 219,
+            "end": 214,
             "length": 23,
-            "start": 196,
+            "start": 191,
             "text": "earlier failure the previous day's demo got stuck always returning tango regardless of evidence which the group attributes to hand-tuned not learned probabilities"
           },
           {
-            "end": 425,
+            "end": 419,
             "length": 22,
-            "start": 403,
+            "start": 397,
             "text": "read middle-layer regions plan problem adding more direct links from individual discourse cues would make the network spider-web-ish and hard to hand-edit"
           },
           {
-            "end": 447,
+            "end": 441,
             "length": 20,
-            "start": 427,
+            "start": 421,
             "text": "cues are added proposed fix group observed cues into separate regions discourse cues syntactic info like verb/object/modifiers context each with"
           },
           {
-            "end": 836,
+            "end": 825,
             "length": 20,
-            "start": 816,
+            "start": 805,
             "text": "new collection aims to elicit richer less-constrained language while still including some clearly-labeled navigational tasks implicit enter vs explicit look/photograph"
           }
         ],
@@ -5861,9 +5861,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7831,
-        "extractive_coverage_min2": 0.3744,
-        "extractive_coverage_min3": 0.0951,
+        "extractive_coverage_min1": 0.7801,
+        "extractive_coverage_min2": 0.3795,
+        "extractive_coverage_min3": 0.0964,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 58,
         "non_verbatim_nodes": [
@@ -6216,38 +6216,38 @@
             "text": "existing Munich data is too simple with no metaphor, so the new collection aims to elicit richer, less-constrained language while including some clearly-labeled navigational tasks to keep the resulting corpus labelable, and to compare human-computer vs human-human pragmatics."
           }
         ],
-        "novel_span_count": 88,
-        "novel_span_count_ge3": 53,
-        "output_token_count": 673,
+        "novel_span_count": 87,
+        "novel_span_count_ge3": 50,
+        "output_token_count": 664,
         "representative_novel_spans": [
           {
-            "end": 327,
+            "end": 321,
             "length": 28,
-            "start": 299,
+            "start": 293,
             "text": "including about a possible xml bayes-net format middle-layer regions plan problem adding more direct links from individual discourse cues would make the network spider-web-ish and hard to hand-edit"
           },
           {
-            "end": 347,
+            "end": 341,
             "length": 18,
-            "start": 329,
+            "start": 323,
             "text": "cues are added proposed fix group observed cues into separate regions discourse cues syntactic info context each with"
           },
           {
-            "end": 171,
+            "end": 166,
             "length": 17,
-            "start": 154,
+            "start": 149,
             "text": "earlier failure the previous day's demo got stuck always returning tango regardless of evidence attributed to hand-tuned"
           },
           {
-            "end": 436,
+            "end": 428,
             "length": 14,
-            "start": 422,
+            "start": 414,
             "text": "within some configurable lookback depth which the group agrees to bound for practicality plan-recognition"
           },
           {
-            "end": 660,
+            "end": 651,
             "length": 14,
-            "start": 646,
+            "start": 637,
             "text": "new collection aims to elicit richer less-constrained language while including some clearly-labeled navigational tasks"
           }
         ],
@@ -6318,9 +6318,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7627,
-        "extractive_coverage_min2": 0.3733,
-        "extractive_coverage_min3": 0.1284,
+        "extractive_coverage_min1": 0.7602,
+        "extractive_coverage_min2": 0.3771,
+        "extractive_coverage_min3": 0.1297,
         "longest_novel_span_length": 32,
         "non_verbatim_node_count": 63,
         "non_verbatim_nodes": [
@@ -6704,38 +6704,38 @@
           }
         ],
         "novel_span_count": 151,
-        "novel_span_count_ge3": 89,
-        "output_token_count": 1184,
+        "novel_span_count_ge3": 86,
+        "output_token_count": 1172,
         "representative_novel_spans": [
           {
-            "end": 1032,
+            "end": 1022,
             "length": 32,
-            "start": 1000,
+            "start": 990,
             "text": "alone he recalls a decade-old conference where plain fft beat an auditory-inspired front-end in at least one comparison despite the front-end's greater variability acoustic-event qualifier project core idea grad g's qualifying-exam proposal"
           },
           {
-            "end": 187,
+            "end": 186,
             "length": 20,
-            "start": 167,
+            "start": 166,
             "text": "though it's unclear whether a remote/home login without local keystrokes triggers eviction aurora post-submission work lda experiment plugging redesigned clean-speech-trained"
           },
           {
-            "end": 431,
+            "end": 429,
             "length": 19,
-            "start": 412,
+            "start": 410,
             "text": "new setup and separately confirms a 64hz cutoff no longer hurts ti-digits endpoint/vad debate well-matched definition well-matched simply means"
           },
           {
-            "end": 736,
-            "length": 19,
-            "start": 717,
-            "text": "to counteract the very variance-reduction that orthogonalizing klt throws away — echoing an earlier discussion with herve about multi-band"
+            "end": 474,
+            "length": 18,
+            "start": 456,
+            "text": "questions whether it's even a realistic condition to weight heavily since real users rarely pre-record their own car's"
           },
           {
-            "end": 477,
+            "end": 627,
             "length": 18,
-            "start": 459,
-            "text": "questions whether it's even a realistic condition to weight heavily since real users rarely pre-record their own car's"
+            "start": 609,
+            "text": "first- or second-order taylor expansion as another approach worth exploring subspace vs wiener relationship the signal-subspace method is"
           }
         ],
         "status": "scored",
@@ -7133,9 +7133,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7689,
-        "extractive_coverage_min2": 0.3959,
-        "extractive_coverage_min3": 0.1554,
+        "extractive_coverage_min1": 0.7683,
+        "extractive_coverage_min2": 0.397,
+        "extractive_coverage_min3": 0.1558,
         "longest_novel_span_length": 18,
         "non_verbatim_node_count": 59,
         "non_verbatim_nodes": [
@@ -7496,7 +7496,7 @@
         ],
         "novel_span_count": 96,
         "novel_span_count_ge3": 55,
-        "output_token_count": 740,
+        "output_token_count": 738,
         "representative_novel_spans": [
           {
             "end": 84,
@@ -7505,9 +7505,9 @@
             "text": "and delaying everyone else's work p-make vs run-command p-make manages a whole batch of dependent jobs and caps"
           },
           {
-            "end": 522,
+            "end": 520,
             "length": 16,
-            "start": 506,
+            "start": 504,
             "text": "literature meeting-recorder data icsi's own meeting recordings are being run through an untrained switchboard-based large-vocabulary recognizer"
           },
           {
@@ -7517,15 +7517,15 @@
             "text": "jobs you're running in parallel eviction behavior aurora post-submission work lda experiment plugging redesigned clean-speech-trained"
           },
           {
-            "end": 405,
+            "end": 403,
             "length": 15,
-            "start": 390,
+            "start": 388,
             "text": "techniques from researchers in granada and at lucent originally cmu which approximate the nonlinear channel-plus-noise"
           },
           {
-            "end": 339,
+            "end": 337,
             "length": 14,
-            "start": 325,
+            "start": 323,
             "text": "use audio outside them and adding endpoint info will shrink each system's apparent contribution"
           }
         ],
@@ -7888,10 +7888,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7498,
-        "extractive_coverage_min2": 0.3534,
-        "extractive_coverage_min3": 0.1221,
-        "longest_novel_span_length": 30,
+        "extractive_coverage_min1": 0.7467,
+        "extractive_coverage_min2": 0.3583,
+        "extractive_coverage_min3": 0.1248,
+        "longest_novel_span_length": 29,
         "non_verbatim_node_count": 123,
         "non_verbatim_nodes": [
           {
@@ -8633,39 +8633,39 @@
             "text": "meeting closes with the group's usual end-of-session ritual: everyone reads the digit sequence on the bottom of their forms for the corpus"
           }
         ],
-        "novel_span_count": 320,
-        "novel_span_count_ge3": 204,
-        "output_token_count": 2654,
+        "novel_span_count": 319,
+        "novel_span_count_ge3": 202,
+        "output_token_count": 2621,
         "representative_novel_spans": [
           {
-            "end": 711,
-            "length": 30,
-            "start": 681,
-            "text": "generally since mistaken silence/noise inclusion goes away — though he's skeptical endpoints should replace a shared consistently-applied vad standard signal-subspace approach after a four-week vacation picked up the signal-subspace method"
+            "end": 701,
+            "length": 29,
+            "start": 672,
+            "text": "generally since mistaken silence/noise inclusion goes away though he's skeptical endpoints should replace a shared consistently-applied vad standard signal-subspace approach after a four-week vacation picked up the signal-subspace method"
           },
           {
-            "end": 1186,
+            "end": 1168,
             "length": 24,
-            "start": 1162,
+            "start": 1144,
             "text": "give different outputs without a clear pros/cons picture two-stage enhancement most other aurora submissions run their enhancement twice clean up then clean up again"
           },
           {
-            "end": 997,
+            "end": 981,
             "length": 23,
-            "start": 974,
+            "start": 958,
             "text": "system which should lift hm/mm scores broadly for everyone and even out each team's relative contribution across well-matched/mismatch/high-mismatch what well-matched means defined operationally"
           },
           {
-            "end": 394,
+            "end": 2575,
             "length": 22,
-            "start": 372,
-            "text": "shared network — users should self-limit to roughly ten simultaneous jobs or write custom throttling logic to cap concurrency p-make instead tracks"
+            "start": 2553,
+            "text": "and plans to return the 31st regardless of housing status a room may open may 30th pending a landlord's decision by monday"
           },
           {
-            "end": 2608,
-            "length": 22,
-            "start": 2586,
-            "text": "and plans to return the 31st regardless of housing status a room may open may 30th pending a landlord's decision by monday"
+            "end": 390,
+            "length": 21,
+            "start": 369,
+            "text": "shared network users should self-limit to roughly ten simultaneous jobs or write custom throttling logic to cap concurrency p-make instead tracks"
           }
         ],
         "status": "scored",
@@ -8748,9 +8748,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6606,
-        "extractive_coverage_min2": 0.2172,
-        "extractive_coverage_min3": 0.0271,
+        "extractive_coverage_min1": 0.6591,
+        "extractive_coverage_min2": 0.2273,
+        "extractive_coverage_min3": 0.0273,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 38,
         "non_verbatim_nodes": [
@@ -8983,9 +8983,9 @@
             "text": "psycho-acoustic proxy, not the synthesizer's true formants"
           }
         ],
-        "novel_span_count": 22,
-        "novel_span_count_ge3": 17,
-        "output_token_count": 221,
+        "novel_span_count": 23,
+        "novel_span_count_ge3": 18,
+        "output_token_count": 220,
         "representative_novel_spans": [
           {
             "end": 28,
@@ -8994,15 +8994,15 @@
             "text": "compute-farm update ~12 new sun blade-100s ordered run-command finds fastest free machine machine attributes target os/speed/no-evict self-limit ~10 jobs p-make -j caps concurrency aurora enhancement progress new clean-speech-trained"
           },
           {
-            "end": 170,
-            "length": 21,
+            "end": 169,
+            "length": 20,
             "start": 149,
-            "text": "no significant gain over plain cepstrum discarded-information question irreversible transforms drop information — what got lost proposal feed raw fft spectrum"
+            "text": "no significant gain over plain cepstrum discarded-information question irreversible transforms drop information what got lost proposal feed raw fft spectrum"
           },
           {
-            "end": 190,
+            "end": 189,
             "length": 17,
-            "start": 173,
+            "start": 172,
             "text": "net directly binary speech/silence bit already helped noisy speechdat-car esp italian acoustic-event project qualifier project detect events"
           },
           {
@@ -9240,10 +9240,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7469,
-        "extractive_coverage_min2": 0.3287,
-        "extractive_coverage_min3": 0.0957,
-        "longest_novel_span_length": 30,
+        "extractive_coverage_min1": 0.7451,
+        "extractive_coverage_min2": 0.3326,
+        "extractive_coverage_min3": 0.0963,
+        "longest_novel_span_length": 29,
         "non_verbatim_node_count": 92,
         "non_verbatim_nodes": [
           {
@@ -9799,38 +9799,38 @@
             "text": "meeting closes with the usual end-of-session digit reading for the corpus"
           }
         ],
-        "novel_span_count": 159,
-        "novel_span_count_ge3": 100,
-        "output_token_count": 1296,
+        "novel_span_count": 160,
+        "novel_span_count_ge3": 98,
+        "output_token_count": 1287,
         "representative_novel_spans": [
           {
-            "end": 133,
-            "length": 30,
-            "start": 103,
-            "text": "non-\"no-evict desktop machine's owner returns and starts typing — the job auto-restarts elsewhere costing time parallel-job etiquette run-command doesn't coordinate across jobs so users should self-limit to roughly ten simultaneous"
+            "end": 131,
+            "length": 29,
+            "start": 102,
+            "text": "non-\"no-evict desktop machine's owner returns and starts typing the job auto-restarts elsewhere costing time parallel-job etiquette run-command doesn't coordinate across jobs so users should self-limit to roughly ten simultaneous"
           },
           {
-            "end": 902,
-            "length": 30,
-            "start": 872,
-            "text": "framing any irreversible feature condensation throws information away on purpose to suppress unwanted variability — but it's worth checking whether something useful also got discarded proposal feed the raw fft"
+            "end": 894,
+            "length": 29,
+            "start": 865,
+            "text": "framing any irreversible feature condensation throws information away on purpose to suppress unwanted variability but it's worth checking whether something useful also got discarded proposal feed the raw fft"
           },
           {
-            "end": 167,
+            "end": 165,
             "length": 24,
-            "start": 143,
+            "start": 141,
             "text": "job set and enforces a hard concurrency cap via -j <n> removing the need for manual throttling logic aurora enhancement progress sunil lda redesign"
           },
           {
-            "end": 1230,
+            "end": 1221,
             "length": 23,
-            "start": 1207,
+            "start": 1198,
             "text": "complex-conjugate root pairs are treated like second-order iir sections potentially also yielding bandwidth estimates caveat the tracked peaks are a psycho-acoustic proxy shaped"
           },
           {
-            "end": 1187,
+            "end": 1178,
             "length": 21,
-            "start": 1166,
+            "start": 1157,
             "text": "study perception of formant transitions using synthetic vowel-to-vowel audio comparing a psycho-acoustic spectrum's energy movement to listener test results method finds"
           }
         ],
@@ -10161,10 +10161,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7535,
-        "extractive_coverage_min2": 0.3314,
-        "extractive_coverage_min3": 0.1065,
-        "longest_novel_span_length": 51,
+        "extractive_coverage_min1": 0.7503,
+        "extractive_coverage_min2": 0.3365,
+        "extractive_coverage_min3": 0.1079,
+        "longest_novel_span_length": 29,
         "non_verbatim_node_count": 102,
         "non_verbatim_nodes": [
           {
@@ -10781,37 +10781,37 @@
           }
         ],
         "novel_span_count": 279,
-        "novel_span_count_ge3": 181,
-        "output_token_count": 2357,
+        "novel_span_count_ge3": 182,
+        "output_token_count": 2327,
         "representative_novel_spans": [
           {
-            "end": 958,
-            "length": 51,
-            "start": 907,
-            "text": "automated reliably unlike well-known terms like timit or plp explicit comment-type tagging — voc vocalized noise cough laugh nonvoc e.g door slam gloss pronunciation/spoken-form notes — implemented via an automated filter converting simple bracketed notes e.g laugh into the fuller tagged form since jane judges hand-typing the full tag format directly"
+            "end": 1554,
+            "length": 29,
+            "start": 1525,
+            "text": "point without fully resolving it worries specifically that making bleeping too easy and even fun referencing professor e's own amusement upon hearing a bleeped clip played back will lead"
           },
           {
-            "end": 1574,
-            "length": 31,
-            "start": 1543,
-            "text": "point without fully resolving it worries specifically that making bleeping too easy — and even fun referencing professor e's own amusement upon hearing a bleeped clip played back — will lead"
+            "end": 947,
+            "length": 28,
+            "start": 919,
+            "text": "gloss pronunciation/spoken-form notes implemented via an automated filter converting simple bracketed notes e.g laugh into the fuller tagged form since jane judges hand-typing the full tag format directly"
           },
           {
-            "end": 2157,
+            "end": 2129,
             "length": 24,
-            "start": 2133,
+            "start": 2105,
             "text": "broader than jane initially recalled and confirms phd b/adam's reading over her prior assumption worries that making review too cumbersome could shift legal responsibility"
           },
           {
-            "end": 1449,
-            "length": 23,
-            "start": 1426,
-            "text": "emailed directly for privacy/security reasons — hence the password-gated web approach and interval-only email morgan's initial concern suspects this elaborate mechanism over-serves what"
+            "end": 1432,
+            "length": 22,
+            "start": 1410,
+            "text": "emailed directly for privacy/security reasons hence the password-gated web approach and interval-only email morgan's initial concern suspects this elaborate mechanism over-serves what"
           },
           {
-            "end": 736,
+            "end": 728,
             "length": 19,
-            "start": 717,
+            "start": 709,
             "text": "meeting invite list jane says she also doesn't always get invited the group figures out he's likely absent due"
           }
         ],
@@ -10900,9 +10900,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7019,
-        "extractive_coverage_min2": 0.2356,
-        "extractive_coverage_min3": 0.0433,
+        "extractive_coverage_min1": 0.7005,
+        "extractive_coverage_min2": 0.2367,
+        "extractive_coverage_min3": 0.0435,
         "longest_novel_span_length": 42,
         "non_verbatim_node_count": 26,
         "non_verbatim_nodes": [
@@ -11065,18 +11065,18 @@
         ],
         "novel_span_count": 21,
         "novel_span_count_ge3": 15,
-        "output_token_count": 208,
+        "output_token_count": 207,
         "representative_novel_spans": [
           {
-            "end": 140,
+            "end": 139,
             "length": 42,
-            "start": 98,
+            "start": 97,
             "text": "most non-digit ~11 hours transcribed cleaning pass covers spelling markup numbers/acronyms voc/nonvoc/gloss tags next channelize data tighten segment boundaries spot-check two transcribers nearly identical differing mainly on technical vs colloquial vocabulary channel-based speech detector adam ran per-channel hmm speech/nonspeech detector in new"
           },
           {
-            "end": 161,
+            "end": 160,
             "length": 19,
-            "start": 142,
+            "start": 141,
             "text": "switched to loudness-based not log-domain features normalized loudness within-channel to separate foreground/background speech bleep-editing system design adam's plan password-gated"
           },
           {
@@ -11086,15 +11086,15 @@
             "text": "if batteries are managed digits status paperwork now digitized with scripts for transcriber tools dave gelbart"
           },
           {
-            "end": 89,
-            "length": 12,
+            "end": 88,
+            "length": 11,
             "start": 77,
-            "text": "first user once digits are ready dave absent — signal-processing class conflict"
+            "text": "first user once digits are ready dave absent signal-processing class conflict"
           },
           {
-            "end": 176,
+            "end": 175,
             "length": 8,
-            "start": 168,
+            "start": 167,
             "text": "morgan worried convenience will cause over-bleeping and fragment"
           }
         ],
@@ -11368,10 +11368,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7506,
-        "extractive_coverage_min2": 0.3065,
-        "extractive_coverage_min3": 0.1074,
-        "longest_novel_span_length": 29,
+        "extractive_coverage_min1": 0.7483,
+        "extractive_coverage_min2": 0.3112,
+        "extractive_coverage_min3": 0.1084,
+        "longest_novel_span_length": 26,
         "non_verbatim_node_count": 69,
         "non_verbatim_nodes": [
           {
@@ -11789,32 +11789,26 @@
             "text": "Grad D has nothing specific to report this week; meeting closes with a digits-reading session, having found more unfilled digit forms than expected"
           }
         ],
-        "novel_span_count": 125,
-        "novel_span_count_ge3": 85,
-        "output_token_count": 1155,
+        "novel_span_count": 126,
+        "novel_span_count_ge3": 86,
+        "output_token_count": 1144,
         "representative_novel_spans": [
           {
-            "end": 528,
-            "length": 29,
-            "start": 499,
-            "text": "letters space-separated e.g p z m possibly glossed explicit comment-type tags — voc vocalized e.g cough/laugh nonvoc e.g door slam gloss pronunciation/spoken-form notes — applied via an automated filter"
+            "end": 787,
+            "length": 26,
+            "start": 761,
+            "text": "to exclude chosen to avoid distributing raw transcript text over insecure email morgan's concern worries the elaborate web workflow over-serves a rare case most participants will"
           },
           {
-            "end": 795,
-            "length": 28,
-            "start": 767,
-            "text": "to exclude — chosen to avoid distributing raw transcript text over insecure email morgan's concern worries the elaborate web workflow over-serves a rare case — most participants will"
-          },
-          {
-            "end": 994,
+            "end": 984,
             "length": 23,
-            "start": 971,
+            "start": 961,
             "text": "permitting this review step bleeping happens only at whole-utterance granularity not sub-utterance purely for adam's convenience in editing transcript files bleeps are applied"
           },
           {
-            "end": 1042,
+            "end": 1032,
             "length": 23,
-            "start": 1019,
+            "start": 1009,
             "text": "final compromise first email each participant asking for a simple approval worded to bias toward keeping full data framing full-corpus use as valuable"
           },
           {
@@ -11822,6 +11816,12 @@
             "length": 22,
             "start": 0,
             "text": "session admin session logged as mr-11 correcting an earlier r-9 label no front-end meeting happened that day audio-spike question jane noticed spikes/clicks"
+          },
+          {
+            "end": 678,
+            "length": 20,
+            "start": 658,
+            "text": "recognizer which had been running into memory problems on long unsegmented speech chunks feature changes switched from log-domain loudness features"
           }
         ],
         "status": "scored",
@@ -11833,9 +11833,9 @@
   },
   "qmsum-09": {
     "deep": {
-      "compression_ratio": 0.1935,
+      "compression_ratio": 0.1932,
       "conformance_clean": false,
-      "conformance_violation_count": 201,
+      "conformance_violation_count": 214,
       "conformance_violations": [
         {
           "line": 9,
@@ -11940,6 +11940,36 @@
         {
           "line": 26,
           "message": "text too wordy (23 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 27,
+          "message": "text too wordy (16 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 28,
+          "message": "text too wordy (11 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 29,
+          "message": "text too wordy (19 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 30,
+          "message": "text too wordy (26 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 31,
+          "message": "text too wordy (18 words, max 6)",
+          "rule": "R7"
+        },
+        {
+          "line": 32,
+          "message": "text too wordy (17 words, max 6)",
           "rule": "R7"
         },
         {
@@ -12528,6 +12558,36 @@
           "rule": "R9"
         },
         {
+          "line": 27,
+          "message": "'—' followed by 14 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
+          "line": 28,
+          "message": "'—' followed by 9 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
+          "line": 29,
+          "message": "'—' followed by 17 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
+          "line": 30,
+          "message": "'—' followed by 23 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
+          "line": 31,
+          "message": "'—' followed by 16 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
+          "line": 32,
+          "message": "'—' followed by 15 words (>2) — nest the tail as a child",
+          "rule": "R9"
+        },
+        {
           "line": 35,
           "message": "parenthetical with 8 words (>2) — nest as a child",
           "rule": "R9"
@@ -12841,13 +12901,18 @@
           "line": 164,
           "message": "text contains a subordinate clause ('because', 'since', 'so that') joining independent facts — nest the consequent as a child",
           "rule": "R12"
+        },
+        {
+          "line": 9,
+          "message": "enumerator/arrow must be nested strictly deeper than its attribute parent (both at depth 1)",
+          "rule": "R16"
         }
       ],
       "input_sha256": "d77eb0485ac8697e37691a782597dc56b5c0b32cf87e57bfe42636b5698c956d",
       "is_block_mode": false,
       "output_sha256": "e6034fecba39985d8bbfb7f071a231168717ec843b8b41a3460c0f38138aa066",
-      "output_words": 4100,
-      "reduction_pct": 80.65,
+      "output_words": 4094,
+      "reduction_pct": 80.68,
       "source_words": 21185,
       "status": "scored",
       "wording_fidelity": {
@@ -12865,21 +12930,21 @@
             "verbatim_node_rate": 0.0
           },
           "enumerator": {
-            "total": 97,
+            "total": 103,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           },
           "explanation": {
-            "total": 22,
+            "total": 16,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8099,
-        "extractive_coverage_min2": 0.4197,
-        "extractive_coverage_min3": 0.1772,
-        "longest_novel_span_length": 38,
+        "extractive_coverage_min1": 0.8095,
+        "extractive_coverage_min2": 0.424,
+        "extractive_coverage_min3": 0.179,
+        "longest_novel_span_length": 37,
         "non_verbatim_node_count": 164,
         "non_verbatim_nodes": [
           {
@@ -13034,39 +13099,39 @@
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 26,
-            "text": "xi. Falk — criticizes only 4 hours allotted to scrutinize $87B in spending as inadequate parliamentary oversight"
+            "text": "Falk — criticizes only 4 hours allotted to scrutinize $87B in spending as inadequate parliamentary oversight"
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 27,
-            "text": "xii. Godin — tribute to seniors, students, and essential workers in Portneuf–Jacques-Cartier"
+            "text": "Godin — tribute to seniors, students, and essential workers in Portneuf–Jacques-Cartier"
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 28,
-            "text": "xiii. Gazan — honors Justice 4 Black Lives Winnipeg, condemns police brutality and systemic racism, links Indigenous and Black liberation"
+            "text": "Gazan — honors Justice 4 Black Lives Winnipeg, condemns police brutality and systemic racism, links Indigenous and Black liberation"
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 29,
-            "text": "xiv. DeBellefeuille (BQ) — accuses the PM of \"locking down\" Parliament to avoid accountability, withholding an economic update and refusing a first ministers' meeting on health transfers"
+            "text": "DeBellefeuille (BQ) — accuses the PM of \"locking down\" Parliament to avoid accountability, withholding an economic update and refusing a first ministers' meeting on health transfers"
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 30,
-            "text": "xv. Uppal — thanks Edmonton Mill Woods' multicultural/faith organizations for meal and grocery delivery to seniors, families, and truckers"
+            "text": "Uppal — thanks Edmonton Mill Woods' multicultural/faith organizations for meal and grocery delivery to seniors, families, and truckers"
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 31,
-            "text": "xvi. Fonseca — marks Portugal Day/Portuguese Heritage Month, thanks the ~500,000-strong Luso-Canadian community for resilience during the pandemic"
+            "text": "Fonseca — marks Portugal Day/Portuguese Heritage Month, thanks the ~500,000-strong Luso-Canadian community for resilience during the pandemic"
           },
           {
             "depth": 0,
@@ -13868,37 +13933,37 @@
           }
         ],
         "novel_span_count": 502,
-        "novel_span_count_ge3": 299,
-        "output_token_count": 3934,
+        "novel_span_count_ge3": 295,
+        "output_token_count": 3894,
         "representative_novel_spans": [
           {
-            "end": 3830,
-            "length": 38,
-            "start": 3792,
-            "text": "accuracy/vendor data — which gallant then contrasts with cases reportedly taking 30-90+ days without hajdu reconciling the discrepancy directly asks whether international data could speed determinations hajdu reiterates health canada's own accuracy/safety standards asks whether officials have set"
+            "end": 3790,
+            "length": 37,
+            "start": 3753,
+            "text": "accuracy/vendor data which gallant then contrasts with cases reportedly taking 30-90+ days without hajdu reconciling the discrepancy directly asks whether international data could speed determinations hajdu reiterates health canada's own accuracy/safety standards asks whether officials have set"
           },
           {
-            "end": 2210,
+            "end": 2174,
             "length": 31,
-            "start": 2179,
+            "start": 2143,
             "text": "a consular case andré gauthier before pivoting to economic asks criticizes inflexible program design favoring montreal smes over regional needs joly cites $71m in additional quebec regional funding announced that morning"
           },
           {
-            "end": 2416,
-            "length": 25,
-            "start": 2391,
-            "text": "and provincial-disability-support letters — without directly committing to closing the coverage gap cerb penalty provisions may challenges a proposed reasonableness test bill's proposed s 12.1"
+            "end": 2377,
+            "length": 24,
+            "start": 2353,
+            "text": "and provincial-disability-support letters without directly committing to closing the coverage gap cerb penalty provisions may challenges a proposed reasonableness test bill's proposed s 12.1"
           },
           {
-            "end": 1739,
+            "end": 1703,
             "length": 23,
-            "start": 1716,
+            "start": 1680,
             "text": "were domestically produced double-standard question allison contrasts strict public-health enforcement on ordinary canadians fines for park visits restaurant patio fines wedding restrictions skype"
           },
           {
-            "end": 3642,
+            "end": 3603,
             "length": 22,
-            "start": 3620,
+            "start": 3581,
             "text": "deplored rejected and condemned canada's stated concerns and presses on what conditions would trigger sanctions if incarcerations continue garneau calls for continued"
           }
         ],
@@ -14032,9 +14097,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7956,
-        "extractive_coverage_min2": 0.2845,
-        "extractive_coverage_min3": 0.1077,
+        "extractive_coverage_min1": 0.795,
+        "extractive_coverage_min2": 0.2853,
+        "extractive_coverage_min3": 0.108,
         "longest_novel_span_length": 23,
         "non_verbatim_node_count": 40,
         "non_verbatim_nodes": [
@@ -14281,7 +14346,7 @@
         ],
         "novel_span_count": 32,
         "novel_span_count_ge3": 24,
-        "output_token_count": 362,
+        "output_token_count": 361,
         "representative_novel_spans": [
           {
             "end": 75,
@@ -14290,15 +14355,15 @@
             "text": "ag's audits government cites 38 added staff opposition cites halved performance-audit capacity no yes/no commitment given disability-support bill and cerb flexibility blanchet presses"
           },
           {
-            "end": 206,
+            "end": 205,
             "length": 22,
-            "start": 184,
+            "start": 183,
             "text": "without business bank accounts bragdon ppe shortages and substandard shipments challenged allison government cites domestic retooling of 700+ companies energy-sector edc/bdc/leeff financing"
           },
           {
-            "end": 229,
+            "end": 228,
             "length": 21,
-            "start": 208,
+            "start": 207,
             "text": "flowing after ~77 days cooper quebec-specific asks ste-marie federal covid health transfer ~4% of quebec's estimated cost called inadequate brunelle-duceppe presses"
           },
           {
@@ -14308,9 +14373,9 @@
             "text": "two reports tabled rcmp justification use un women-peace-security plan seven mps present petitions pollinators orcas organ trafficking"
           },
           {
-            "end": 303,
+            "end": 302,
             "length": 14,
-            "start": 289,
+            "start": 288,
             "text": "conducted before rollout leaving pregnant/postpartum women unsupported public-safety/justice items carrie crime victims denied video-conference"
           }
         ],
@@ -14569,9 +14634,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7967,
-        "extractive_coverage_min2": 0.3423,
-        "extractive_coverage_min3": 0.1241,
+        "extractive_coverage_min1": 0.7958,
+        "extractive_coverage_min2": 0.3438,
+        "extractive_coverage_min3": 0.1246,
         "longest_novel_span_length": 37,
         "non_verbatim_node_count": 89,
         "non_verbatim_nodes": [
@@ -15111,37 +15176,37 @@
           }
         ],
         "novel_span_count": 155,
-        "novel_span_count_ge3": 107,
-        "output_token_count": 1338,
+        "novel_span_count_ge3": 106,
+        "output_token_count": 1332,
         "representative_novel_spans": [
           {
-            "end": 1031,
+            "end": 1025,
             "length": 37,
-            "start": 994,
+            "start": 988,
             "text": "$7.5b/11-year commitment for 250,000 more without addressing universality gba+ / maternity-benefit gap sahota presses repeatedly 5+ times on why no gender-based analysis was done before rollout leaving pregnant/postpartum women without ei access qualtrough repeats that women's needs"
           },
           {
-            "end": 425,
+            "end": 419,
             "length": 22,
-            "start": 403,
+            "start": 397,
             "text": "excluded 60% government's offer a same-afternoon bill covering one-time disability payment cerb flexibility four-week to two-week eligibility windows and expanded wage-subsidy eligibility"
           },
           {
-            "end": 505,
+            "end": 499,
             "length": 19,
-            "start": 486,
+            "start": 480,
             "text": "aug 31 $500m arts fund but give no cerb extension date economic transparency demand rayes cpc presses morneau repeatedly"
           },
           {
-            "end": 763,
+            "end": 757,
             "length": 18,
-            "start": 745,
+            "start": 739,
             "text": "ste-marie quebec's ~$3b estimated covid health cost vs ~$115m under 4% federal transfer called grossly inadequate hajdu cites"
           },
           {
-            "end": 859,
+            "end": 853,
             "length": 17,
-            "start": 842,
+            "start": 836,
             "text": "ongoing conversations without addressing the region's specific asks directly social-equity questions disability payment reach may presses whether"
           }
         ],
@@ -15156,7 +15221,7 @@
     "deep": {
       "compression_ratio": 0.4042,
       "conformance_clean": false,
-      "conformance_violation_count": 262,
+      "conformance_violation_count": 263,
       "conformance_violations": [
         {
           "line": 74,
@@ -15899,6 +15964,11 @@
           "rule": "R7"
         },
         {
+          "line": 167,
+          "message": "text too wordy (30 words, max 6)",
+          "rule": "R7"
+        },
+        {
           "line": 168,
           "message": "text too wordy (7 words, max 3)",
           "rule": "R7"
@@ -16472,7 +16542,7 @@
       "input_sha256": "585d415864130e99457ab7b6aab37da0a1d0429ad56cdd5542b822419625ae15",
       "is_block_mode": false,
       "output_sha256": "0d015493108d49332b0e8acde674619c83126b936b16e354de2006d54028e2ad",
-      "output_words": 6966,
+      "output_words": 6965,
       "reduction_pct": 59.58,
       "source_words": 17233,
       "status": "scored",
@@ -16491,20 +16561,20 @@
             "verbatim_node_rate": 0.0
           },
           "enumerator": {
-            "total": 126,
+            "total": 127,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           },
           "explanation": {
-            "total": 16,
+            "total": 15,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8219,
-        "extractive_coverage_min2": 0.4598,
-        "extractive_coverage_min3": 0.254,
+        "extractive_coverage_min1": 0.821,
+        "extractive_coverage_min2": 0.4625,
+        "extractive_coverage_min3": 0.2558,
         "longest_novel_span_length": 33,
         "non_verbatim_node_count": 181,
         "non_verbatim_nodes": [
@@ -17500,9 +17570,9 @@
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 166,
-            "text": "xi. on a final short question repeating the statutory-powers ask, Morneau again points to banks' 50% credit-card-fee cut as evidence of the government's approach working, without committing to compel further reductions"
+            "text": "on a final short question repeating the statutory-powers ask, Morneau again points to banks' 50% credit-card-fee cut as evidence of the government's approach working, without committing to compel further reductions"
           },
           {
             "depth": 0,
@@ -17595,39 +17665,39 @@
             "text": "the chair (having earlier handed proceedings to acting chair Bruce Stanton for portions of the session) closes by thanking all members for consistently wearing headsets throughout — noting no one answered without one, benefiting both fellow members and interpreters — and expresses personal pride in the day's session before adjourning the committee until noon the next day"
           }
         ],
-        "novel_span_count": 833,
-        "novel_span_count_ge3": 467,
-        "output_token_count": 6784,
+        "novel_span_count": 829,
+        "novel_span_count_ge3": 463,
+        "output_token_count": 6744,
         "representative_novel_spans": [
           {
-            "end": 5725,
+            "end": 5697,
             "length": 33,
-            "start": 5692,
+            "start": 5664,
             "text": "question a third time freeland reiterates the cautious collaborative-approach framing without new information asks whether more data-sharing between canadian and us governments on cross-border travelers is planned freeland says she's unsure what's being"
           },
           {
-            "end": 4991,
+            "end": 4966,
             "length": 27,
-            "start": 4964,
+            "start": 4939,
             "text": "without a timeline accountability and transparency items statscan data leak aboultaif cpc cites a prior week's market shock caused by an economic-data leak before markets opened calling"
           },
           {
-            "end": 6241,
+            "end": 6208,
             "length": 23,
-            "start": 6218,
+            "start": 6185,
             "text": "stopped and commits to reviewing recorded footage to confirm brunelle-duceppe insists time was lost regardless and asks that simard be allowed one further"
           },
           {
-            "end": 3316,
+            "end": 3297,
             "length": 22,
-            "start": 3294,
+            "start": 3275,
             "text": "raises a separately troubling development an added catch-limitation/quota subsection quietly inserted into 2021 gulf-region lobster-licence conditions without advisory-member or harvester input creating"
           },
           {
-            "end": 226,
+            "end": 2690,
             "length": 21,
-            "start": 205,
-            "text": "rural communities like her own sidney bc calls for collaborative federal-provincial-territorial action vis cpc — constituents oppose firearms legislation/regulation as undemocratic"
+            "start": 2669,
+            "text": "ppe procurement new seniors payments kusie then sgro kusie opens by criticizing a 3-month delay before any seniors-specific announcement asking why"
           }
         ],
         "status": "scored",
@@ -17795,9 +17865,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7748,
-        "extractive_coverage_min2": 0.2583,
-        "extractive_coverage_min3": 0.0861,
+        "extractive_coverage_min1": 0.7738,
+        "extractive_coverage_min2": 0.2594,
+        "extractive_coverage_min3": 0.0865,
         "longest_novel_span_length": 27,
         "non_verbatim_node_count": 36,
         "non_verbatim_nodes": [
@@ -18020,19 +18090,13 @@
         ],
         "novel_span_count": 42,
         "novel_span_count_ge3": 33,
-        "output_token_count": 453,
+        "output_token_count": 451,
         "representative_novel_spans": [
           {
-            "end": 400,
+            "end": 398,
             "length": 27,
-            "start": 373,
+            "start": 371,
             "text": "the $2,000 cerb figure was set masse presses on border-restriction changes and bank credit-card rates no firm answers given green-recovery inconsistency simard contrasts a $500m edc loan"
-          },
-          {
-            "end": 293,
-            "length": 26,
-            "start": 267,
-            "text": "liquidity yurdiga — large-cap measures just announced indigenous contractors storage capacity bcap eligibility all raised forestry funding parity vs coastal gaslink's $500m edc loan simard tourism"
           },
           {
             "end": 80,
@@ -18041,9 +18105,15 @@
             "text": "same claim trudeau's line help fast now audit/recover fraud later large-employer financing conditions ste-marie presses on tax-haven loopholes still allowing large-employer loan access savard-tremblay pushes"
           },
           {
-            "end": 434,
+            "end": 291,
+            "length": 25,
+            "start": 266,
+            "text": "liquidity yurdiga large-cap measures just announced indigenous contractors storage capacity bcap eligibility all raised forestry funding parity vs coastal gaslink's $500m edc loan simard tourism"
+          },
+          {
+            "end": 432,
             "length": 22,
-            "start": 412,
+            "start": 410,
             "text": "forestry sector o'regan cites past forestry investment without directly addressing the disparity vaccine profit-motive question may asks whether publicly funded vaccine research"
           },
           {
@@ -18793,9 +18863,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.789,
-        "extractive_coverage_min2": 0.3774,
-        "extractive_coverage_min3": 0.1566,
+        "extractive_coverage_min1": 0.788,
+        "extractive_coverage_min2": 0.3791,
+        "extractive_coverage_min3": 0.1574,
         "longest_novel_span_length": 39,
         "non_verbatim_node_count": 112,
         "non_verbatim_nodes": [
@@ -19472,38 +19542,38 @@
             "text": "meeting closes with the chair thanking members for consistent headset use (aiding interpreters) and expressing pride in the session; committee adjourns until noon the next day"
           }
         ],
-        "novel_span_count": 315,
-        "novel_span_count_ge3": 197,
-        "output_token_count": 2573,
+        "novel_span_count": 314,
+        "novel_span_count_ge3": 196,
+        "output_token_count": 2561,
         "representative_novel_spans": [
           {
-            "end": 417,
+            "end": 409,
             "length": 39,
-            "start": 378,
+            "start": 370,
             "text": "the funds separately raises interchange credit-card fees at 2.5-3% nearly 10x europe/australia's hurting merchants asks trudeau to cap them at 0.3% as those regions did trudeau deflects to consumer-support measures generally without addressing the merchant-fee cap savard-tremblay's bq push"
           },
           {
-            "end": 1817,
+            "end": 1806,
             "length": 39,
-            "start": 1778,
+            "start": 1767,
             "text": "ppe access for reopening anand cites front-line-worker prioritization while actively exploring provincial/business ppe access no firm commitment farm labour dalton closing asks how cerb/cesb recipients will learn about agri-food job openings amid labour shortage fears qualtrough cites job-creation efforts"
           },
           {
-            "end": 1599,
+            "end": 1588,
             "length": 24,
-            "start": 1575,
+            "start": 1564,
             "text": "o'regan cites past softwood-lumber and strategic-innovation-fund investment plus recent ceo consultations without directly addressing the funding-parity comparison dairy broadband tourism hydro gourde cpc asks"
           },
           {
-            "end": 1758,
+            "end": 1747,
             "length": 22,
-            "start": 1736,
+            "start": 1725,
             "text": "reopening ppe dalton cites a fitness-club owner whose landlord refuses the rent-assistance program despite steep revenue losses morneau notes rent relief is"
           },
           {
-            "end": 1491,
+            "end": 1480,
             "length": 21,
-            "start": 1470,
+            "start": 1459,
             "text": "permanently losing thermal sagd storage/production capacity if oversupply forces shutdowns o'regan reiterates a worker-focused industry-collaborative approach without new specifics asks whether"
           }
         ],
@@ -19516,9 +19586,9 @@
   },
   "qmsum-11": {
     "deep": {
-      "compression_ratio": 0.4042,
+      "compression_ratio": 0.4041,
       "conformance_clean": false,
-      "conformance_violation_count": 262,
+      "conformance_violation_count": 263,
       "conformance_violations": [
         {
           "line": 74,
@@ -20261,6 +20331,11 @@
           "rule": "R7"
         },
         {
+          "line": 167,
+          "message": "text too wordy (30 words, max 6)",
+          "rule": "R7"
+        },
+        {
           "line": 168,
           "message": "text too wordy (7 words, max 3)",
           "rule": "R7"
@@ -20834,8 +20909,8 @@
       "input_sha256": "585d415864130e99457ab7b6aab37da0a1d0429ad56cdd5542b822419625ae15",
       "is_block_mode": false,
       "output_sha256": "b400317cc0cb1180ddd08d5d03b4c86a9df14afd1af1ccc8d5644931e3ff51cb",
-      "output_words": 6965,
-      "reduction_pct": 59.58,
+      "output_words": 6964,
+      "reduction_pct": 59.59,
       "source_words": 17233,
       "status": "scored",
       "wording_fidelity": {
@@ -20853,20 +20928,20 @@
             "verbatim_node_rate": 0.0
           },
           "enumerator": {
-            "total": 126,
+            "total": 127,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           },
           "explanation": {
-            "total": 16,
+            "total": 15,
             "verbatim": 0,
             "verbatim_node_rate": 0.0
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8221,
-        "extractive_coverage_min2": 0.4598,
-        "extractive_coverage_min3": 0.254,
+        "extractive_coverage_min1": 0.8211,
+        "extractive_coverage_min2": 0.4626,
+        "extractive_coverage_min3": 0.2558,
         "longest_novel_span_length": 33,
         "non_verbatim_node_count": 181,
         "non_verbatim_nodes": [
@@ -21862,9 +21937,9 @@
           },
           {
             "depth": 2,
-            "family": "arrow",
+            "family": "lroman",
             "index": 166,
-            "text": "xi. on a final short question repeating the statutory-powers ask, Morneau again points to banks' 50% credit-card-fee cut as evidence of the government's approach working, without committing to compel further reductions"
+            "text": "on a final short question repeating the statutory-powers ask, Morneau again points to banks' 50% credit-card-fee cut as evidence of the government's approach working, without committing to compel further reductions"
           },
           {
             "depth": 0,
@@ -21957,39 +22032,39 @@
             "text": "the chair (having earlier handed proceedings to acting chair Bruce Stanton for portions of the session) closes by thanking all members for consistently wearing headsets throughout — noting no one answered without one, benefiting both fellow members and interpreters — and expresses personal pride in the day's session before adjourning the committee until noon the next day"
           }
         ],
-        "novel_span_count": 833,
-        "novel_span_count_ge3": 467,
-        "output_token_count": 6783,
+        "novel_span_count": 829,
+        "novel_span_count_ge3": 463,
+        "output_token_count": 6743,
         "representative_novel_spans": [
           {
-            "end": 5724,
+            "end": 5696,
             "length": 33,
-            "start": 5691,
+            "start": 5663,
             "text": "question a third time freeland reiterates the cautious collaborative-approach framing without new information asks whether more data-sharing between canadian and us governments on cross-border travelers is planned freeland says she's unsure what's being"
           },
           {
-            "end": 4990,
+            "end": 4965,
             "length": 27,
-            "start": 4963,
+            "start": 4938,
             "text": "without a timeline accountability and transparency items statscan data leak aboultaif cpc cites a prior week's market shock caused by an economic-data leak before markets opened calling"
           },
           {
-            "end": 6240,
+            "end": 6207,
             "length": 23,
-            "start": 6217,
+            "start": 6184,
             "text": "stopped and commits to reviewing recorded footage to confirm brunelle-duceppe insists time was lost regardless and asks that simard be allowed one further"
           },
           {
-            "end": 3315,
+            "end": 3296,
             "length": 22,
-            "start": 3293,
+            "start": 3274,
             "text": "raises a separately troubling development an added catch-limitation/quota subsection quietly inserted into 2021 gulf-region lobster-licence conditions without advisory-member or harvester input creating"
           },
           {
-            "end": 226,
+            "end": 2689,
             "length": 21,
-            "start": 205,
-            "text": "rural communities like her own sidney bc calls for collaborative federal-provincial-territorial action vis cpc — constituents oppose firearms legislation/regulation as undemocratic"
+            "start": 2668,
+            "text": "ppe procurement new seniors payments kusie then sgro kusie opens by criticizing a 3-month delay before any seniors-specific announcement asking why"
           }
         ],
         "status": "scored",
@@ -22157,9 +22232,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7748,
-        "extractive_coverage_min2": 0.2583,
-        "extractive_coverage_min3": 0.0861,
+        "extractive_coverage_min1": 0.7738,
+        "extractive_coverage_min2": 0.2594,
+        "extractive_coverage_min3": 0.0865,
         "longest_novel_span_length": 27,
         "non_verbatim_node_count": 36,
         "non_verbatim_nodes": [
@@ -22382,19 +22457,13 @@
         ],
         "novel_span_count": 42,
         "novel_span_count_ge3": 33,
-        "output_token_count": 453,
+        "output_token_count": 451,
         "representative_novel_spans": [
           {
-            "end": 400,
+            "end": 398,
             "length": 27,
-            "start": 373,
+            "start": 371,
             "text": "the $2,000 cerb figure was set masse presses on border-restriction changes and bank credit-card rates no firm answers given green-recovery inconsistency simard contrasts a $500m edc loan"
-          },
-          {
-            "end": 293,
-            "length": 26,
-            "start": 267,
-            "text": "liquidity yurdiga — large-cap measures just announced indigenous contractors storage capacity bcap eligibility all raised forestry funding parity vs coastal gaslink's $500m edc loan simard tourism"
           },
           {
             "end": 80,
@@ -22403,9 +22472,15 @@
             "text": "same claim trudeau's line help fast now audit/recover fraud later large-employer financing conditions ste-marie presses on tax-haven loopholes still allowing large-employer loan access savard-tremblay pushes"
           },
           {
-            "end": 434,
+            "end": 291,
+            "length": 25,
+            "start": 266,
+            "text": "liquidity yurdiga large-cap measures just announced indigenous contractors storage capacity bcap eligibility all raised forestry funding parity vs coastal gaslink's $500m edc loan simard tourism"
+          },
+          {
+            "end": 432,
             "length": 22,
-            "start": 412,
+            "start": 410,
             "text": "forestry sector o'regan cites past forestry investment without directly addressing the disparity vaccine profit-motive question may asks whether publicly funded vaccine research"
           },
           {
@@ -23155,9 +23230,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.789,
-        "extractive_coverage_min2": 0.3774,
-        "extractive_coverage_min3": 0.1566,
+        "extractive_coverage_min1": 0.788,
+        "extractive_coverage_min2": 0.3791,
+        "extractive_coverage_min3": 0.1574,
         "longest_novel_span_length": 39,
         "non_verbatim_node_count": 112,
         "non_verbatim_nodes": [
@@ -23834,38 +23909,38 @@
             "text": "meeting closes with the chair thanking members for consistent headset use (aiding interpreters) and expressing pride in the session; committee adjourns until noon the next day"
           }
         ],
-        "novel_span_count": 315,
-        "novel_span_count_ge3": 197,
-        "output_token_count": 2573,
+        "novel_span_count": 314,
+        "novel_span_count_ge3": 196,
+        "output_token_count": 2561,
         "representative_novel_spans": [
           {
-            "end": 417,
+            "end": 409,
             "length": 39,
-            "start": 378,
+            "start": 370,
             "text": "the funds separately raises interchange credit-card fees at 2.5-3% nearly 10x europe/australia's hurting merchants asks trudeau to cap them at 0.3% as those regions did trudeau deflects to consumer-support measures generally without addressing the merchant-fee cap savard-tremblay's bq push"
           },
           {
-            "end": 1817,
+            "end": 1806,
             "length": 39,
-            "start": 1778,
+            "start": 1767,
             "text": "ppe access for reopening anand cites front-line-worker prioritization while actively exploring provincial/business ppe access no firm commitment farm labour dalton closing asks how cerb/cesb recipients will learn about agri-food job openings amid labour shortage fears qualtrough cites job-creation efforts"
           },
           {
-            "end": 1599,
+            "end": 1588,
             "length": 24,
-            "start": 1575,
+            "start": 1564,
             "text": "o'regan cites past softwood-lumber and strategic-innovation-fund investment plus recent ceo consultations without directly addressing the funding-parity comparison dairy broadband tourism hydro gourde cpc asks"
           },
           {
-            "end": 1758,
+            "end": 1747,
             "length": 22,
-            "start": 1736,
+            "start": 1725,
             "text": "reopening ppe dalton cites a fitness-club owner whose landlord refuses the rent-assistance program despite steep revenue losses morneau notes rent relief is"
           },
           {
-            "end": 1491,
+            "end": 1480,
             "length": 21,
-            "start": 1470,
+            "start": 1459,
             "text": "permanently losing thermal sagd storage/production capacity if oversupply forces shutdowns o'regan reiterates a worker-focused industry-collaborative approach without new specifics asks whether"
           }
         ],
@@ -23880,7 +23955,7 @@
     "deep": {
       "compression_ratio": 0.3691,
       "conformance_clean": false,
-      "conformance_violation_count": 208,
+      "conformance_violation_count": 210,
       "conformance_violations": [
         {
           "line": 2,
@@ -24921,6 +24996,16 @@
           "line": 91,
           "message": "text contains a subordinate clause ('because', 'since', 'so that') joining independent facts — nest the consequent as a child",
           "rule": "R12"
+        },
+        {
+          "line": 79,
+          "message": "enumerator/arrow must be nested strictly deeper than its attribute parent (both at depth 1)",
+          "rule": "R16"
+        },
+        {
+          "line": 128,
+          "message": "enumerator/arrow must be nested strictly deeper than its attribute parent (both at depth 1)",
+          "rule": "R16"
         }
       ],
       "input_sha256": "7a19631646bb6c6092a0511b78cdcbafc305c1eb67204402c8e312d77469e8e3",
@@ -24956,10 +25041,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.835,
-        "extractive_coverage_min2": 0.4543,
-        "extractive_coverage_min3": 0.1996,
-        "longest_novel_span_length": 25,
+        "extractive_coverage_min1": 0.833,
+        "extractive_coverage_min2": 0.4598,
+        "extractive_coverage_min3": 0.2021,
+        "longest_novel_span_length": 24,
         "non_verbatim_node_count": 130,
         "non_verbatim_nodes": [
           {
@@ -25743,39 +25828,39 @@
             "text": "item 5: chair proposes, under Standing Order 17.42, that the committee resolve to meet in private for the remainder of the meeting; members agree"
           }
         ],
-        "novel_span_count": 745,
-        "novel_span_count_ge3": 428,
-        "output_token_count": 5490,
+        "novel_span_count": 742,
+        "novel_span_count_ge3": 422,
+        "output_token_count": 5424,
         "representative_novel_spans": [
           {
-            "end": 3828,
-            "length": 25,
-            "start": 3803,
-            "text": "curriculum areas for individual learners — which he has no objection to in principle but stresses the health-and-well-being learning area and mental-health/emotional-well-being content must stay"
-          },
-          {
-            "end": 2607,
+            "end": 2574,
             "length": 24,
-            "start": 2583,
+            "start": 2550,
             "text": "trainees now helps alongside needing both theory and mentored practice plus consistent school-wide behaviour policy gwenllian presses that losing experienced staff while fewer enter"
           },
           {
-            "end": 5248,
+            "end": 3781,
             "length": 24,
-            "start": 5224,
+            "start": 3757,
+            "text": "curriculum areas for individual learners which he has no objection to in principle but stresses the health-and-well-being learning area and mental-health/emotional-well-being content must stay"
+          },
+          {
+            "end": 5183,
+            "length": 24,
+            "start": 5159,
             "text": "themselves have adequate information about their child's educational rights and entitlements which she notes likely varies by school/local authority closing summary contributions johnson stresses"
           },
           {
-            "end": 4344,
-            "length": 22,
-            "start": 4322,
-            "text": "it protects a school's attainment data — carries little disincentive as things stand bowden asks how prevalent the naughty labelling pattern is"
+            "end": 4289,
+            "length": 21,
+            "start": 4268,
+            "text": "it protects a school's attainment data carries little disincentive as things stand bowden asks how prevalent the naughty labelling pattern is"
           },
           {
-            "end": 1899,
+            "end": 2111,
             "length": 19,
-            "start": 1880,
-            "text": "under direct local-authority control but asks about inconsistency beyond prus home/private provision — whether the panel is presenting only"
+            "start": 2092,
+            "text": "working solely with pru/eotas learners but current system-wide demand doesn't allow it davies agrees capacity is central but stresses"
           }
         ],
         "status": "scored",
@@ -25888,9 +25973,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8171,
-        "extractive_coverage_min2": 0.3514,
-        "extractive_coverage_min3": 0.0771,
+        "extractive_coverage_min1": 0.815,
+        "extractive_coverage_min2": 0.3555,
+        "extractive_coverage_min3": 0.078,
         "longest_novel_span_length": 14,
         "non_verbatim_node_count": 37,
         "non_verbatim_nodes": [
@@ -26119,36 +26204,36 @@
         ],
         "novel_span_count": 45,
         "novel_span_count_ge3": 31,
-        "output_token_count": 350,
+        "output_token_count": 346,
         "representative_novel_spans": [
           {
-            "end": 316,
+            "end": 312,
             "length": 14,
-            "start": 302,
+            "start": 298,
             "text": "its needs are essentially unstudied rural learners can face huge travel distances to reach"
           },
           {
-            "end": 259,
+            "end": 255,
             "length": 13,
-            "start": 246,
+            "start": 242,
             "text": "loneliness with links to suicide risk per a recent child-death review and exploitation"
           },
           {
-            "end": 244,
+            "end": 240,
             "length": 10,
-            "start": 234,
+            "start": 230,
             "text": "made statutory both panels agree vulnerable-learner risks exclusion compounds pre-existing"
           },
           {
-            "end": 273,
+            "end": 269,
             "length": 10,
-            "start": 263,
+            "start": 259,
             "text": "undiagnosed needs get mislabelled naughty delaying real support gaps between"
           },
           {
-            "end": 350,
+            "end": 346,
             "length": 10,
-            "start": 340,
+            "start": 336,
             "text": "bolt-on clarify who coordinates post-exclusion support lea parents other services"
           }
         ],
@@ -26672,10 +26757,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8298,
-        "extractive_coverage_min2": 0.4109,
-        "extractive_coverage_min3": 0.1396,
-        "longest_novel_span_length": 26,
+        "extractive_coverage_min1": 0.8281,
+        "extractive_coverage_min2": 0.415,
+        "extractive_coverage_min3": 0.141,
+        "longest_novel_span_length": 25,
         "non_verbatim_node_count": 75,
         "non_verbatim_nodes": [
           {
@@ -27129,38 +27214,38 @@
             "text": "Stone: recognize the link between inequality, ACEs, and the opportunity to intervene before a young person falls \"out of school, and out of anything, and out of sight\""
           }
         ],
-        "novel_span_count": 190,
-        "novel_span_count_ge3": 113,
-        "output_token_count": 1504,
+        "novel_span_count": 186,
+        "novel_span_count_ge3": 111,
+        "output_token_count": 1489,
         "representative_novel_spans": [
           {
-            "end": 1431,
-            "length": 26,
-            "start": 1405,
-            "text": "may serve academic needs while leaving peer-isolation/loneliness risks unaddressed — echoing the men's-research finding that limited peer interaction in youth correlates with later-life difficulty closing recommendations"
+            "end": 1416,
+            "length": 25,
+            "start": 1391,
+            "text": "may serve academic needs while leaving peer-isolation/loneliness risks unaddressed echoing the men's-research finding that limited peer interaction in youth correlates with later-life difficulty closing recommendations"
           },
           {
-            "end": 147,
+            "end": 146,
             "length": 18,
-            "start": 129,
+            "start": 128,
             "text": "now emphasizes learner progression over simply hitting benchmarks and estyn itself has shifted its framing accordingly funding pressures"
           },
           {
-            "end": 378,
+            "end": 374,
             "length": 18,
-            "start": 360,
+            "start": 356,
             "text": "if it doesn't work out commissioning frameworks/approved-provider status exist but must balance safeguarding rigor against discouraging providers from"
           },
           {
-            "end": 569,
+            "end": 563,
             "length": 17,
-            "start": 552,
+            "start": 546,
             "text": "access support varies by health board three cover swansea's region alone each health board is now required"
           },
           {
-            "end": 612,
+            "end": 606,
             "length": 17,
-            "start": 595,
+            "start": 589,
             "text": "toward eotas though panel has no hard evidence rural transport powys learners can face huge travel distances"
           }
         ],
@@ -27221,9 +27306,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8442,
-        "extractive_coverage_min2": 0.4135,
-        "extractive_coverage_min3": 0.1456,
+        "extractive_coverage_min1": 0.8437,
+        "extractive_coverage_min2": 0.4147,
+        "extractive_coverage_min3": 0.146,
         "longest_novel_span_length": 20,
         "non_verbatim_node_count": 116,
         "non_verbatim_nodes": [
@@ -27926,36 +28011,36 @@
         ],
         "novel_span_count": 197,
         "novel_span_count_ge3": 116,
-        "output_token_count": 1463,
+        "output_token_count": 1459,
         "representative_novel_spans": [
           {
-            "end": 1143,
+            "end": 1140,
             "length": 20,
-            "start": 1123,
+            "start": 1120,
             "text": "peer-group isolation to elevated later-life suicide risk tying belongingness to basic human functioning and framing early intervention as prevention labelling"
           },
           {
-            "end": 553,
+            "end": 552,
             "length": 18,
-            "start": 535,
+            "start": 534,
             "text": "before are no longer fitting learner complexity or curriculum needs registration change concerns wlga and adew worry that"
           },
           {
-            "end": 809,
+            "end": 806,
             "length": 17,
-            "start": 792,
+            "start": 789,
             "text": "rural transport wide rural regions like powys north to south require long eotas travel distances even with"
           },
           {
-            "end": 389,
+            "end": 388,
             "length": 15,
-            "start": 374,
+            "start": 373,
             "text": "well though long-term outcomes are unknown reintegration & transition staged reintegration part-time timetables ease learners"
           },
           {
-            "end": 841,
+            "end": 838,
             "length": 14,
-            "start": 827,
+            "start": 824,
             "text": "issue samaritans/mind cymru panel data gaps on causes official exclusion statistics are reductionist e.g"
           }
         ],
@@ -28270,10 +28355,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8239,
-        "extractive_coverage_min2": 0.3792,
-        "extractive_coverage_min3": 0.1093,
-        "longest_novel_span_length": 19,
+        "extractive_coverage_min1": 0.8237,
+        "extractive_coverage_min2": 0.3797,
+        "extractive_coverage_min3": 0.1094,
+        "longest_novel_span_length": 18,
         "non_verbatim_node_count": 75,
         "non_verbatim_nodes": [
           {
@@ -28729,18 +28814,18 @@
         ],
         "novel_span_count": 102,
         "novel_span_count_ge3": 62,
-        "output_token_count": 778,
+        "output_token_count": 777,
         "representative_novel_spans": [
           {
-            "end": 681,
-            "length": 19,
+            "end": 680,
+            "length": 18,
             "start": 662,
-            "text": "provision itself — an area nobody has studied delay entering eotas time spent outside any education setting compounds existing"
+            "text": "provision itself an area nobody has studied delay entering eotas time spent outside any education setting compounds existing"
           },
           {
-            "end": 759,
+            "end": 758,
             "length": 17,
-            "start": 742,
+            "start": 741,
             "text": "shared across services corporate-parenting style parents also need better information about their child's entitlements closing recommendations make"
           },
           {
@@ -31729,9 +31814,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8442,
-        "extractive_coverage_min2": 0.4135,
-        "extractive_coverage_min3": 0.1456,
+        "extractive_coverage_min1": 0.8437,
+        "extractive_coverage_min2": 0.4147,
+        "extractive_coverage_min3": 0.146,
         "longest_novel_span_length": 20,
         "non_verbatim_node_count": 116,
         "non_verbatim_nodes": [
@@ -32434,36 +32519,36 @@
         ],
         "novel_span_count": 197,
         "novel_span_count_ge3": 116,
-        "output_token_count": 1463,
+        "output_token_count": 1459,
         "representative_novel_spans": [
           {
-            "end": 1143,
+            "end": 1140,
             "length": 20,
-            "start": 1123,
+            "start": 1120,
             "text": "peer-group isolation to elevated later-life suicide risk tying belongingness to basic human functioning and framing early intervention as prevention labelling"
           },
           {
-            "end": 553,
+            "end": 552,
             "length": 18,
-            "start": 535,
+            "start": 534,
             "text": "before are no longer fitting learner complexity or curriculum needs registration change concerns wlga and adew worry that"
           },
           {
-            "end": 809,
+            "end": 806,
             "length": 17,
-            "start": 792,
+            "start": 789,
             "text": "rural transport wide rural regions like powys north to south require long eotas travel distances even with"
           },
           {
-            "end": 389,
+            "end": 388,
             "length": 15,
-            "start": 374,
+            "start": 373,
             "text": "well though long-term outcomes are unknown reintegration & transition staged reintegration part-time timetables ease learners"
           },
           {
-            "end": 841,
+            "end": 838,
             "length": 14,
-            "start": 827,
+            "start": 824,
             "text": "issue samaritans/mind cymru panel data gaps on causes official exclusion statistics are reductionist e.g"
           }
         ],
@@ -32778,10 +32863,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8239,
-        "extractive_coverage_min2": 0.3792,
-        "extractive_coverage_min3": 0.1093,
-        "longest_novel_span_length": 19,
+        "extractive_coverage_min1": 0.8237,
+        "extractive_coverage_min2": 0.3797,
+        "extractive_coverage_min3": 0.1094,
+        "longest_novel_span_length": 18,
         "non_verbatim_node_count": 75,
         "non_verbatim_nodes": [
           {
@@ -33237,18 +33322,18 @@
         ],
         "novel_span_count": 102,
         "novel_span_count_ge3": 62,
-        "output_token_count": 778,
+        "output_token_count": 777,
         "representative_novel_spans": [
           {
-            "end": 681,
-            "length": 19,
+            "end": 680,
+            "length": 18,
             "start": 662,
-            "text": "provision itself — an area nobody has studied delay entering eotas time spent outside any education setting compounds existing"
+            "text": "provision itself an area nobody has studied delay entering eotas time spent outside any education setting compounds existing"
           },
           {
-            "end": 759,
+            "end": 758,
             "length": 17,
-            "start": 742,
+            "start": 741,
             "text": "shared across services corporate-parenting style parents also need better information about their child's entitlements closing recommendations make"
           },
           {
@@ -34569,10 +34654,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7063,
-        "extractive_coverage_min2": 0.3442,
-        "extractive_coverage_min3": 0.1127,
-        "longest_novel_span_length": 27,
+        "extractive_coverage_min1": 0.7058,
+        "extractive_coverage_min2": 0.3447,
+        "extractive_coverage_min3": 0.1128,
+        "longest_novel_span_length": 26,
         "non_verbatim_node_count": 89,
         "non_verbatim_nodes": [
           {
@@ -35110,20 +35195,20 @@
             "text": "Industrial Designer and User Interface will do prototype drawing together on the smart board, treated as work for the next meeting/session, with the Project Manager confirming further specific instructions will follow."
           }
         ],
-        "novel_span_count": 165,
+        "novel_span_count": 164,
         "novel_span_count_ge3": 98,
-        "output_token_count": 1287,
+        "output_token_count": 1285,
         "representative_novel_spans": [
           {
-            "end": 1232,
-            "length": 27,
-            "start": 1205,
-            "text": "not kinetic not solar — both ruled out as impractical for a device usually left sitting still indoors chip regular grade by default bumped to advanced if"
+            "end": 1230,
+            "length": 26,
+            "start": 1204,
+            "text": "not kinetic not solar both ruled out as impractical for a device usually left sitting still indoors chip regular grade by default bumped to advanced if"
           },
           {
-            "end": 1045,
+            "end": 1044,
             "length": 24,
-            "start": 1021,
+            "start": 1020,
             "text": "station shape square packet vs rounded is left open referencing an example the team had seen five interchangeable fronts sold as a set of"
           },
           {
@@ -35944,9 +36029,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6888,
-        "extractive_coverage_min2": 0.2832,
-        "extractive_coverage_min3": 0.0885,
+        "extractive_coverage_min1": 0.6879,
+        "extractive_coverage_min2": 0.284,
+        "extractive_coverage_min3": 0.0888,
         "longest_novel_span_length": 30,
         "non_verbatim_node_count": 84,
         "non_verbatim_nodes": [
@@ -36457,36 +36542,36 @@
         ],
         "novel_span_count": 70,
         "novel_span_count_ge3": 49,
-        "output_token_count": 678,
+        "output_token_count": 676,
         "representative_novel_spans": [
           {
-            "end": 326,
+            "end": 325,
             "length": 30,
-            "start": 296,
+            "start": 295,
             "text": "or minimal tiers dvd scope note the product will not support dvd only tv which simplifies the mode-switching question tv-as-display resolution the group settles on routing any menu or output"
           },
           {
-            "end": 566,
-            "length": 29,
-            "start": 537,
-            "text": "dynamo generates charge from motion bicycle-mechanism style kinetic wind-up user manually winds it hand-powered rather than motion-triggered decision — batteries chosen as the simplest option motion-charged power felt unnecessary"
+            "end": 564,
+            "length": 28,
+            "start": 536,
+            "text": "dynamo generates charge from motion bicycle-mechanism style kinetic wind-up user manually winds it hand-powered rather than motion-triggered decision batteries chosen as the simplest option motion-charged power felt unnecessary"
           },
           {
-            "end": 357,
+            "end": 356,
             "length": 23,
-            "start": 334,
+            "start": 333,
             "text": "a simple inexpensive wheel device wheel interaction modes scroll continuous motion moves through a channel or volume range tap a quick tap jumps"
           },
           {
-            "end": 238,
+            "end": 237,
             "length": 19,
-            "start": 219,
+            "start": 218,
             "text": "alone can't show which song or channel is selected without a display many-channel navigation with 200-plus satellite channels reaching"
           },
           {
-            "end": 528,
+            "end": 527,
             "length": 19,
-            "start": 509,
+            "start": 508,
             "text": "cover-based and hard-shell-swap test them with users and check manufacturing cost for each before choosing power source options considered"
           }
         ],
@@ -36524,10 +36609,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6296,
-        "extractive_coverage_min2": 0.1728,
+        "extractive_coverage_min1": 0.625,
+        "extractive_coverage_min2": 0.175,
         "extractive_coverage_min3": 0.0,
-        "longest_novel_span_length": 43,
+        "longest_novel_span_length": 42,
         "non_verbatim_node_count": 30,
         "non_verbatim_nodes": [
           {
@@ -36713,13 +36798,13 @@
         ],
         "novel_span_count": 6,
         "novel_span_count_ge3": 5,
-        "output_token_count": 81,
+        "output_token_count": 80,
         "representative_novel_spans": [
           {
-            "end": 81,
-            "length": 43,
+            "end": 80,
+            "length": 42,
             "start": 38,
-            "text": "dvd scope note tv-as-display resolution wheel interaction modes physical form size and shape two-part construction swappable fruit/veg covers company color conflict battery placement prototype plan power source options considered decision — batteries cost data chip-on-print clarified next steps term clarifications assignments early finish"
+            "text": "dvd scope note tv-as-display resolution wheel interaction modes physical form size and shape two-part construction swappable fruit/veg covers company color conflict battery placement prototype plan power source options considered decision batteries cost data chip-on-print clarified next steps term clarifications assignments early finish"
           },
           {
             "end": 22,
@@ -36790,9 +36875,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7074,
-        "extractive_coverage_min2": 0.3094,
-        "extractive_coverage_min3": 0.1127,
+        "extractive_coverage_min1": 0.7067,
+        "extractive_coverage_min2": 0.3101,
+        "extractive_coverage_min3": 0.113,
         "longest_novel_span_length": 30,
         "non_verbatim_node_count": 61,
         "non_verbatim_nodes": [
@@ -37165,7 +37250,7 @@
         ],
         "novel_span_count": 42,
         "novel_span_count_ge3": 30,
-        "output_token_count": 417,
+        "output_token_count": 416,
         "representative_novel_spans": [
           {
             "end": 203,
@@ -37186,16 +37271,16 @@
             "text": "cover-based and hard-shell-swap test them with users and check cost before choosing power source options considered"
           },
           {
-            "end": 354,
-            "length": 15,
-            "start": 339,
-            "text": "dynamo kinetic wind-up decision — batteries chosen as the simplest option motion-charged power felt unnecessary"
-          },
-          {
             "end": 78,
             "length": 14,
             "start": 64,
             "text": "a modest cost increase market trends trend priorities fashion and fancy look-and-feel technological innovation"
+          },
+          {
+            "end": 160,
+            "length": 14,
+            "start": 146,
+            "text": "screen song or channel selection many-channel navigation settings menu avoids cryptic codes case against"
           }
         ],
         "status": "scored",
@@ -37244,9 +37329,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6899,
-        "extractive_coverage_min2": 0.3018,
-        "extractive_coverage_min3": 0.0801,
+        "extractive_coverage_min1": 0.6893,
+        "extractive_coverage_min2": 0.3025,
+        "extractive_coverage_min3": 0.0802,
         "longest_novel_span_length": 32,
         "non_verbatim_node_count": 59,
         "non_verbatim_nodes": [
@@ -37607,18 +37692,18 @@
         ],
         "novel_span_count": 55,
         "novel_span_count_ge3": 33,
-        "output_token_count": 487,
+        "output_token_count": 486,
         "representative_novel_spans": [
           {
-            "end": 310,
+            "end": 309,
             "length": 32,
-            "start": 278,
+            "start": 277,
             "text": "off-grid at a modest added cost offset by perceived value chip level low-level cheap chips recommended enough for an easy-to-use product and fits the twelve-euro price target market trend research priority ranking"
           },
           {
-            "end": 441,
+            "end": 440,
             "length": 24,
-            "start": 417,
+            "start": 416,
             "text": "small set of simple voice commands e.g channel numbers and power as an optional module rather than a full gesture/voice system next steps assignments"
           },
           {
@@ -38244,9 +38329,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.6899,
-        "extractive_coverage_min2": 0.3018,
-        "extractive_coverage_min3": 0.0801,
+        "extractive_coverage_min1": 0.6893,
+        "extractive_coverage_min2": 0.3025,
+        "extractive_coverage_min3": 0.0802,
         "longest_novel_span_length": 32,
         "non_verbatim_node_count": 59,
         "non_verbatim_nodes": [
@@ -38607,18 +38692,18 @@
         ],
         "novel_span_count": 55,
         "novel_span_count_ge3": 33,
-        "output_token_count": 487,
+        "output_token_count": 486,
         "representative_novel_spans": [
           {
-            "end": 310,
+            "end": 309,
             "length": 32,
-            "start": 278,
+            "start": 277,
             "text": "off-grid at a modest added cost offset by perceived value chip level low-level cheap chips recommended enough for an easy-to-use product and fits the twelve-euro price target market trend research priority ranking"
           },
           {
-            "end": 441,
+            "end": 440,
             "length": 24,
-            "start": 417,
+            "start": 416,
             "text": "small set of simple voice commands e.g channel numbers and power as an optional module rather than a full gesture/voice system next steps assignments"
           },
           {
@@ -39250,9 +39335,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.624,
-        "extractive_coverage_min2": 0.2703,
-        "extractive_coverage_min3": 0.1159,
+        "extractive_coverage_min1": 0.6232,
+        "extractive_coverage_min2": 0.2709,
+        "extractive_coverage_min3": 0.1161,
         "longest_novel_span_length": 26,
         "non_verbatim_node_count": 75,
         "non_verbatim_nodes": [
@@ -39708,8 +39793,8 @@
           }
         ],
         "novel_span_count": 48,
-        "novel_span_count_ge3": 37,
-        "output_token_count": 492,
+        "novel_span_count_ge3": 36,
+        "output_token_count": 491,
         "representative_novel_spans": [
           {
             "end": 100,
@@ -39736,9 +39821,9 @@
             "text": "with an elegant easy-to-use interface modeled on google's simplicity open challenge merging powerful functionality with simplicity remains unsolved acknowledged"
           },
           {
-            "end": 423,
+            "end": 422,
             "length": 16,
-            "start": 407,
+            "start": 406,
             "text": "and low-cost all at once colour debate yellow proposal pm proposes yellow to match the brand"
           }
         ],
@@ -40556,9 +40641,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7037,
-        "extractive_coverage_min2": 0.335,
-        "extractive_coverage_min3": 0.1263,
+        "extractive_coverage_min1": 0.7032,
+        "extractive_coverage_min2": 0.3356,
+        "extractive_coverage_min3": 0.1265,
         "longest_novel_span_length": 28,
         "non_verbatim_node_count": 80,
         "non_verbatim_nodes": [
@@ -41045,7 +41130,7 @@
         ],
         "novel_span_count": 70,
         "novel_span_count_ge3": 42,
-        "output_token_count": 594,
+        "output_token_count": 593,
         "representative_novel_spans": [
           {
             "end": 189,
@@ -41054,27 +41139,27 @@
             "text": "case infrared choice recommended over other signals since nearly every tv set already reads infrared lit buttons glow-in-the-dark buttons on pricier remotes add a fancy touch power-friendly leds"
           },
           {
-            "end": 552,
+            "end": 551,
             "length": 25,
-            "start": 527,
+            "start": 526,
             "text": "bring updated cost and feasibility info next time wrap-up decisions locked drop teletext tv-only target under-40 while staying mindful of older users simple button layout"
           },
           {
-            "end": 380,
+            "end": 379,
             "length": 21,
-            "start": 359,
+            "start": 358,
             "text": "investigate a concrete solution flagging that added components raise cost and complexity design direction simplicity choice drop most advanced/extra functions keep"
           },
           {
-            "end": 411,
+            "end": 410,
             "length": 16,
-            "start": 395,
+            "start": 394,
             "text": "four-direction push button beats a vulnerable stick doubling as volume/channel control ten-digit debate contested ui wants"
           },
           {
-            "end": 246,
+            "end": 245,
             "length": 15,
-            "start": 231,
+            "start": 230,
             "text": "units button usage stats only about 10% of buttons see real use per the survey"
           }
         ],
@@ -41934,9 +42019,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7216,
-        "extractive_coverage_min2": 0.2935,
-        "extractive_coverage_min3": 0.0998,
+        "extractive_coverage_min1": 0.7212,
+        "extractive_coverage_min2": 0.2939,
+        "extractive_coverage_min3": 0.1,
         "longest_novel_span_length": 42,
         "non_verbatim_node_count": 77,
         "non_verbatim_nodes": [
@@ -42405,7 +42490,7 @@
         ],
         "novel_span_count": 68,
         "novel_span_count_ge3": 47,
-        "output_token_count": 661,
+        "output_token_count": 660,
         "representative_novel_spans": [
           {
             "end": 172,
@@ -42426,10 +42511,10 @@
             "text": "tv remote interface design findings competitor review existing remotes look visually monotonous mostly rectangular and black/white with inconsistent button layouts except channel and volume proposed layout a graphical icon/touch interface"
           },
           {
-            "end": 528,
-            "length": 22,
+            "end": 527,
+            "length": 21,
             "start": 506,
-            "text": "touchpad faster than physical buttons resolution no dedicated stylus needed — users could improvise with any pen or pencil final decisions power"
+            "text": "touchpad faster than physical buttons resolution no dedicated stylus needed users could improvise with any pen or pencil final decisions power"
           },
           {
             "end": 491,
@@ -42738,9 +42823,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7398,
-        "extractive_coverage_min2": 0.2916,
-        "extractive_coverage_min3": 0.0988,
+        "extractive_coverage_min1": 0.7391,
+        "extractive_coverage_min2": 0.2923,
+        "extractive_coverage_min3": 0.099,
         "longest_novel_span_length": 25,
         "non_verbatim_node_count": 62,
         "non_verbatim_nodes": [
@@ -43119,7 +43204,7 @@
         ],
         "novel_span_count": 43,
         "novel_span_count_ge3": 33,
-        "output_token_count": 415,
+        "output_token_count": 414,
         "representative_novel_spans": [
           {
             "end": 208,
@@ -43128,10 +43213,10 @@
             "text": "hinge interface design findings competitor review existing remotes look visually monotonous with inconsistent button layouts except channel and volume proposed layout a graphical icon/touch interface"
           },
           {
-            "end": 326,
-            "length": 22,
+            "end": 325,
+            "length": 21,
             "start": 304,
-            "text": "and irritating for frequent channel-switchers resolution no dedicated stylus needed — users could improvise with any pen or pencil final decisions power"
+            "text": "and irritating for frequent channel-switchers resolution no dedicated stylus needed users could improvise with any pen or pencil final decisions power"
           },
           {
             "end": 127,

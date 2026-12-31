@@ -12,10 +12,10 @@
         "wins": 8
       },
       "composite": {
-        "mean": 0.562,
-        "median": 0.5948,
+        "mean": 0.5758,
+        "median": 0.5988,
         "ties": 0,
-        "wins": 2
+        "wins": 3
       },
       "composite_excl_conformance": {
         "mean": 0.6992,
@@ -28,9 +28,9 @@
         "wins": 10
       },
       "robustness": {
-        "mean": 0.2417,
-        "median": 0.1667,
-        "ties": 1,
+        "mean": 0.2878,
+        "median": 0.1833,
+        "ties": 2,
         "wins": 0
       }
     },
@@ -45,7 +45,7 @@
         "mean": 0.7129,
         "median": 0.7117,
         "ties": 0,
-        "wins": 18
+        "wins": 17
       },
       "composite_excl_conformance": {
         "mean": 0.6578,
@@ -60,8 +60,8 @@
       "robustness": {
         "mean": 0.8417,
         "median": 1.0,
-        "ties": 1,
-        "wins": 19
+        "ties": 2,
+        "wins": 18
       }
     },
     "paired_n": 20,
@@ -1201,15 +1201,15 @@
           "value": 0.75
         },
         "robustness": {
-          "conformance": 0.0769,
+          "conformance": 1.0,
           "status": "SCORED",
-          "value": 0.0769,
-          "violations": 12
+          "value": 1.0,
+          "violations": 0
         }
       },
       "composite": {
         "status": "SCORED",
-        "value": 0.497
+        "value": 0.7739
       },
       "composite_excl_conformance": 0.6771,
       "inputs": {

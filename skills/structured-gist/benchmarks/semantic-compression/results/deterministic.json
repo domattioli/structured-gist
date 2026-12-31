@@ -99,11 +99,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/causality-heavy-explain/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/causality-heavy-explain/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/causality-heavy-explain/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/causality-heavy-explain/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -245,11 +245,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/cause-chain-reversal/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/cause-chain-reversal/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/cause-chain-reversal/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/cause-chain-reversal/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -477,11 +477,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/migration-tristate/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/migration-tristate/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/migration-tristate/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/migration-tristate/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -501,11 +501,11 @@
   "near-identical-numbers": {
     "opus-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/opus-v0.10.0/deep.md",
+        "path": "regression/near-identical-numbers/renderings/opus-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/opus-v0.10.0/skim.md",
+        "path": "regression/near-identical-numbers/renderings/opus-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -522,11 +522,11 @@
     },
     "opus-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/opus-v0.10.0-nolint/deep.md",
+        "path": "regression/near-identical-numbers/renderings/opus-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/opus-v0.10.0-nolint/skim.md",
+        "path": "regression/near-identical-numbers/renderings/opus-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -685,11 +685,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/sonnet-v0.10.0/deep.md",
+        "path": "regression/near-identical-numbers/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/sonnet-v0.10.0/skim.md",
+        "path": "regression/near-identical-numbers/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -706,11 +706,11 @@
     },
     "sonnet-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/sonnet-v0.10.0-nolint/deep.md",
+        "path": "regression/near-identical-numbers/renderings/sonnet-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/near-identical-numbers/renderings/sonnet-v0.10.0-nolint/skim.md",
+        "path": "regression/near-identical-numbers/renderings/sonnet-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -794,11 +794,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/negation-and-true-peers/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/negation-and-true-peers/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/negation-and-true-peers/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/negation-and-true-peers/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -880,11 +880,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-benchmark-archaeology/renderings/sonnet-v0.10.0/deep.md",
+        "path": "regression/real-benchmark-archaeology/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-benchmark-archaeology/renderings/sonnet-v0.10.0/skim.md",
+        "path": "regression/real-benchmark-archaeology/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -904,11 +904,11 @@
   "real-hook-discovery": {
     "opus-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/opus-v0.10.0/deep.md",
+        "path": "regression/real-hook-discovery/renderings/opus-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/opus-v0.10.0/skim.md",
+        "path": "regression/real-hook-discovery/renderings/opus-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -925,11 +925,11 @@
     },
     "opus-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/opus-v0.10.0-nolint/deep.md",
+        "path": "regression/real-hook-discovery/renderings/opus-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/opus-v0.10.0-nolint/skim.md",
+        "path": "regression/real-hook-discovery/renderings/opus-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -981,11 +981,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/sonnet-v0.10.0/deep.md",
+        "path": "regression/real-hook-discovery/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/sonnet-v0.10.0/skim.md",
+        "path": "regression/real-hook-discovery/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -1002,11 +1002,11 @@
     },
     "sonnet-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/sonnet-v0.10.0-nolint/deep.md",
+        "path": "regression/real-hook-discovery/renderings/sonnet-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/regression/real-hook-discovery/renderings/sonnet-v0.10.0-nolint/skim.md",
+        "path": "regression/real-hook-discovery/renderings/sonnet-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -1269,11 +1269,11 @@
     },
     "opus-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/opus-v0.10.0/deep.md",
+        "path": "pressure-tests/registrar-hedge/renderings/opus-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/opus-v0.10.0/skim.md",
+        "path": "pressure-tests/registrar-hedge/renderings/opus-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -1290,11 +1290,11 @@
     },
     "opus-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/opus-v0.10.0-nolint/deep.md",
+        "path": "pressure-tests/registrar-hedge/renderings/opus-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/opus-v0.10.0-nolint/skim.md",
+        "path": "pressure-tests/registrar-hedge/renderings/opus-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -1692,11 +1692,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -1713,11 +1713,11 @@
     },
     "sonnet-v0.10.0-nolint": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0-nolint/deep.md",
+        "path": "pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0-nolint/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0-nolint/skim.md",
+        "path": "pressure-tests/registrar-hedge/renderings/sonnet-v0.10.0-nolint/skim.md",
         "status": "missing"
       },
       "standard": {
@@ -2121,11 +2121,11 @@
     },
     "sonnet-v0.10.0": {
       "deep": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/synthetic-scale-verylarge/renderings/sonnet-v0.10.0/deep.md",
+        "path": "pressure-tests/synthetic-scale-verylarge/renderings/sonnet-v0.10.0/deep.md",
         "status": "missing"
       },
       "skim": {
-        "path": "/Users/domattioli/Projects/structured-gist/skills/structured-gist/benchmarks/semantic-compression/pressure-tests/synthetic-scale-verylarge/renderings/sonnet-v0.10.0/skim.md",
+        "path": "pressure-tests/synthetic-scale-verylarge/renderings/sonnet-v0.10.0/skim.md",
         "status": "missing"
       },
       "standard": {

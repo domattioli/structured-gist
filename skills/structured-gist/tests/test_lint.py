@@ -35,6 +35,22 @@ def _lint_all_blocks(path):
     return results
 
 
+class TestApostrophesAreNotQuotes:
+    """R12 exempts a quoted fragment, not the text between two contractions."""
+
+    @pytest.mark.parametrize('text', [
+        "don't ship because it's red",
+        "isn't cached since it's private",
+        "users' tokens expire because admins' do",
+    ])
+    def test_connective_between_apostrophes_is_caught(self, text):
+        assert (2, 'R12') in [v[:2] for v in lint_text(f'- Release\n    I. {text}\n')]
+
+    def test_quoted_fragment_stays_exempt(self):
+        outline = "- Release\n    I. log says 'failed because cold'\n"
+        assert lint_text(outline) == []
+
+
 class TestRealExamples:
     """Test that the real structured-gist examples pass linting."""
 
@@ -599,6 +615,39 @@ class TestNoOutline:
         assert lint_text('- Top\n') == []
 
 
+class TestNewlinesAndByteOrderMark:
+    """CRLF line ends and a byte order mark never change a verdict."""
+
+    _FITS = '- Plan\n    I. Build\n        ↪ ' + 'x' * 54  # last line is exactly 64 wide
+    _TOO_WIDE = _FITS + 'x'
+
+    @staticmethod
+    def _fenced(outline):
+        return f'```text\n{outline}\n```\n\nText after the outline.\n'
+
+    def test_crlf_does_not_count_toward_the_width(self):
+        assert lint_text(self._fenced(self._FITS).replace('\n', '\r\n')) == []
+
+    def test_crlf_on_stdin_matches_the_file_verdict(self, tmp_path):
+        data = self._fenced(self._FITS).replace('\n', '\r\n').encode('utf-8')
+        path = tmp_path / 'outline.md'
+        path.write_bytes(data)
+        script = str(Path(__file__).parent / 'lint_outline.py')
+        from_file = subprocess.run([sys.executable, script, str(path)], capture_output=True)
+        from_stdin = subprocess.run([sys.executable, script], input=data, capture_output=True)
+        assert (from_file.returncode, from_stdin.returncode) == (0, 0), from_stdin.stdout
+
+    def test_byte_order_mark_does_not_hide_the_first_fence(self):
+        text = self._fenced(self._TOO_WIDE)
+        assert [rule for _, rule, _ in lint_text(text)] == ['R11']
+        assert lint_text('\ufeff' + text) == lint_text(text)
+
+    def test_byte_order_mark_does_not_hide_an_advisory(self):
+        text = self._fenced('- Plan\n    I. Build\n        ↪ one, two, three')
+        assert len(lint_advisories(text)) == 1
+        assert lint_advisories('\ufeff' + text) == lint_advisories(text)
+
+
 class TestNormativeBlocks:
     """Test that EVERY fenced block in normative files lints cleanly."""
 
@@ -669,6 +718,39 @@ class TestNormativeBlocks:
             )
 
 
+class TestCodeInsideOutline:
+    """Fenced code inside an outline is a leaf: not linted, and not the end of the outline."""
+
+    _DIR = Path(__file__).parent / 'fixtures'
+
+    def test_code_leaf_is_not_linted(self):
+        assert lint_file(str(self._DIR / 'good_code_leaf.md')) == []
+
+    def test_outline_after_the_code_is_linted(self):
+        rules = {rule for _, rule, _ in lint_file(str(self._DIR / 'bad_code_leaf.md'))}
+        assert rules == {'R1', 'R6'}
+
+    def test_drill_down_quotes_lint_clean(self):
+        """The expected drill-down replies quote their source in a ```` fence."""
+        quoted = [p for p in sorted((self._DIR / 'drilldown').glob('*/expected.md'))
+                  if '````' in p.read_text(encoding='utf-8')]
+        assert quoted
+        for path in quoted:
+            assert lint_file(str(path)) == [], path.parent.name
+
+    def test_code_leaf_that_never_closes_is_still_linted(self):
+        outline = '- Release\n    ↪ run\n    ```sh\n    a. lowercase\n'
+        assert 'R1' in {rule for _, rule, _ in lint_text(outline)}
+
+    def test_tilde_fence_is_block_mode(self):
+        outline = '- Release\n    I. Build\n        ↪ ' + 'x' * 60
+        assert [r for _, r, _ in lint_text(f'~~~text\n{outline}\n~~~\n')] == ['R11']
+
+    def test_advisory_reads_past_the_code(self):
+        outline = '````text\n- Release\n```sh\nmake\n```\n    ↪ one, two, three\n````\n'
+        assert len(lint_advisories(outline)) == 1
+
+
 class TestFidelity:
     """Test the deterministic fidelity check (D5) over declared statements."""
 
@@ -711,6 +793,52 @@ class TestFidelity:
         from fidelity_check import check_fidelity
         fixture = self._FIXTURE_DIR / 'branch_unsupported.md'
         assert len(check_fidelity(str(fixture))) >= 1
+
+    @staticmethod
+    def _check(tmp_path, *rungs, declaration='hedge: may', source_verb='may spike'):
+        """Check an outline that states the hedged claim of hedge_dropped.md."""
+        from fidelity_check import check_fidelity
+        text = (TestFidelity._FIXTURE_DIR / 'hedge_dropped.md').read_text(encoding='utf-8')
+        head = text[:text.index('```text')]
+        head = head.replace('hedge: may', declaration).replace('may spike', source_verb)
+        path = tmp_path / 'case.md'
+        path.write_text(head + '```text\n- Cache warm-up\n    ▸ Observed\n'
+                        + '\n'.join(rungs) + '\n```\n', encoding='utf-8')
+        return check_fidelity(str(path))
+
+    _HEDGED = '        ↪ errors may spike during cache warm-up, correlated with load'
+    _NOT_ATTACHED = ['hedge not attached to claim (in claim text or attached ↪)']
+
+    def test_hedge_in_the_claim_or_its_own_explanation_is_clean(self, tmp_path):
+        assert self._check(tmp_path, self._HEDGED) == []
+        assert self._check(tmp_path, '        i. spike during cache warm-up',
+                           '            ↪ may be correlated with load') == []
+
+    @pytest.mark.parametrize('second_copy', [
+        '        ↪ errors spike during cache warm-up',
+        '        ↪ Spike during cache warm-up',
+    ])
+    def test_second_copy_of_the_claim_needs_its_own_hedge(self, tmp_path, second_copy):
+        assert self._check(tmp_path, self._HEDGED, second_copy) == self._NOT_ATTACHED
+
+    def test_hedge_below_another_child_is_not_attached(self, tmp_path):
+        assert self._check(tmp_path, '        i. spike during cache warm-up',
+                           '            a. correlated with load',
+                           '                ↪ restarts may help') == self._NOT_ATTACHED
+
+    def test_plain_hedge_next_to_a_negated_one_is_clean(self, tmp_path):
+        assert self._check(tmp_path, '        i. errors may spike during cache warm-up',
+                           '            ↪ correlated with load, and may not last') == []
+
+    @pytest.mark.parametrize('negated', ['may not', 'may never'])
+    def test_negated_hedge_violates_unless_the_source_negates_it(self, tmp_path, negated):
+        leaf = f'        ↪ errors {negated} spike during cache warm-up, correlated with load'
+        assert self._check(tmp_path, leaf) == ['hedge is negated in the outline but not in the source']
+        assert self._check(tmp_path, leaf, source_verb=f'{negated} spike') == []
+
+    def test_second_declared_hedge_is_not_dropped_in_silence(self, tmp_path):
+        found = self._check(tmp_path, self._HEDGED, declaration='hedge: likely\nhedge: may')
+        assert found == ['declaration repeats field(s): hedge']
 
     def test_all_fixtures_lint_clean(self):
         fixtures = sorted(self._FIXTURE_DIR.glob('*.md'))
@@ -787,6 +915,41 @@ def _extract_readme_section(readme_text: str, heading: str) -> str:
     return '\n'.join(lines)
 
 
+class TestRomanPastTen:
+    """XI. and later are nodes of their own, not text of the X. node."""
+
+    _ROMANS = ('I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX '
+               'XXI XXIX XXX XXXIX').split()
+
+    def test_every_numeral_parses_as_roman(self):
+        for numeral in self._ROMANS:
+            assert parse_line(f'{numeral}. step')[1:] == ('uroman', 'step')
+            assert parse_line(f'{numeral.lower()}. step')[1:] == ('lroman', 'step')
+
+    def test_letters_and_words_stay_what_they_were(self):
+        assert parse_line('L. item')[1] == parse_line('C. item')[1] == 'ualpha'
+        for text in ('IIII. x', 'VX. x', 'mix. x', '. x'):
+            assert parse_line(text)[1] == 'unknown', text
+
+    def test_long_ordered_list_lints_clean(self, tmp_path):
+        steps = ''.join(f'        {n.lower()}. short step\n' for n in self._ROMANS[:20])
+        assert lint_text(f'```text\n- Runbook\n    ▸ Steps\n{steps}```\n') == []
+
+    @pytest.mark.parametrize('eleventh, rule', [
+        ('xi. one two three four five six seven', 'R7'),
+        ('xi. rerun because it failed', 'R12'),
+        ('XI. wrong case', 'R1'),
+    ])
+    def test_eleventh_step_is_checked_on_its_own_line(self, eleventh, rule):
+        steps = ''.join(f'        {n.lower()}. step\n' for n in self._ROMANS[:10])
+        outline = f'- Runbook\n    ▸ Steps\n{steps}        {eleventh}\n'
+        assert (13, rule) in [v[:2] for v in lint_text(outline)]
+
+    def test_responsive_list(self):
+        items = ''.join(f'  - {n}. step\n' for n in self._ROMANS[:12])
+        assert lint_text(f'- **Runbook**\n{items}') == []
+
+
 class TestReadmeOutlines:
     """
     Lint the README's own live `responsive`-mode outlines directly — not a
@@ -818,6 +981,32 @@ class TestReadmeOutlines:
 def _r17_outline(leaf: str) -> str:
     """One-leaf block outline whose explanation leaf text is `leaf`."""
     return f"```text\n- Topic\n    ▸ Detail\n        ↪ {leaf}\n```\n"
+
+
+class TestTabIndent:
+    """A tab-indented child is a node, not text of its parent."""
+
+    @pytest.mark.parametrize('child, rules', [
+        ('\tI. Build', []),
+        ('\ta. Build', ['R1']),
+        ('\tI. Build\n\t\t\ti. Test', ['R2']),
+        ('\t• Build', ['R1']),
+    ])
+    def test_block_mode(self, child, rules):
+        assert [rule for _, rule, _ in lint_text(f'```text\n- Plan\n{child}\n```\n')] == rules
+
+    def test_tabs_and_spaces_mix(self):
+        outline = '- Plan\n    ▸ Steps\n\t\ti. Build\n    \tii. Ship\n'
+        assert lint_text(outline) == []
+        assert [r for _, r, _ in lint_text(outline.replace('ii. Ship', 'b. Ship'))] == ['R6', 'R6']
+
+    def test_responsive_tab_is_one_rung(self):
+        assert lint_text('- **Plan**\n\t- **Steps**\n\t\t- i. Build\n\t\t- ii. Ship\n') == []
+        assert [r for _, r, _ in lint_text('- **Plan**\n\t- a. Build\n')] == ['R1']
+
+    def test_tab_inside_the_text_is_kept(self):
+        lines, _ = extract_outline_from_text('- Plan\n\tI. a\tb\n')
+        assert lines == ['- Plan', '    I. a\tb']
 
 
 class TestR17Advisory:

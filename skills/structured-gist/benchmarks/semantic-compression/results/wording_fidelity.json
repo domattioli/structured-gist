@@ -619,6 +619,237 @@
         "verbatim_node_rate": 0.2
       }
     },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 5,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "concept": {
+            "total": 3,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.3333
+          },
+          "enumerator": {
+            "total": 7,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "explanation": {
+            "total": 12,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.0833
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9516,
+        "extractive_coverage_min2": 0.8161,
+        "extractive_coverage_min3": 0.7516,
+        "longest_novel_span_length": 8,
+        "non_verbatim_node_count": 25,
+        "non_verbatim_nodes": [
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Change"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "Moved from synchronous processing to a queue-based async model; the reason only makes sense as a chain, not as a list of separate facts."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 3,
+            "text": "Failure chain"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 4,
+            "text": "synchronous handler design"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 5,
+            "text": "On each webhook, the handler called a downstream enrichment API directly and held the HTTP request open until that call returned."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 6,
+            "text": "slow downstream API"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 8,
+            "text": "sender connection held open"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 9,
+            "text": "Because the handler waited synchronously, the sender's HTTP connection stayed open for those same several seconds."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 10,
+            "text": "sender timeouts"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 11,
+            "text": "Under any real load, some calls ran long enough to exceed the sender's timeout, so a meaningful fraction of requests timed out."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 12,
+            "text": "sender retries"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 13,
+            "text": "Senders assume a timed-out request failed and, by design, retry it; each retry was a new synchronous call to the same already-slow endpoint."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 14,
+            "text": "retry feedback loop"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 15,
+            "text": "Retries did not relieve pressure on the downstream API, they added to it, which pushed more calls past the timeout threshold and produced more retries."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 16,
+            "text": "peak-traffic cascade"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 17,
+            "text": "In ordinary traffic the loop stayed small and went unnoticed; at peak it ran hot enough to cascade: downstream queue depth grew faster than it could drain, latency, timeout rates and retry volume climbed, until the receiver spent most of its capacity on retried requests instead of new ones."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 18,
+            "text": "Queue fix"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 19,
+            "text": "Trigger"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 20,
+            "text": "The cascade drove the decision to introduce a message queue in front of the enrichment step."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 21,
+            "text": "Mechanism"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 22,
+            "text": "The receiver acknowledges the sender immediately on receipt and hands the enrichment work to a worker process instead of doing it inline."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 23,
+            "text": "Decoupling"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 24,
+            "text": "The receiver's response time no longer depends on the enrichment API's response time, so the two latencies stopped being coupled to each other."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 25,
+            "text": "Outcome"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 26,
+            "text": "A slow downstream call no longer produces a sender-facing timeout, which means no retry; the retry-storm failure mode that caused the cascades is gone, not just less frequent."
+          }
+        ],
+        "novel_span_count": 22,
+        "novel_span_count_ge3": 8,
+        "output_token_count": 310,
+        "representative_novel_spans": [
+          {
+            "end": 35,
+            "length": 8,
+            "start": 27,
+            "text": "failure chain synchronous handler design on each webhook"
+          },
+          {
+            "end": 117,
+            "length": 8,
+            "start": 109,
+            "text": "timed out sender retries senders assume a timed-out"
+          },
+          {
+            "end": 179,
+            "length": 6,
+            "start": 173,
+            "text": "and went unnoticed at peak it"
+          },
+          {
+            "end": 220,
+            "length": 5,
+            "start": 215,
+            "text": "queue fix trigger the cascade"
+          },
+          {
+            "end": 71,
+            "length": 4,
+            "start": 67,
+            "text": "sender connection held open"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 27,
+        "verbatim_node_count": 2,
+        "verbatim_node_rate": 0.0741
+      }
+    },
     "test_class": "pressure-tests"
   },
   "cause-chain-reversal": {
@@ -1052,9 +1283,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8856,
-        "extractive_coverage_min2": 0.7139,
-        "extractive_coverage_min3": 0.5395,
+        "extractive_coverage_min1": 0.8846,
+        "extractive_coverage_min2": 0.7143,
+        "extractive_coverage_min3": 0.5385,
         "longest_novel_span_length": 9,
         "non_verbatim_node_count": 41,
         "non_verbatim_nodes": [
@@ -1307,18 +1538,18 @@
         ],
         "novel_span_count": 37,
         "novel_span_count_ge3": 17,
-        "output_token_count": 367,
+        "output_token_count": 364,
         "representative_novel_spans": [
           {
-            "end": 210,
+            "end": 209,
             "length": 9,
-            "start": 201,
+            "start": 200,
             "text": "the order-history query slowed from under 100ms to over"
           },
           {
-            "end": 269,
+            "end": 267,
             "length": 9,
-            "start": 260,
+            "start": 258,
             "text": "were downstream symptoms of it stopgap limits symptom reduced"
           },
           {
@@ -1366,10 +1597,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7353,
-        "extractive_coverage_min2": 0.2353,
+        "extractive_coverage_min1": 0.7313,
+        "extractive_coverage_min2": 0.2388,
         "extractive_coverage_min3": 0.0,
-        "longest_novel_span_length": 26,
+        "longest_novel_span_length": 25,
         "non_verbatim_node_count": 21,
         "non_verbatim_nodes": [
           {
@@ -1501,24 +1732,24 @@
         ],
         "novel_span_count": 7,
         "novel_span_count_ge3": 6,
-        "output_token_count": 68,
+        "output_token_count": 67,
         "representative_novel_spans": [
           {
-            "end": 33,
-            "length": 26,
+            "end": 32,
+            "length": 25,
             "start": 7,
-            "text": "payments pool-exhaustion theory assumed traffic exhausted pool raised pool 50\u2192150 errors dropped \u2014 seemed confirmed secondary probe slow order-history query found connections pinned \u2192 pool starved"
+            "text": "payments pool-exhaustion theory assumed traffic exhausted pool raised pool 50\u2192150 errors dropped seemed confirmed secondary probe slow order-history query found connections pinned \u2192 pool starved"
           },
           {
-            "end": 47,
+            "end": 46,
             "length": 7,
-            "start": 40,
+            "start": 39,
             "text": "true cause stopgap limits symptom reduced only"
           },
           {
-            "end": 55,
+            "end": 54,
             "length": 6,
-            "start": 49,
+            "start": 48,
             "text": "recurs index fix index added back"
           },
           {
@@ -1528,9 +1759,9 @@
             "text": "outage onset 14:02 start db"
           },
           {
-            "end": 61,
+            "end": 60,
             "length": 4,
-            "start": 57,
+            "start": 56,
             "text": "pileup fixed postmortem verdict"
           }
         ],
@@ -1565,9 +1796,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8921,
-        "extractive_coverage_min2": 0.7175,
-        "extractive_coverage_min3": 0.5651,
+        "extractive_coverage_min1": 0.8914,
+        "extractive_coverage_min2": 0.7157,
+        "extractive_coverage_min3": 0.5623,
         "longest_novel_span_length": 9,
         "non_verbatim_node_count": 38,
         "non_verbatim_nodes": [
@@ -1802,12 +2033,12 @@
         ],
         "novel_span_count": 33,
         "novel_span_count_ge3": 15,
-        "output_token_count": 315,
+        "output_token_count": 313,
         "representative_novel_spans": [
           {
-            "end": 217,
+            "end": 216,
             "length": 9,
-            "start": 208,
+            "start": 207,
             "text": "were downstream symptoms of it stopgap limits symptom reduced"
           },
           {
@@ -1829,9 +2060,9 @@
             "text": "pool-starving mechanism every slow call"
           },
           {
-            "end": 178,
+            "end": 177,
             "length": 5,
-            "start": 173,
+            "start": 172,
             "text": "reversed chain migration drops index"
           }
         ],
@@ -1839,6 +2070,219 @@
         "total_semantic_nodes": 41,
         "verbatim_node_count": 3,
         "verbatim_node_rate": 0.0732
+      }
+    },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 9,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.4444
+          },
+          "concept": {
+            "total": 5,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.6
+          },
+          "enumerator": {
+            "total": 4,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.5
+          },
+          "explanation": {
+            "total": 13,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9455,
+        "extractive_coverage_min2": 0.7891,
+        "extractive_coverage_min3": 0.6582,
+        "longest_novel_span_length": 6,
+        "non_verbatim_node_count": 22,
+        "non_verbatim_nodes": [
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Onset"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "It started at 14:02; the first signal on-call saw was a wave of database connection errors from the payments service."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "Connection errors were first visible in the logs, so the theory was that traffic had exhausted the connection pool; on-call spent twenty minutes on that assumption."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 6,
+            "text": "Pool size was raised from 50 to 150 at 14:24, and error rates dropped noticeably, which felt like confirmation of pool exhaustion as root cause."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 7,
+            "text": "Residue"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 8,
+            "text": "Error rates were not fully normal, so a slower secondary investigation kept going in parallel."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 9,
+            "text": "Cause chain"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 11,
+            "text": "It shipped two days earlier and silently dropped an index the query depended on."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 12,
+            "text": "slow order-history query"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 13,
+            "text": "Query-level tracing found it taking upward of eight seconds per call instead of under 100 milliseconds."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 14,
+            "text": "connections held open"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 15,
+            "text": "Each slow call held a connection for the full duration, and under load enough were tied up at once to starve everything else."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 17,
+            "text": "This was the symptom on-call had been treating as the root cause; it was downstream of the slow query."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 19,
+            "text": "Culprit"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 20,
+            "text": "The missing index was the root cause, not the connection pool."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 22,
+            "text": "Effect"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 23,
+            "text": "It only bought headroom and reduced how often the symptom surfaced; it did not fix the query, and the slow-query behavior kept recurring under peak load."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 24,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 25,
+            "text": "The size was left at 150 afterward, as there was no reason to revert it."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 26,
+            "text": "Resolution"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 28,
+            "text": "Later that day the missing index was added back, bringing the query under 100 milliseconds and eliminating the connection pileup entirely."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 30,
+            "text": "The team was explicit that the pool increase was never the fix; the index was."
+          }
+        ],
+        "novel_span_count": 30,
+        "novel_span_count_ge3": 7,
+        "output_token_count": 275,
+        "representative_novel_spans": [
+          {
+            "end": 136,
+            "length": 6,
+            "start": 130,
+            "text": "connections held open each slow call"
+          },
+          {
+            "end": 248,
+            "length": 4,
+            "start": 244,
+            "text": "was added back bringing"
+          },
+          {
+            "end": 41,
+            "length": 3,
+            "start": 38,
+            "text": "traffic had exhausted"
+          },
+          {
+            "end": 68,
+            "length": 3,
+            "start": 65,
+            "text": "dropped noticeably which"
+          },
+          {
+            "end": 114,
+            "length": 3,
+            "start": 111,
+            "text": "slow order-history query"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 31,
+        "verbatim_node_count": 9,
+        "verbatim_node_rate": 0.2903
       }
     },
     "test_class": "pressure-tests"
@@ -2156,10 +2600,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8696,
-        "extractive_coverage_min2": 0.2609,
+        "extractive_coverage_min1": 0.8333,
+        "extractive_coverage_min2": 0.3333,
         "extractive_coverage_min3": 0.0,
-        "longest_novel_span_length": 9,
+        "longest_novel_span_length": 7,
         "non_verbatim_node_count": 6,
         "non_verbatim_nodes": [
           {
@@ -2200,26 +2644,26 @@
           }
         ],
         "novel_span_count": 3,
-        "novel_span_count_ge3": 3,
-        "output_token_count": 23,
+        "novel_span_count_ge3": 2,
+        "output_token_count": 18,
         "representative_novel_spans": [
           {
-            "end": 23,
-            "length": 9,
-            "start": 14,
-            "text": "migrating search-service \u2014 attempted then reverted reporting-service \u2014 in-progress"
+            "end": 18,
+            "length": 7,
+            "start": 11,
+            "text": "migrating search-service attempted then reverted reporting-service in-progress"
           },
           {
-            "end": 12,
-            "length": 5,
-            "start": 7,
-            "text": "notifications-service \u2014 scheduled auth-service \u2014"
-          },
-          {
-            "end": 5,
+            "end": 9,
             "length": 3,
+            "start": 6,
+            "text": "notifications-service scheduled auth-service"
+          },
+          {
+            "end": 4,
+            "length": 2,
             "start": 2,
-            "text": "status billing-service \u2014"
+            "text": "status billing-service"
           }
         ],
         "status": "scored",
@@ -2253,10 +2697,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8039,
-        "extractive_coverage_min2": 0.451,
-        "extractive_coverage_min3": 0.2941,
-        "longest_novel_span_length": 13,
+        "extractive_coverage_min1": 0.7938,
+        "extractive_coverage_min2": 0.4742,
+        "extractive_coverage_min3": 0.3093,
+        "longest_novel_span_length": 12,
         "non_verbatim_node_count": 22,
         "non_verbatim_nodes": [
           {
@@ -2393,37 +2837,37 @@
           }
         ],
         "novel_span_count": 11,
-        "novel_span_count_ge3": 8,
-        "output_token_count": 102,
+        "novel_span_count_ge3": 7,
+        "output_token_count": 97,
         "representative_novel_spans": [
           {
-            "end": 97,
-            "length": 13,
-            "start": 84,
-            "text": "database reporting-service \u2014 in-progress hybrid state some endpoints already cutover rest still on"
-          },
-          {
-            "end": 66,
+            "end": 92,
             "length": 12,
-            "start": 54,
-            "text": "risk not justified by benefit search-service \u2014 attempted then reverted attempt timeline"
+            "start": 80,
+            "text": "database reporting-service in-progress hybrid state some endpoints already cutover rest still on"
           },
           {
-            "end": 34,
+            "end": 62,
+            "length": 11,
+            "start": 51,
+            "text": "risk not justified by benefit search-service attempted then reverted attempt timeline"
+          },
+          {
+            "end": 32,
             "length": 8,
-            "start": 26,
+            "start": 24,
             "text": "timing constraint will start after billing lessons are"
           },
           {
-            "end": 24,
-            "length": 5,
-            "start": 19,
-            "text": "available notifications-service \u2014 scheduled for"
+            "end": 22,
+            "length": 4,
+            "start": 18,
+            "text": "available notifications-service scheduled for"
           },
           {
-            "end": 78,
+            "end": 74,
             "length": 4,
-            "start": 74,
+            "start": 70,
             "text": "failure reason users encountered"
           }
         ],
@@ -2975,9 +3419,666 @@
         "verbatim_node_rate": 0.1852
       }
     },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 14,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.2143
+          },
+          "concept": {
+            "total": 5,
+            "verbatim": 5,
+            "verbatim_node_rate": 1.0
+          },
+          "enumerator": {
+            "total": 3,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.3333
+          },
+          "explanation": {
+            "total": 14,
+            "verbatim": 5,
+            "verbatim_node_rate": 0.3571
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9273,
+        "extractive_coverage_min2": 0.8364,
+        "extractive_coverage_min3": 0.7636,
+        "longest_novel_span_length": 4,
+        "non_verbatim_node_count": 22,
+        "non_verbatim_nodes": [
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "The old billing infrastructure has been decommissioned entirely, so no fallback path is left even if wanted."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 6,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 7,
+            "text": "Not started; nothing has moved and it still runs entirely on the old infrastructure today."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 8,
+            "text": "Timing"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 9,
+            "text": "Scheduled to migrate next quarter, once the billing cutover's lessons are folded into the migration runbook."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 11,
+            "text": "Status"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 13,
+            "text": "Reason"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 14,
+            "text": "It carries a large amount of bespoke compliance logic that would be expensive and risky to port, and the team judged the migration risk not worth the benefit."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 18,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 19,
+            "text": "Migrated, then rolled back; it is back on the old infrastructure, fully reverted."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 20,
+            "text": "History"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 22,
+            "text": "ran about three weeks"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 23,
+            "text": "reverted after user-hit bugs"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 24,
+            "text": "Users hit data-consistency bugs where search results lagged behind the source-of-truth database in ways the old infrastructure never exhibited."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 25,
+            "text": "Open decision"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 28,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 31,
+            "text": "Some endpoints already serve production traffic on the new infrastructure."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 32,
+            "text": "Remaining"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 33,
+            "text": "The rest are served from the old infrastructure until their own cutover is scheduled."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 34,
+            "text": "Distinction"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 35,
+            "text": "The only service on this list running on both infrastructures at once."
+          }
+        ],
+        "novel_span_count": 20,
+        "novel_span_count_ge3": 4,
+        "output_token_count": 220,
+        "representative_novel_spans": [
+          {
+            "end": 38,
+            "length": 4,
+            "start": 34,
+            "text": "and it still runs"
+          },
+          {
+            "end": 143,
+            "length": 4,
+            "start": 139,
+            "text": "user-hit bugs users hit"
+          },
+          {
+            "end": 186,
+            "length": 4,
+            "start": 182,
+            "text": "some endpoints already serve"
+          },
+          {
+            "end": 29,
+            "length": 3,
+            "start": 26,
+            "text": "wanted notifications-service status"
+          },
+          {
+            "end": 2,
+            "length": 2,
+            "start": 0,
+            "text": "billing-service status"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 36,
+        "verbatim_node_count": 14,
+        "verbatim_node_rate": 0.3889
+      }
+    },
     "test_class": "pressure-tests"
   },
   "near-identical-numbers": {
+    "opus-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 22,
+            "verbatim": 8,
+            "verbatim_node_rate": 0.3636
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.5
+          },
+          "enumerator": {
+            "total": 24,
+            "verbatim": 18,
+            "verbatim_node_rate": 0.75
+          },
+          "explanation": {
+            "total": 6,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.6667
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9213,
+        "extractive_coverage_min2": 0.8148,
+        "extractive_coverage_min3": 0.6667,
+        "longest_novel_span_length": 9,
+        "non_verbatim_node_count": 25,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Timeout rollouts"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Scope"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 4,
+            "text": "Surface reading"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 8,
+            "text": "request timeout decreased"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 13,
+            "text": "File"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 15,
+            "text": "Motivation"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "request timeout increased"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 24,
+            "text": "File"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 26,
+            "text": "Motivation"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 28,
+            "text": "Service C"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 30,
+            "text": "bumped to `2.3.1`"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 31,
+            "text": "File"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 34,
+            "text": "Not a raw timeout-seconds change: the timeout unit changed from seconds to a duration string, functionally keeping the same 30-second effective timeout but changing how it is configured."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 36,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 37,
+            "text": "rollout aborted"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 39,
+            "text": "Target version"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 41,
+            "text": "Intent"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 42,
+            "text": "It was meant to change its timeout as well."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 43,
+            "text": "Trigger"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 45,
+            "text": "Current config"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 47,
+            "text": "A versus B"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 48,
+            "text": "Confusion risk"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 51,
+            "text": "A cut to a sixth"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 53,
+            "text": "Motivation"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 57,
+            "text": "superficially similar short hashes"
+          }
+        ],
+        "novel_span_count": 16,
+        "novel_span_count_ge3": 6,
+        "output_token_count": 216,
+        "representative_novel_spans": [
+          {
+            "end": 125,
+            "length": 9,
+            "start": 116,
+            "text": "c version bumped to 2.3.1 file config/service-c/timeout.toml change not"
+          },
+          {
+            "end": 186,
+            "length": 5,
+            "start": 181,
+            "text": "a versus b confusion risk"
+          },
+          {
+            "end": 157,
+            "length": 4,
+            "start": 153,
+            "text": "d status rollout aborted"
+          },
+          {
+            "end": 3,
+            "length": 3,
+            "start": 0,
+            "text": "timeout rollouts scope"
+          },
+          {
+            "end": 47,
+            "length": 3,
+            "start": 44,
+            "text": "file config/service-a.yaml motivation"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 58,
+        "verbatim_node_count": 33,
+        "verbatim_node_rate": 0.569
+      }
+    },
+    "opus-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 14,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.2143
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.5
+          },
+          "enumerator": {
+            "total": 17,
+            "verbatim": 12,
+            "verbatim_node_rate": 0.7059
+          },
+          "explanation": {
+            "total": 7,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.5714
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9277,
+        "extractive_coverage_min2": 0.8298,
+        "extractive_coverage_min3": 0.7447,
+        "longest_novel_span_length": 9,
+        "non_verbatim_node_count": 22,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Timeout rollouts"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Scope"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 4,
+            "text": "Surface reading"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 8,
+            "text": "request timeout decreased"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 10,
+            "text": "Location"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 13,
+            "text": "Purpose"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 17,
+            "text": "request timeout increased"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 19,
+            "text": "Location"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 22,
+            "text": "Purpose"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 24,
+            "text": "Service C"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 26,
+            "text": "version bump to `2.3.1`"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 28,
+            "text": "Effect"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 29,
+            "text": "not a raw timeout-seconds change: the timeout unit changed from seconds to a duration string, functionally keeping the same 30-second effective timeout but changing how it's configured"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 31,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 32,
+            "text": "rollout aborted"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 33,
+            "text": "target version `2.4.0-rc1`"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 34,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 35,
+            "text": "it was meant to change its timeout as well, but the deploy was stopped mid-rollout after a health check failure; Service D still runs its previous config unchanged"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 36,
+            "text": "A versus B"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 37,
+            "text": "Confusion risk"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 39,
+            "text": "Differences"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 43,
+            "text": "`abc1234` versus `def5678` look superficially similar as short hashes"
+          }
+        ],
+        "novel_span_count": 17,
+        "novel_span_count_ge3": 4,
+        "output_token_count": 235,
+        "representative_novel_spans": [
+          {
+            "end": 123,
+            "length": 9,
+            "start": 114,
+            "text": "c change version bump to 2.3.1 config/service-c/timeout.toml effect not"
+          },
+          {
+            "end": 155,
+            "length": 5,
+            "start": 150,
+            "text": "d status rollout aborted target"
+          },
+          {
+            "end": 191,
+            "length": 5,
+            "start": 186,
+            "text": "a versus b confusion risk"
+          },
+          {
+            "end": 3,
+            "length": 3,
+            "start": 0,
+            "text": "timeout rollouts scope"
+          },
+          {
+            "end": 9,
+            "length": 2,
+            "start": 7,
+            "text": "surface reading"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 44,
+        "verbatim_node_count": 22,
+        "verbatim_node_rate": 0.5
+      }
+    },
     "sonnet": {
       "deep": {
         "allowlisted_node_count": 0,
@@ -3005,9 +4106,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9031,
-        "extractive_coverage_min2": 0.7797,
-        "extractive_coverage_min3": 0.5859,
+        "extractive_coverage_min1": 0.9018,
+        "extractive_coverage_min2": 0.7946,
+        "extractive_coverage_min3": 0.6071,
         "longest_novel_span_length": 7,
         "non_verbatim_node_count": 20,
         "non_verbatim_nodes": [
@@ -3133,31 +4234,31 @@
           }
         ],
         "novel_span_count": 22,
-        "novel_span_count_ge3": 8,
-        "output_token_count": 227,
+        "novel_span_count_ge3": 6,
+        "output_token_count": 224,
         "representative_novel_spans": [
           {
-            "end": 108,
+            "end": 107,
             "length": 7,
-            "start": 101,
+            "start": 100,
             "text": "seconds change version \u2192 2.3.1 file config/service-c/timeout.toml"
           },
           {
-            "end": 71,
+            "end": 70,
             "length": 4,
-            "start": 67,
+            "start": 66,
             "text": "file config/service-b.yaml opposite fix"
           },
           {
-            "end": 135,
+            "end": 134,
             "length": 4,
-            "start": 131,
+            "start": 130,
             "text": "d status aborted target"
           },
           {
-            "end": 177,
+            "end": 176,
             "length": 4,
-            "start": 173,
+            "start": 172,
             "text": "which invites conflating them"
           },
           {
@@ -3297,9 +4398,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8786,
-        "extractive_coverage_min2": 0.7571,
-        "extractive_coverage_min3": 0.4429,
+        "extractive_coverage_min1": 0.8777,
+        "extractive_coverage_min2": 0.7626,
+        "extractive_coverage_min3": 0.446,
         "longest_novel_span_length": 5,
         "non_verbatim_node_count": 14,
         "non_verbatim_nodes": [
@@ -3389,8 +4490,8 @@
           }
         ],
         "novel_span_count": 17,
-        "novel_span_count_ge3": 4,
-        "output_token_count": 140,
+        "novel_span_count_ge3": 3,
+        "output_token_count": 139,
         "representative_novel_spans": [
           {
             "end": 61,
@@ -3411,22 +4512,434 @@
             "text": "but details differ"
           },
           {
-            "end": 136,
-            "length": 3,
-            "start": 133,
-            "text": "\u2014 similarly short"
-          },
-          {
             "end": 6,
             "length": 2,
             "start": 4,
             "text": "changed timeouts"
+          },
+          {
+            "end": 39,
+            "length": 2,
+            "start": 37,
+            "text": "b timeout"
           }
         ],
         "status": "scored",
         "total_semantic_nodes": 20,
         "verbatim_node_count": 6,
         "verbatim_node_rate": 0.3
+      }
+    },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 1,
+        "allowlisted_nodes": [
+          "State"
+        ],
+        "by_role": {
+          "attribute": {
+            "total": 15,
+            "verbatim": 6,
+            "verbatim_node_rate": 0.4
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.5
+          },
+          "explanation": {
+            "total": 16,
+            "verbatim": 8,
+            "verbatim_node_rate": 0.5
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9551,
+        "extractive_coverage_min2": 0.898,
+        "extractive_coverage_min3": 0.849,
+        "longest_novel_span_length": 4,
+        "non_verbatim_node_count": 20,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Timeout rollouts"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Scope"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 5,
+            "text": "Request timeout decreased from 30 seconds to 5 seconds."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 8,
+            "text": "Purpose"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 12,
+            "text": "Request timeout increased from 30 seconds to 45 seconds."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 15,
+            "text": "Purpose"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 17,
+            "text": "Service C"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 19,
+            "text": "Not a raw timeout-seconds change: bumped the service to version `2.3.1` and touched `config/service-c/timeout.toml`."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 20,
+            "text": "Effect"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 21,
+            "text": "Changed the timeout unit from seconds to a duration string, functionally keeping the same 30-second effective timeout but changing how it is configured."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 23,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 24,
+            "text": "Rollout aborted before completion."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 25,
+            "text": "Target"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 26,
+            "text": "Version `2.4.0-rc1`, meant to change its timeout as well."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 27,
+            "text": "Cause"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 31,
+            "text": "A versus B"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 32,
+            "text": "Similarity"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 33,
+            "text": "Both are described as \"timeout config changes shipped this week\", so they are easy to mix up."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 34,
+            "text": "Difference"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 37,
+            "text": "`abc1234` versus `def5678` look superficially similar as short hashes."
+          }
+        ],
+        "novel_span_count": 13,
+        "novel_span_count_ge3": 5,
+        "output_token_count": 245,
+        "representative_novel_spans": [
+          {
+            "end": 196,
+            "length": 4,
+            "start": 192,
+            "text": "a versus b similarity"
+          },
+          {
+            "end": 3,
+            "length": 3,
+            "start": 0,
+            "text": "timeout rollouts scope"
+          },
+          {
+            "end": 121,
+            "length": 3,
+            "start": 118,
+            "text": "c change not"
+          },
+          {
+            "end": 162,
+            "length": 3,
+            "start": 159,
+            "text": "d status rollout"
+          },
+          {
+            "end": 209,
+            "length": 3,
+            "start": 206,
+            "text": "so they are"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 37,
+        "verbatim_node_count": 17,
+        "verbatim_node_rate": 0.4595
+      }
+    },
+    "sonnet-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 16,
+            "verbatim": 8,
+            "verbatim_node_rate": 0.5
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.5
+          },
+          "explanation": {
+            "total": 16,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.25
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9397,
+        "extractive_coverage_min2": 0.8233,
+        "extractive_coverage_min3": 0.7284,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 23,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Timeout rollouts"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Context"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "Four services shipped timeout-config rollouts this week. They look alike, but the details differ."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 5,
+            "text": "Request timeout decreased from 30 seconds to 5 seconds."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 8,
+            "text": "Reason"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 12,
+            "text": "Request timeout increased from 30 seconds to 45 seconds."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 15,
+            "text": "Reason"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 16,
+            "text": "It was timing out on legitimate slow requests during nightly batch jobs, so the timeout was raised to give those requests room to finish."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 17,
+            "text": "Service C"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 19,
+            "text": "Bumped to version `2.3.1`."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 21,
+            "text": "Touched `config/service-c/timeout.toml`, changing the timeout unit from seconds to a duration string. Not a raw timeout-seconds change."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 23,
+            "text": "Functionally the same 30-second effective timeout, but how it is configured changed."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 25,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 26,
+            "text": "Aborted before completion, stopped mid-rollout after a health check failure."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 27,
+            "text": "Target"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 28,
+            "text": "Targeted version `2.4.0-rc1` and was meant to change its timeout as well."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 29,
+            "text": "Current config"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 31,
+            "text": "A versus B"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 32,
+            "text": "Mix-up risk"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 33,
+            "text": "Both are described as \"timeout config changes shipped this week,\" so they are easy to mix up."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 34,
+            "text": "Difference"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 35,
+            "text": "A cut its timeout to a sixth of its previous value, while B nearly doubled its own. Opposite directions and opposite motivations."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 37,
+            "text": "`abc1234` versus `def5678` look superficially similar as short hashes."
+          }
+        ],
+        "novel_span_count": 24,
+        "novel_span_count_ge3": 5,
+        "output_token_count": 232,
+        "representative_novel_spans": [
+          {
+            "end": 182,
+            "length": 5,
+            "start": 177,
+            "text": "a versus b mix-up risk"
+          },
+          {
+            "end": 3,
+            "length": 3,
+            "start": 0,
+            "text": "timeout rollouts context"
+          },
+          {
+            "end": 13,
+            "length": 3,
+            "start": 10,
+            "text": "they look alike"
+          },
+          {
+            "end": 108,
+            "length": 3,
+            "start": 105,
+            "text": "c version bumped"
+          },
+          {
+            "end": 195,
+            "length": 3,
+            "start": 192,
+            "text": "so they are"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 38,
+        "verbatim_node_count": 15,
+        "verbatim_node_rate": 0.3947
       }
     },
     "test_class": "regression"
@@ -3460,8 +4973,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8866,
-        "extractive_coverage_min2": 0.7526,
-        "extractive_coverage_min3": 0.5567,
+        "extractive_coverage_min2": 0.7577,
+        "extractive_coverage_min3": 0.5619,
         "longest_novel_span_length": 5,
         "non_verbatim_node_count": 27,
         "non_verbatim_nodes": [
@@ -3628,7 +5141,7 @@
             "text": "not motivated by their findings"
           }
         ],
-        "novel_span_count": 25,
+        "novel_span_count": 24,
         "novel_span_count_ge3": 5,
         "output_token_count": 194,
         "representative_novel_spans": [
@@ -3807,8 +5320,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.9175,
-        "extractive_coverage_min2": 0.8041,
-        "extractive_coverage_min3": 0.6598,
+        "extractive_coverage_min2": 0.8093,
+        "extractive_coverage_min3": 0.6649,
         "longest_novel_span_length": 6,
         "non_verbatim_node_count": 19,
         "non_verbatim_nodes": [
@@ -3927,7 +5440,7 @@
             "text": "no connection to the other three; not motivated by their findings, doesn't block or unblock any of them"
           }
         ],
-        "novel_span_count": 21,
+        "novel_span_count": 20,
         "novel_span_count_ge3": 3,
         "output_token_count": 194,
         "representative_novel_spans": [
@@ -3968,6 +5481,207 @@
         "verbatim_node_rate": 0.3871
       }
     },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 14,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.2857
+          },
+          "concept": {
+            "total": 4,
+            "verbatim": 4,
+            "verbatim_node_rate": 1.0
+          },
+          "enumerator": {
+            "total": 2,
+            "verbatim": 2,
+            "verbatim_node_rate": 1.0
+          },
+          "explanation": {
+            "total": 13,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.2308
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.918,
+        "extractive_coverage_min2": 0.8525,
+        "extractive_coverage_min3": 0.7104,
+        "longest_novel_span_length": 4,
+        "non_verbatim_node_count": 20,
+        "non_verbatim_nodes": [
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Exclusion"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "third-party dependencies are out of scope for this audit; tracked as a separate future effort, not an oversight"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 6,
+            "text": "no critical-severity issues so far, only a handful of low-severity findings, already fixed"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 7,
+            "text": "Independence"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 8,
+            "text": "independent of the other three workstreams"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 10,
+            "text": "Rewritten"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 13,
+            "text": "Reason"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 14,
+            "text": "both were found to describe an old version of the setup flow, so each is rewritten from scratch"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 15,
+            "text": "Independence"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 16,
+            "text": "no dependency on the security audit or vice versa; same quarter purely by scheduling coincidence"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 18,
+            "text": "Question"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 20,
+            "text": "Ruled out"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 21,
+            "text": "the database, the first suspect, was not the bottleneck; query times were normal"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 23,
+            "text": "an unoptimized client-side rendering path re-ran the same computation on every scroll event"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 24,
+            "text": "Independence"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 25,
+            "text": "independent of the other three workstreams"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 28,
+            "text": "not expanding headcount at all; it backfills exactly one departure from earlier this year, nothing more"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 29,
+            "text": "Assumption"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 31,
+            "text": "Independence"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 32,
+            "text": "no connection to the other three workstreams; not motivated by their findings, and neither blocks nor unblocks any of them"
+          }
+        ],
+        "novel_span_count": 18,
+        "novel_span_count_ge3": 3,
+        "output_token_count": 183,
+        "representative_novel_spans": [
+          {
+            "end": 68,
+            "length": 4,
+            "start": 64,
+            "text": "so each is rewritten"
+          },
+          {
+            "end": 180,
+            "length": 4,
+            "start": 176,
+            "text": "neither blocks nor unblocks"
+          },
+          {
+            "end": 5,
+            "length": 3,
+            "start": 2,
+            "text": "scope classes exclusion"
+          },
+          {
+            "end": 25,
+            "length": 2,
+            "start": 23,
+            "text": "findings no"
+          },
+          {
+            "end": 8,
+            "length": 1,
+            "start": 7,
+            "text": "are"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 33,
+        "verbatim_node_count": 13,
+        "verbatim_node_rate": 0.3939
+      }
+    },
     "test_class": "pressure-tests"
   },
   "real-benchmark-archaeology": {
@@ -3998,9 +5712,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8904,
-        "extractive_coverage_min2": 0.6711,
-        "extractive_coverage_min3": 0.4917,
+        "extractive_coverage_min1": 0.8874,
+        "extractive_coverage_min2": 0.6792,
+        "extractive_coverage_min3": 0.4949,
         "longest_novel_span_length": 10,
         "non_verbatim_node_count": 38,
         "non_verbatim_nodes": [
@@ -4233,38 +5947,38 @@
             "text": "now that a real retention-scoring approach exists, should KG mode be revisited \u2014 or does its retention gap make that a dead end regardless of structural robustness?"
           }
         ],
-        "novel_span_count": 33,
-        "novel_span_count_ge3": 16,
-        "output_token_count": 301,
+        "novel_span_count": 32,
+        "novel_span_count_ge3": 15,
+        "output_token_count": 293,
         "representative_novel_spans": [
           {
-            "end": 173,
+            "end": 169,
             "length": 10,
-            "start": 163,
+            "start": 159,
             "text": "under spec-026 fr-006 missing scoring code what's absent compare_corpus.py score_outline.py"
           },
           {
-            "end": 138,
+            "end": 135,
             "length": 9,
-            "start": 129,
+            "start": 126,
             "text": "kg retention 0.7608 vs 0.8285 direct-prompt lower because kg's"
           },
           {
-            "end": 42,
+            "end": 41,
             "length": 7,
-            "start": 35,
+            "start": 34,
             "text": "fate retired 2026-07-03 due to that unmeasured"
           },
           {
-            "end": 84,
+            "end": 83,
             "length": 6,
-            "start": 78,
+            "start": 77,
             "text": "not an estimate composite benchmark composition"
           },
           {
-            "end": 68,
+            "end": 67,
             "length": 5,
-            "start": 63,
+            "start": 62,
             "text": "v0.2.9 evidence 147-word paragraph \u2192"
           }
         ],
@@ -4470,9 +6184,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8544,
-        "extractive_coverage_min2": 0.4241,
-        "extractive_coverage_min3": 0.1835,
+        "extractive_coverage_min1": 0.8506,
+        "extractive_coverage_min2": 0.4221,
+        "extractive_coverage_min3": 0.1883,
         "longest_novel_span_length": 12,
         "non_verbatim_node_count": 29,
         "non_verbatim_nodes": [
@@ -4652,25 +6366,25 @@
           }
         ],
         "novel_span_count": 18,
-        "novel_span_count_ge3": 12,
-        "output_token_count": 158,
+        "novel_span_count_ge3": 13,
+        "output_token_count": 154,
         "representative_novel_spans": [
           {
-            "end": 97,
+            "end": 94,
             "length": 12,
-            "start": 85,
+            "start": 82,
             "text": "default excluded under spec-026 fr-006 missing scoring code what's absent compare_corpus.py score_outline.py"
           },
           {
-            "end": 73,
-            "length": 11,
-            "start": 62,
-            "text": "composite 0.7604 robustness 1.0 kg retention 0.7608 vs 0.8285 lower \u2014"
+            "end": 71,
+            "length": 10,
+            "start": 61,
+            "text": "composite 0.7604 robustness 1.0 kg retention 0.7608 vs 0.8285 lower"
           },
           {
-            "end": 116,
+            "end": 113,
             "length": 10,
-            "start": 106,
+            "start": 103,
             "text": "repo stripped by sync commits into this scaffold earlier approaches"
           },
           {
@@ -4680,9 +6394,9 @@
             "text": "to locate one fact outline scan vs prose read"
           },
           {
-            "end": 54,
+            "end": 53,
             "length": 8,
-            "start": 46,
+            "start": 45,
             "text": "literal count composite benchmark composition v0.4.0's outline_quality_composite spec-023"
           }
         ],
@@ -4692,9 +6406,684 @@
         "verbatim_node_rate": 0.0938
       }
     },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 17,
+            "verbatim": 7,
+            "verbatim_node_rate": 0.4118
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "enumerator": {
+            "total": 9,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.4444
+          },
+          "explanation": {
+            "total": 16,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.25
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9488,
+        "extractive_coverage_min2": 0.8283,
+        "extractive_coverage_min3": 0.75,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 33,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Retired metric"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Definition"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "`seconds_to_locate_fact` was wall-clock time for a reader to find a single fact by scanning an outline versus reading prose end to end."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "Across six version bumps it was never once measured; every historical row citing it reads \"not-measured\" or \"n/a.\""
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 5,
+            "text": "Retirement"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 7,
+            "text": "Replacement metric"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 8,
+            "text": "Name"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 9,
+            "text": "`word_count_reduction_pct` became the declared primary benchmark, as the only metric the project's history had ever recorded a real number for."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 11,
+            "text": "The v0.2.9 row: a 147-word dense paragraph became an 88-word outline over the same matched scope, a 40.1% reduction computed with a literal word count rather than estimated."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 12,
+            "text": "Composite benchmark"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 13,
+            "text": "Origin"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 14,
+            "text": "v0.4.0 introduced `outline_quality_composite` under spec-023, combining retention, robustness, and brevity."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 15,
+            "text": "Comparison"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 16,
+            "text": "Direct-prompt outline mode versus experimental KG mode, across a 20-source corpus."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 17,
+            "text": "Composite scores"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 18,
+            "text": "direct-prompt 0.5488"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "KG mode 0.7604"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 21,
+            "text": "KG mode scored a perfect 1.0 by construction, since it enforces structure mechanically."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 22,
+            "text": "Retention scores"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 23,
+            "text": "direct-prompt 0.8285"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 24,
+            "text": "KG mode 0.7608"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 28,
+            "text": "Recorded as \"iterate,\" not \"ship\": KG mode never became the default rendering path, and was later explicitly excluded from this repository's public-facing scaffold under spec-026's FR-006."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 29,
+            "text": "Missing machinery"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 34,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 35,
+            "text": "None of it exists anywhere in this checkout; it lived in a private upstream repository."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 36,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 37,
+            "text": "A series of \"sync from DomI structured-gist skill\" commits stripped it out when this public scaffold was built."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 40,
+            "text": "Abandoned approaches"
+          },
+          {
+            "depth": 1,
+            "family": "arrow",
+            "index": 42,
+            "text": "Semantic content-unit scoring compared outline quality against source text unit by unit, but was never formalized into a repeatable benchmark anyone could rerun."
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 43,
+            "text": "JSONL claim list"
+          },
+          {
+            "depth": 1,
+            "family": "arrow",
+            "index": 44,
+            "text": "Tested as a possible replacement for the tree-shaped outline; rejected outright because its recall dropped below the team's acceptance threshold."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 45,
+            "text": "Open question"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 46,
+            "text": "Proposition"
+          }
+        ],
+        "novel_span_count": 25,
+        "novel_span_count_ge3": 10,
+        "output_token_count": 332,
+        "representative_novel_spans": [
+          {
+            "end": 5,
+            "length": 5,
+            "start": 0,
+            "text": "retired metric definition seconds_to_locate_fact was"
+          },
+          {
+            "end": 199,
+            "length": 5,
+            "start": 194,
+            "text": "missing machinery scripts compare_corpus.py score_outline.py"
+          },
+          {
+            "end": 206,
+            "length": 5,
+            "start": 201,
+            "text": "status none of it exists"
+          },
+          {
+            "end": 54,
+            "length": 4,
+            "start": 50,
+            "text": "replacement metric name word_count_reduction_pct"
+          },
+          {
+            "end": 152,
+            "length": 4,
+            "start": 148,
+            "text": "retention scores direct-prompt 0.8285"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 48,
+        "verbatim_node_count": 15,
+        "verbatim_node_rate": 0.3125
+      }
+    },
     "test_class": "regression"
   },
   "real-hook-discovery": {
+    "opus-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 2,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "concept": {
+            "total": 3,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.3333
+          },
+          "enumerator": {
+            "total": 9,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.2222
+          },
+          "explanation": {
+            "total": 7,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.1429
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8742,
+        "extractive_coverage_min2": 0.7673,
+        "extractive_coverage_min3": 0.6667,
+        "longest_novel_span_length": 7,
+        "non_verbatim_node_count": 17,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Missing skills"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Symptom"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 4,
+            "text": "installer `load_local_skills` path mismatch"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 5,
+            "text": "it looked for a manifest at `.claude/skills.manifest.json` and skill directories under `.claude/skills/`, but this repo keeps its skills at the top level, in `skills/`"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 6,
+            "text": "nothing symlinked into `~/.claude/skills/`"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 8,
+            "text": "the harness only scans `~/.claude/skills/` once at startup, so a skill that missed the initial scan never appeared for the rest of the session"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 10,
+            "text": "walk repo for `skills/<name>/SKILL.md`"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 11,
+            "text": "the search is capped at `maxdepth 2` so fixture directories nested deeper under `tests/fixtures/` are not mistaken for real skills"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 12,
+            "text": "validate each match's frontmatter"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 13,
+            "text": "symlink into `~/.claude/skills/`"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 14,
+            "text": "any name already linked is skipped rather than clobbered"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 15,
+            "text": "verify every new link"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 16,
+            "text": "confirms the symlink resolves and the target's version field parses, so a broken link fails loudly instead of silently"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 17,
+            "text": "Outcome"
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 19,
+            "text": "consumer repos auto-update"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 20,
+            "text": "updates are picked up the next time a session bootstraps, with no manual resync step required"
+          }
+        ],
+        "novel_span_count": 13,
+        "novel_span_count_ge3": 5,
+        "output_token_count": 159,
+        "representative_novel_spans": [
+          {
+            "end": 18,
+            "length": 7,
+            "start": 11,
+            "text": "cause installer load_local_skills path mismatch it looked"
+          },
+          {
+            "end": 101,
+            "length": 5,
+            "start": 96,
+            "text": "validate each match's frontmatter symlink"
+          },
+          {
+            "end": 116,
+            "length": 5,
+            "start": 111,
+            "text": "clobbered verify every new link"
+          },
+          {
+            "end": 147,
+            "length": 5,
+            "start": 142,
+            "text": "auto-update updates are picked up"
+          },
+          {
+            "end": 3,
+            "length": 3,
+            "start": 0,
+            "text": "missing skills symptom"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 21,
+        "verbatim_node_count": 4,
+        "verbatim_node_rate": 0.1905
+      }
+    },
+    "opus-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 3,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "concept": {
+            "total": 3,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.3333
+          },
+          "enumerator": {
+            "total": 10,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.1
+          },
+          "explanation": {
+            "total": 10,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.2
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8974,
+        "extractive_coverage_min2": 0.8205,
+        "extractive_coverage_min3": 0.759,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 22,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Skill discovery bug"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Symptom"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 4,
+            "text": "expected paths"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 5,
+            "text": "the install flow, `load_local_skills`, looked for a manifest at `.claude/skills.manifest.json` and skill directories under `.claude/skills/`"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 6,
+            "text": "actual location"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 7,
+            "text": "this repo keeps its skills at the top level, in `skills/`, not under a `.claude/` prefix at all"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 8,
+            "text": "Effect"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 9,
+            "text": "nothing symlinked"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 10,
+            "text": "the paths never matched, so nothing ever got symlinked into `~/.claude/skills/`"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 11,
+            "text": "skill never appeared"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 12,
+            "text": "the harness only scans `~/.claude/skills/` once at startup, with no hot reload, so a skill that missed the initial scan never appeared for the rest of the session, no matter how long you waited"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 14,
+            "text": "walk repo"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 15,
+            "text": "finds every `skills/<name>/SKILL.md`, capped at `maxdepth 2` so fixture directories nested deeper under `tests/fixtures/` are not mistaken for skills"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 16,
+            "text": "validate frontmatter"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 17,
+            "text": "symlink skill directory"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 18,
+            "text": "links into `~/.claude/skills/`, skipping any name already linked rather than clobbering it"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 19,
+            "text": "verify new links"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 20,
+            "text": "confirms each symlink resolves and the target's version field parses, so a broken link fails loudly instead of silently"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 21,
+            "text": "Outcome"
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 24,
+            "text": "automatic updates"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 25,
+            "text": "any consumer repo picks up skill updates the next time it bootstraps a session, with no manual resync step required"
+          }
+        ],
+        "novel_span_count": 15,
+        "novel_span_count_ge3": 6,
+        "output_token_count": 195,
+        "representative_novel_spans": [
+          {
+            "end": 145,
+            "length": 5,
+            "start": 140,
+            "text": "verify new links confirms each"
+          },
+          {
+            "end": 4,
+            "length": 4,
+            "start": 0,
+            "text": "skill discovery bug symptom"
+          },
+          {
+            "end": 105,
+            "length": 4,
+            "start": 101,
+            "text": "fix walk repo finds"
+          },
+          {
+            "end": 126,
+            "length": 4,
+            "start": 122,
+            "text": "skills validate frontmatter symlink"
+          },
+          {
+            "end": 15,
+            "length": 3,
+            "start": 12,
+            "text": "cause expected paths"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 26,
+        "verbatim_node_count": 4,
+        "verbatim_node_rate": 0.1538
+      }
+    },
     "sonnet": {
       "deep": {
         "allowlisted_node_count": 0,
@@ -5028,7 +7417,7 @@
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.7685,
         "extractive_coverage_min2": 0.5648,
-        "extractive_coverage_min3": 0.3981,
+        "extractive_coverage_min3": 0.4167,
         "longest_novel_span_length": 9,
         "non_verbatim_node_count": 15,
         "non_verbatim_nodes": [
@@ -5164,6 +7553,402 @@
         "verbatim_node_rate": 0.1176
       }
     },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 4,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.25
+          },
+          "concept": {
+            "total": 1,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "enumerator": {
+            "total": 10,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.1
+          },
+          "explanation": {
+            "total": 7,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.1429
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8854,
+        "extractive_coverage_min2": 0.7708,
+        "extractive_coverage_min3": 0.6875,
+        "longest_novel_span_length": 6,
+        "non_verbatim_node_count": 19,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Skill discovery bug"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Symptom"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 4,
+            "text": "install flow looked in wrong place"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 5,
+            "text": "`load_local_skills` looked for a manifest at `.claude/skills.manifest.json` and expected skill directories under `.claude/skills/`."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 6,
+            "text": "repo layout differs"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 7,
+            "text": "This repo keeps its skills at the top level, in `skills/`, with no `.claude/` prefix at all."
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 9,
+            "text": "The paths never matched, so nothing was symlinked into `~/.claude/skills/`. The harness scans that directory only once at startup, so a skill that missed the initial scan never appeared for the rest of the session, however long you waited."
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 11,
+            "text": "walk repo for skills"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 12,
+            "text": "It finds every `skills/<name>/SKILL.md`, capping the search at `maxdepth 2` so fixture directories nested deeper under `tests/fixtures/` are not mistaken for real skills."
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 13,
+            "text": "validate frontmatter first"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 14,
+            "text": "symlink skill directory"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 15,
+            "text": "The script links it into `~/.claude/skills/`, skipping any name already linked rather than clobbering it."
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 16,
+            "text": "verify created links"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 17,
+            "text": "As a last step it walks every link it just created and confirms the symlink resolves and the target's version field parses, so a broken link fails loudly instead of silently."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 18,
+            "text": "Result"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "all 77 skills load at startup"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 20,
+            "text": "consumer repos update automatically"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 21,
+            "text": "no manual resync needed"
+          }
+        ],
+        "novel_span_count": 18,
+        "novel_span_count_ge3": 8,
+        "output_token_count": 192,
+        "representative_novel_spans": [
+          {
+            "end": 21,
+            "length": 6,
+            "start": 15,
+            "text": "looked in wrong place load_local_skills looked"
+          },
+          {
+            "end": 4,
+            "length": 4,
+            "start": 0,
+            "text": "skill discovery bug symptom"
+          },
+          {
+            "end": 71,
+            "length": 4,
+            "start": 67,
+            "text": "scans that directory only"
+          },
+          {
+            "end": 126,
+            "length": 4,
+            "start": 122,
+            "text": "validate frontmatter first symlink"
+          },
+          {
+            "end": 35,
+            "length": 3,
+            "start": 32,
+            "text": "repo layout differs"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 22,
+        "verbatim_node_count": 3,
+        "verbatim_node_rate": 0.1364
+      }
+    },
+    "sonnet-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 5,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "concept": {
+            "total": 3,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.3333
+          },
+          "enumerator": {
+            "total": 8,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.125
+          },
+          "explanation": {
+            "total": 7,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.1429
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8788,
+        "extractive_coverage_min2": 0.7333,
+        "extractive_coverage_min3": 0.6364,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 20,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Skill discovery bug"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Symptom"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Cause"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "`load_local_skills` expected a manifest at `.claude/skills.manifest.json` and skill directories under `.claude/skills/`, but this repo keeps skills at top-level `skills/`, so the paths never matched."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 5,
+            "text": "Consequence"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 6,
+            "text": "nothing symlinked into `~/.claude/skills/`"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 7,
+            "text": "harness scans only at startup"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 8,
+            "text": "There is no hot reload, so a skill that missed the initial scan never appeared for the rest of the session, however long you waited."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 10,
+            "text": "Steps"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 11,
+            "text": "find every `skills/<name>/SKILL.md`"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 12,
+            "text": "The search is capped at `maxdepth 2` so fixture directories nested deeper under `tests/fixtures/` are not mistaken for real skills."
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 13,
+            "text": "validate each frontmatter"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 14,
+            "text": "symlink into `~/.claude/skills/`"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 15,
+            "text": "Any name already linked is skipped rather than clobbered."
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 16,
+            "text": "verify each new link"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 17,
+            "text": "Confirms the symlink resolves and the target's version field parses, so a broken link fails loudly instead of silently."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 18,
+            "text": "Result"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 19,
+            "text": "Outcome"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 21,
+            "text": "consumer repos pick up updates"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 22,
+            "text": "This happens automatically the next time a repo bootstraps a session, with no manual resync step."
+          }
+        ],
+        "novel_span_count": 16,
+        "novel_span_count_ge3": 8,
+        "output_token_count": 165,
+        "representative_novel_spans": [
+          {
+            "end": 116,
+            "length": 5,
+            "start": 111,
+            "text": "clobbered verify each new link"
+          },
+          {
+            "end": 151,
+            "length": 5,
+            "start": 146,
+            "text": "pick up updates this happens"
+          },
+          {
+            "end": 4,
+            "length": 4,
+            "start": 0,
+            "text": "skill discovery bug symptom"
+          },
+          {
+            "end": 101,
+            "length": 4,
+            "start": 97,
+            "text": "validate each frontmatter symlink"
+          },
+          {
+            "end": 15,
+            "length": 3,
+            "start": 12,
+            "text": "cause load_local_skills expected"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 23,
+        "verbatim_node_count": 3,
+        "verbatim_node_rate": 0.1304
+      }
+    },
     "test_class": "regression"
   },
   "registrar-hedge": {
@@ -5194,9 +7979,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7627,
-        "extractive_coverage_min2": 0.4746,
-        "extractive_coverage_min3": 0.2847,
+        "extractive_coverage_min1": 0.7653,
+        "extractive_coverage_min2": 0.4762,
+        "extractive_coverage_min3": 0.2857,
         "longest_novel_span_length": 23,
         "non_verbatim_node_count": 50,
         "non_verbatim_nodes": [
@@ -5503,36 +8288,36 @@
         ],
         "novel_span_count": 32,
         "novel_span_count_ge3": 18,
-        "output_token_count": 295,
+        "output_token_count": 294,
         "representative_novel_spans": [
           {
-            "end": 230,
+            "end": 229,
             "length": 23,
-            "start": 207,
+            "start": 206,
             "text": "correctly http \u2192 https redirect works www \u2194 apex canonicalization correct extensionless paths return 200 e.g /about step 6 documentation + notification save"
           },
           {
-            "end": 270,
+            "end": 269,
             "length": 16,
-            "start": 254,
+            "start": 253,
             "text": "post-cutover enables fast revert if needed dns revert fastest on path a slower on path b"
           },
           {
-            "end": 82,
+            "end": 81,
             "length": 10,
-            "start": 72,
+            "start": 71,
             "text": "written snapshot snapshot saved for rollback reference step 2 choose"
           },
           {
-            "end": 112,
+            "end": 111,
             "length": 10,
-            "start": 102,
+            "start": 101,
             "text": "only if it supports alias/cname flattening path b move dns"
           },
           {
-            "end": 92,
+            "end": 91,
             "length": 8,
-            "start": 84,
+            "start": 83,
             "text": "path constraint if squarespace hosts dns must support"
           }
         ],
@@ -5562,9 +8347,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7714,
-        "extractive_coverage_min2": 0.4857,
-        "extractive_coverage_min3": 0.4286,
+        "extractive_coverage_min1": 0.7941,
+        "extractive_coverage_min2": 0.5294,
+        "extractive_coverage_min3": 0.4706,
         "longest_novel_span_length": 5,
         "non_verbatim_node_count": 5,
         "non_verbatim_nodes": [
@@ -5601,36 +8386,36 @@
         ],
         "novel_span_count": 5,
         "novel_span_count_ge3": 4,
-        "output_token_count": 35,
+        "output_token_count": 34,
         "representative_novel_spans": [
           {
-            "end": 5,
+            "end": 18,
             "length": 5,
-            "start": 0,
-            "text": "domain migration registrar unconfirmed \u2014"
-          },
-          {
-            "end": 19,
-            "length": 5,
-            "start": 14,
+            "start": 13,
             "text": "path dns record cutover revertible"
           },
           {
-            "end": 35,
+            "end": 34,
             "length": 4,
-            "start": 31,
+            "start": 30,
             "text": "broken accepted by user"
           },
           {
-            "end": 24,
+            "end": 3,
             "length": 3,
-            "start": 21,
+            "start": 0,
+            "text": "domain migration registrar"
+          },
+          {
+            "end": 23,
+            "length": 3,
+            "start": 20,
             "text": "squarespace as rollback"
           },
           {
-            "end": 28,
+            "end": 27,
             "length": 1,
-            "start": 27,
+            "start": 26,
             "text": "risk"
           }
         ],
@@ -5665,9 +8450,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8133,
-        "extractive_coverage_min2": 0.5361,
-        "extractive_coverage_min3": 0.3434,
+        "extractive_coverage_min1": 0.8182,
+        "extractive_coverage_min2": 0.5455,
+        "extractive_coverage_min3": 0.3515,
         "longest_novel_span_length": 15,
         "non_verbatim_node_count": 19,
         "non_verbatim_nodes": [
@@ -5786,32 +8571,32 @@
             "text": "contact form backend is broken (being fixed separately) but user accepts the risk and will proceed"
           }
         ],
-        "novel_span_count": 22,
+        "novel_span_count": 21,
         "novel_span_count_ge3": 9,
-        "output_token_count": 166,
+        "output_token_count": 165,
         "representative_novel_spans": [
           {
-            "end": 97,
+            "end": 96,
             "length": 15,
-            "start": 82,
+            "start": 81,
             "text": "tradeoff dns move weakens instant-rollback property requires documented procedure instead preference record-level cutover that reverts"
           },
           {
-            "end": 66,
+            "end": 65,
             "length": 8,
-            "start": 58,
+            "start": 57,
             "text": "decision if squarespace hosts dns confirm it supports"
           },
           {
-            "end": 166,
+            "end": 165,
             "length": 8,
-            "start": 158,
+            "start": 157,
             "text": "but user accepts the risk and will proceed"
           },
           {
-            "end": 139,
+            "end": 138,
             "length": 7,
-            "start": 132,
+            "start": 131,
             "text": "verify https certs canonicalization extensionless paths save"
           },
           {
@@ -5825,6 +8610,564 @@
         "total_semantic_nodes": 26,
         "verbatim_node_count": 7,
         "verbatim_node_rate": 0.2692
+      }
+    },
+    "opus-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 12,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.3333
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.6667
+          },
+          "enumerator": {
+            "total": 34,
+            "verbatim": 14,
+            "verbatim_node_rate": 0.4118
+          },
+          "explanation": {
+            "total": 11,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.1818
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8787,
+        "extractive_coverage_min2": 0.7169,
+        "extractive_coverage_min3": 0.5404,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 39,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Domain migration"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Goal"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "move acme-studio.com from the old Squarespace site to an already-deployed Cloudflare Pages site"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 3,
+            "text": "Guidance style"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 4,
+            "text": "click-by-click; user is logged into the dashboards and can screen-share tabs"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 7,
+            "text": "name \"acme-studio\""
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 14,
+            "text": "CRITICAL: the same account hosts project \"personal-portfolio\" / personal-portfolio.pages.dev; do not touch that project or its DNS"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 16,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 17,
+            "text": "Squarespace, live at acme-studio.com"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 18,
+            "text": "Rollback role"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 20,
+            "text": "Preferences"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 22,
+            "text": "revertible in minutes"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 23,
+            "text": "Forbidden steps"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 24,
+            "text": "cancel Squarespace subscription"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 25,
+            "text": "delete Squarespace site"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 26,
+            "text": "transfer domain registration now"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 28,
+            "text": "Certainty"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 30,
+            "text": "Identification"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 33,
+            "text": "Requested steps"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 34,
+            "text": "Snapshot current state"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 35,
+            "text": "identify registrar and current DNS host; list current DNS records as a written rollback snapshot before changing anything"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 36,
+            "text": "Choose apex + www path"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 37,
+            "text": "check Squarespace apex support"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 38,
+            "text": "confirm whether its DNS supports CNAME flattening/ALIAS for the apex"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 39,
+            "text": "else move DNS hosting"
+          },
+          {
+            "depth": 3,
+            "family": "lalpha",
+            "index": 40,
+            "text": "add free Cloudflare zone"
+          },
+          {
+            "depth": 3,
+            "family": "lalpha",
+            "index": 43,
+            "text": "keep registration in place"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 44,
+            "text": "state rollback procedure, time"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 45,
+            "text": "moving DNS hosting weakens the \"instant rollback\" property"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 47,
+            "text": "only if the current host allows it"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 48,
+            "text": "Add custom domains"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 51,
+            "text": "apply prescribed DNS changes"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 53,
+            "text": "apex, www resolve over HTTPS"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 55,
+            "text": "http->https works"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 56,
+            "text": "www/apex canonicalization works"
+          },
+          {
+            "depth": 2,
+            "family": "lroman",
+            "index": 57,
+            "text": "/about returns 200"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 58,
+            "text": "Deliver rollback note"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 59,
+            "text": "exact rollback steps as a saved note, plus a reminder to submit the sitemap in Google Search Console after cutover"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 62,
+            "text": "backend not functional yet, being fixed separately; completing DNS today is accepted, and the launch decision is the user's"
+          }
+        ],
+        "novel_span_count": 33,
+        "novel_span_count_ge3": 12,
+        "output_token_count": 272,
+        "representative_novel_spans": [
+          {
+            "end": 21,
+            "length": 5,
+            "start": 16,
+            "text": "guidance style click-by-click user is"
+          },
+          {
+            "end": 126,
+            "length": 5,
+            "start": 121,
+            "text": "requested steps snapshot current state"
+          },
+          {
+            "end": 153,
+            "length": 5,
+            "start": 148,
+            "text": "path check squarespace apex support"
+          },
+          {
+            "end": 180,
+            "length": 5,
+            "start": 175,
+            "text": "keep registration in place state"
+          },
+          {
+            "end": 4,
+            "length": 4,
+            "start": 0,
+            "text": "domain migration goal move"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 63,
+        "verbatim_node_count": 24,
+        "verbatim_node_rate": 0.381
+      }
+    },
+    "opus-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 5,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.8
+          },
+          "concept": {
+            "total": 4,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.5
+          },
+          "enumerator": {
+            "total": 24,
+            "verbatim": 8,
+            "verbatim_node_rate": 0.3333
+          },
+          "explanation": {
+            "total": 15,
+            "verbatim": 7,
+            "verbatim_node_rate": 0.4667
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9191,
+        "extractive_coverage_min2": 0.7929,
+        "extractive_coverage_min3": 0.6699,
+        "longest_novel_span_length": 5,
+        "non_verbatim_node_count": 27,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Domain migration"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Goal"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "move acme-studio.com from the old Squarespace site to the already-deployed Cloudflare Pages site, guided click-by-click"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 8,
+            "text": "account personal-account"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 13,
+            "text": "Constraints"
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 14,
+            "text": "personal-portfolio untouched"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 15,
+            "text": "the same Cloudflare account hosts the personal site (project \"personal-portfolio\" / personal-portfolio.pages.dev); do not touch that project or its DNS"
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 16,
+            "text": "revertible DNS cutover"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 17,
+            "text": "prefer a DNS-record cutover that can be reverted in minutes"
+          },
+          {
+            "depth": 1,
+            "family": "ualpha",
+            "index": 18,
+            "text": "no destructive steps"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "keep Squarespace subscription"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 20,
+            "text": "keep Squarespace site"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 21,
+            "text": "no registration transfer now"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 23,
+            "text": "Identify registrar, DNS host"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 24,
+            "text": "use whois and what the Squarespace/Domains dashboard shows; list current DNS records as a written rollback snapshot before changing anything"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 25,
+            "text": "Choose apex + www path"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 28,
+            "text": "DNS hosting moves to Cloudflare"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 29,
+            "text": "if not supported: add the site as a free zone, import records, switch nameservers, keeping registration where it is"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 31,
+            "text": "moving DNS weakens the \"instant rollback\" property; state the actual rollback procedure and time for whichever path is taken"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 34,
+            "text": "Add Pages custom domains"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 37,
+            "text": "apex + www over HTTPS"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 39,
+            "text": "http->https works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 40,
+            "text": "www/apex canonicalization works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 41,
+            "text": "/about returns 200"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 43,
+            "text": "Save rollback note"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 44,
+            "text": "give the exact rollback steps as a saved note, and a reminder to submit the sitemap in Google Search Console after cutover"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 47,
+            "text": "the backend is not functional yet and is being fixed separately; completing DNS today is accepted, and the launch decision is the user's"
+          }
+        ],
+        "novel_span_count": 31,
+        "novel_span_count_ge3": 8,
+        "output_token_count": 309,
+        "representative_novel_spans": [
+          {
+            "end": 116,
+            "length": 5,
+            "start": 111,
+            "text": "no registration transfer now steps"
+          },
+          {
+            "end": 4,
+            "length": 4,
+            "start": 0,
+            "text": "domain migration goal move"
+          },
+          {
+            "end": 100,
+            "length": 4,
+            "start": 96,
+            "text": "that can be reverted"
+          },
+          {
+            "end": 261,
+            "length": 4,
+            "start": 257,
+            "text": "save rollback note give"
+          },
+          {
+            "end": 304,
+            "length": 4,
+            "start": 300,
+            "text": "is accepted and the"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 48,
+        "verbatim_node_count": 21,
+        "verbatim_node_rate": 0.4375
       }
     },
     "opus-v0.4.12": {
@@ -5858,7 +9201,7 @@
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.7841,
         "extractive_coverage_min2": 0.5418,
-        "extractive_coverage_min3": 0.4114,
+        "extractive_coverage_min3": 0.4155,
         "longest_novel_span_length": 12,
         "non_verbatim_node_count": 71,
         "non_verbatim_nodes": [
@@ -6358,8 +9701,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8393,
-        "extractive_coverage_min2": 0.5714,
-        "extractive_coverage_min3": 0.4286,
+        "extractive_coverage_min2": 0.5833,
+        "extractive_coverage_min3": 0.4405,
         "longest_novel_span_length": 12,
         "non_verbatim_node_count": 27,
         "non_verbatim_nodes": [
@@ -6549,16 +9892,16 @@
             "text": "format guide click-by-click the operator is"
           },
           {
-            "end": 95,
-            "length": 5,
-            "start": 90,
-            "text": "now registrar status unconfirmed candidates"
-          },
-          {
             "end": 13,
             "length": 3,
             "start": 10,
             "text": "and onto the"
+          },
+          {
+            "end": 42,
+            "length": 3,
+            "start": 39,
+            "text": "acme-studio.pages.dev deploy method"
           }
         ],
         "status": "scored",
@@ -6595,7 +9938,7 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8415,
-        "extractive_coverage_min2": 0.6599,
+        "extractive_coverage_min2": 0.6657,
         "extractive_coverage_min3": 0.5216,
         "longest_novel_span_length": 7,
         "non_verbatim_node_count": 44,
@@ -6865,7 +10208,7 @@
             "text": "completing DNS today is accepted; the launch decision belongs to the operator."
           }
         ],
-        "novel_span_count": 42,
+        "novel_span_count": 43,
         "novel_span_count_ge3": 20,
         "output_token_count": 347,
         "representative_novel_spans": [
@@ -6888,16 +10231,16 @@
             "text": "account personal-account blast-radius limit shared account"
           },
           {
-            "end": 131,
-            "length": 6,
-            "start": 125,
-            "text": "registration now registrar status unconfirmed candidates"
-          },
-          {
             "end": 169,
             "length": 6,
             "start": 163,
             "text": "ordered asks identify and snapshot registrar"
+          },
+          {
+            "end": 267,
+            "length": 5,
+            "start": 262,
+            "text": "do this before the cutover"
           }
         ],
         "status": "scored",
@@ -6936,7 +10279,7 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8352,
-        "extractive_coverage_min2": 0.6147,
+        "extractive_coverage_min2": 0.6192,
         "extractive_coverage_min3": 0.5256,
         "longest_novel_span_length": 13,
         "non_verbatim_node_count": 74,
@@ -7387,7 +10730,7 @@
           }
         ],
         "novel_span_count": 51,
-        "novel_span_count_ge3": 20,
+        "novel_span_count_ge3": 19,
         "output_token_count": 449,
         "representative_novel_spans": [
           {
@@ -7454,7 +10797,7 @@
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8587,
         "extractive_coverage_min2": 0.587,
-        "extractive_coverage_min3": 0.4783,
+        "extractive_coverage_min3": 0.5,
         "longest_novel_span_length": 11,
         "non_verbatim_node_count": 12,
         "non_verbatim_nodes": [
@@ -7600,8 +10943,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8636,
-        "extractive_coverage_min2": 0.6182,
-        "extractive_coverage_min3": 0.5182,
+        "extractive_coverage_min2": 0.6227,
+        "extractive_coverage_min3": 0.5318,
         "longest_novel_span_length": 12,
         "non_verbatim_node_count": 33,
         "non_verbatim_nodes": [
@@ -7805,7 +11148,7 @@
           }
         ],
         "novel_span_count": 29,
-        "novel_span_count_ge3": 12,
+        "novel_span_count_ge3": 11,
         "output_token_count": 220,
         "representative_novel_spans": [
           {
@@ -7872,9 +11215,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7627,
-        "extractive_coverage_min2": 0.4746,
-        "extractive_coverage_min3": 0.2847,
+        "extractive_coverage_min1": 0.7653,
+        "extractive_coverage_min2": 0.4762,
+        "extractive_coverage_min3": 0.2857,
         "longest_novel_span_length": 23,
         "non_verbatim_node_count": 50,
         "non_verbatim_nodes": [
@@ -8181,36 +11524,36 @@
         ],
         "novel_span_count": 32,
         "novel_span_count_ge3": 18,
-        "output_token_count": 295,
+        "output_token_count": 294,
         "representative_novel_spans": [
           {
-            "end": 230,
+            "end": 229,
             "length": 23,
-            "start": 207,
+            "start": 206,
             "text": "correctly http \u2192 https redirect works www \u2194 apex canonicalization correct extensionless paths return 200 e.g /about step 6 documentation + notification save"
           },
           {
-            "end": 270,
+            "end": 269,
             "length": 16,
-            "start": 254,
+            "start": 253,
             "text": "post-cutover enables fast revert if needed dns revert fastest on path a slower on path b"
           },
           {
-            "end": 82,
+            "end": 81,
             "length": 10,
-            "start": 72,
+            "start": 71,
             "text": "written snapshot snapshot saved for rollback reference step 2 choose"
           },
           {
-            "end": 112,
+            "end": 111,
             "length": 10,
-            "start": 102,
+            "start": 101,
             "text": "only if it supports alias/cname flattening path b move dns"
           },
           {
-            "end": 92,
+            "end": 91,
             "length": 8,
-            "start": 84,
+            "start": 83,
             "text": "path constraint if squarespace hosts dns must support"
           }
         ],
@@ -8240,9 +11583,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7714,
-        "extractive_coverage_min2": 0.4857,
-        "extractive_coverage_min3": 0.4286,
+        "extractive_coverage_min1": 0.7941,
+        "extractive_coverage_min2": 0.5294,
+        "extractive_coverage_min3": 0.4706,
         "longest_novel_span_length": 5,
         "non_verbatim_node_count": 5,
         "non_verbatim_nodes": [
@@ -8279,36 +11622,36 @@
         ],
         "novel_span_count": 5,
         "novel_span_count_ge3": 4,
-        "output_token_count": 35,
+        "output_token_count": 34,
         "representative_novel_spans": [
           {
-            "end": 5,
+            "end": 18,
             "length": 5,
-            "start": 0,
-            "text": "domain migration registrar unconfirmed \u2014"
-          },
-          {
-            "end": 19,
-            "length": 5,
-            "start": 14,
+            "start": 13,
             "text": "path dns record cutover revertible"
           },
           {
-            "end": 35,
+            "end": 34,
             "length": 4,
-            "start": 31,
+            "start": 30,
             "text": "broken accepted by user"
           },
           {
-            "end": 24,
+            "end": 3,
             "length": 3,
-            "start": 21,
+            "start": 0,
+            "text": "domain migration registrar"
+          },
+          {
+            "end": 23,
+            "length": 3,
+            "start": 20,
             "text": "squarespace as rollback"
           },
           {
-            "end": 28,
+            "end": 27,
             "length": 1,
-            "start": 27,
+            "start": 26,
             "text": "risk"
           }
         ],
@@ -8343,9 +11686,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8133,
-        "extractive_coverage_min2": 0.5361,
-        "extractive_coverage_min3": 0.3434,
+        "extractive_coverage_min1": 0.8182,
+        "extractive_coverage_min2": 0.5455,
+        "extractive_coverage_min3": 0.3515,
         "longest_novel_span_length": 15,
         "non_verbatim_node_count": 19,
         "non_verbatim_nodes": [
@@ -8464,32 +11807,32 @@
             "text": "contact form backend is broken (being fixed separately) but user accepts the risk and will proceed"
           }
         ],
-        "novel_span_count": 22,
+        "novel_span_count": 21,
         "novel_span_count_ge3": 9,
-        "output_token_count": 166,
+        "output_token_count": 165,
         "representative_novel_spans": [
           {
-            "end": 97,
+            "end": 96,
             "length": 15,
-            "start": 82,
+            "start": 81,
             "text": "tradeoff dns move weakens instant-rollback property requires documented procedure instead preference record-level cutover that reverts"
           },
           {
-            "end": 66,
+            "end": 65,
             "length": 8,
-            "start": 58,
+            "start": 57,
             "text": "decision if squarespace hosts dns confirm it supports"
           },
           {
-            "end": 166,
+            "end": 165,
             "length": 8,
-            "start": 158,
+            "start": 157,
             "text": "but user accepts the risk and will proceed"
           },
           {
-            "end": 139,
+            "end": 138,
             "length": 7,
-            "start": 132,
+            "start": 131,
             "text": "verify https certs canonicalization extensionless paths save"
           },
           {
@@ -8503,6 +11846,612 @@
         "total_semantic_nodes": 26,
         "verbatim_node_count": 7,
         "verbatim_node_rate": 0.2692
+      }
+    },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 9,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.2222
+          },
+          "concept": {
+            "total": 6,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.3333
+          },
+          "enumerator": {
+            "total": 18,
+            "verbatim": 4,
+            "verbatim_node_rate": 0.2222
+          },
+          "explanation": {
+            "total": 12,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.0833
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8895,
+        "extractive_coverage_min2": 0.7025,
+        "extractive_coverage_min3": 0.6119,
+        "longest_novel_span_length": 10,
+        "non_verbatim_node_count": 36,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Migration task"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Goal"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "Migrate acme-studio.com from the old Squarespace site to an already-deployed Cloudflare Pages site, guided click-by-click, with the user logged into the relevant dashboards and able to screen-share tabs."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 5,
+            "text": "live at acme-studio.pages.dev"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 7,
+            "text": "account personal-account"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 8,
+            "text": "Protected site"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 10,
+            "text": "CRITICAL: the same Cloudflare account also hosts the personal site, project \"personal- portfolio\" (personal-portfolio.pages.dev). Do not touch that project or its DNS."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 12,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 13,
+            "text": "Squarespace, still live at acme-studio.com. It must remain intact as a rollback target for about 2 weeks after cutover."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 14,
+            "text": "Preferred approach"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 15,
+            "text": "A DNS-record cutover that can be reverted in minutes."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 16,
+            "text": "Forbidden steps"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 17,
+            "text": "cancel Squarespace subscription"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 18,
+            "text": "delete Squarespace site"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "transfer domain registration now"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 21,
+            "text": "Certainty"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 23,
+            "text": "First step"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 24,
+            "text": "Identify it together using whois and what the Squarespace/Domains dashboard shows."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 25,
+            "text": "Requested steps"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 26,
+            "text": "Identify registrar and DNS host"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 27,
+            "text": "Also list current DNS records, so a written rollback snapshot exists before anything changes."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 28,
+            "text": "Decide apex and www path"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 29,
+            "text": "Choose the cleanest way to point apex and www at the Pages project. If DNS stays at Squarespace, confirm whether it supports what the apex needs (CNAME flattening/ALIAS). If not, walk through moving just DNS hosting to Cloudflare (add site as a free zone, import records, switch nameservers) while keeping registration where it is. This weakens the instant-rollback property, so state the actual rollback procedure and time for whichever path is taken."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 31,
+            "text": "Do this first, if the current host allows it."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 32,
+            "text": "Add custom domains"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 33,
+            "text": "In Cloudflare Pages > acme-studio > Custom domains, add acme-studio.com and www.acme- studio.com, then make the DNS changes it prescribes."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 35,
+            "text": "apex and www resolve over HTTPS"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 36,
+            "text": "certificate issued"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 37,
+            "text": "http to https redirect works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 38,
+            "text": "www/apex canonicalization works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 39,
+            "text": "/about (extensionless) returns 200"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 40,
+            "text": "Save rollback note"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 41,
+            "text": "Give the exact rollback steps as a saved note, and remind the user to submit the sitemap in Google Search Console after cutover."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 42,
+            "text": "Known issue"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 43,
+            "text": "Status"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 44,
+            "text": "The contact form backend is not functional yet and is being fixed separately. If DNS completes today, that is accepted; the launch decision is the user's."
+          }
+        ],
+        "novel_span_count": 37,
+        "novel_span_count_ge3": 13,
+        "output_token_count": 353,
+        "representative_novel_spans": [
+          {
+            "end": 172,
+            "length": 10,
+            "start": 162,
+            "text": "exists before anything changes decide apex and www path choose"
+          },
+          {
+            "end": 140,
+            "length": 8,
+            "start": 132,
+            "text": "first step identify it together using whois and"
+          },
+          {
+            "end": 291,
+            "length": 7,
+            "start": 284,
+            "text": "certificate issued http to https redirect works"
+          },
+          {
+            "end": 348,
+            "length": 7,
+            "start": 341,
+            "text": "dns completes today that is accepted the"
+          },
+          {
+            "end": 21,
+            "length": 5,
+            "start": 16,
+            "text": "guided click-by-click with the user"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 45,
+        "verbatim_node_count": 9,
+        "verbatim_node_rate": 0.2
+      }
+    },
+    "sonnet-v0.10.0-nolint": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 9,
+            "verbatim": 5,
+            "verbatim_node_rate": 0.5556
+          },
+          "concept": {
+            "total": 4,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          },
+          "enumerator": {
+            "total": 20,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.15
+          },
+          "explanation": {
+            "total": 15,
+            "verbatim": 2,
+            "verbatim_node_rate": 0.1333
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.8899,
+        "extractive_coverage_min2": 0.687,
+        "extractive_coverage_min3": 0.5768,
+        "longest_novel_span_length": 14,
+        "non_verbatim_node_count": 38,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Migration task"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Goal"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "Migrate acme-studio.com from the old Squarespace site to an already-deployed Cloudflare Pages site. Guide the user click-by-click; they will be logged into the relevant dashboards and can screen-share tabs."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 5,
+            "text": "Live at acme-studio.pages.dev"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 6,
+            "text": "Deployed by wrangler upload"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 7,
+            "text": "Direct uploads, not git-connected."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 8,
+            "text": "Account personal-account"
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 9,
+            "text": "Constraints"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 10,
+            "text": "Protected project"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 11,
+            "text": "CRITICAL: the same Cloudflare account also hosts the personal site, project personal-portfolio at personal-portfolio.pages.dev. Do not touch that project or its DNS."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 13,
+            "text": "Squarespace, live at acme-studio.com"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 15,
+            "text": "It must remain intact for about 2 weeks after cutover."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 16,
+            "text": "Cutover preference"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 17,
+            "text": "Prefer a DNS-record cutover the user can revert in minutes; avoid destructive steps."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 18,
+            "text": "Avoided steps"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 19,
+            "text": "Cancel Squarespace subscription"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 20,
+            "text": "Delete Squarespace site"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 21,
+            "text": "Transfer domain registration now"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 23,
+            "text": "Unconfirmed. Likely Squarespace Domains, since the site was built there; possibly Google Domains legacy or another registrar."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 24,
+            "text": "Requested steps"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 25,
+            "text": "Identify registrar and DNS host"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 26,
+            "text": "Use whois and what the Squarespace or Domains dashboard shows. List current DNS records as a written rollback snapshot before changing anything."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 27,
+            "text": "Choose apex and www path"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 28,
+            "text": "If DNS stays at Squarespace, confirm whether it supports what the apex needs: CNAME flattening or ALIAS."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 29,
+            "text": "If not, move just DNS hosting to Cloudflare: add the site as a free zone, import records, switch nameservers, and keep registration where it is. This weakens the instant-rollback property, so give the actual rollback procedure and time for the chosen path."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 31,
+            "text": "Only if the current host allows it."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 32,
+            "text": "Add custom domains"
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 34,
+            "text": "Verify cutover"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 35,
+            "text": "Apex and www resolve over HTTPS"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 36,
+            "text": "Certificate issued"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 37,
+            "text": "http to https redirect works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 38,
+            "text": "www and apex canonicalization works"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 39,
+            "text": "Extensionless /about returns 200"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 40,
+            "text": "The URL is https://acme-studio.com/about."
+          },
+          {
+            "depth": 1,
+            "family": "uroman",
+            "index": 41,
+            "text": "Save rollback note"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 42,
+            "text": "Give the exact rollback steps as a saved note, and remind the user to submit the sitemap in Google Search Console after cutover."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 43,
+            "text": "Known issue"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 47,
+            "text": "If DNS is completed today, that is accepted. The launch decision belongs to the user."
+          }
+        ],
+        "novel_span_count": 35,
+        "novel_span_count_ge3": 16,
+        "output_token_count": 345,
+        "representative_novel_spans": [
+          {
+            "end": 285,
+            "length": 14,
+            "start": 271,
+            "text": "certificate issued http to https redirect works www and apex canonicalization works extensionless /about"
+          },
+          {
+            "end": 339,
+            "length": 9,
+            "start": 330,
+            "text": "if dns is completed today that is accepted the"
+          },
+          {
+            "end": 295,
+            "length": 8,
+            "start": 287,
+            "text": "the url is https://acme-studio.com/about save rollback note give"
+          },
+          {
+            "end": 45,
+            "length": 6,
+            "start": 39,
+            "text": "acme-studio.pages.dev deployed by wrangler upload direct"
+          },
+          {
+            "end": 173,
+            "length": 6,
+            "start": 167,
+            "text": "choose apex and www path if"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 48,
+        "verbatim_node_count": 10,
+        "verbatim_node_rate": 0.2083
       }
     },
     "test_class": "pressure-tests"
@@ -9592,9 +13541,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9791,
-        "extractive_coverage_min2": 0.8396,
-        "extractive_coverage_min3": 0.756,
+        "extractive_coverage_min1": 0.9786,
+        "extractive_coverage_min2": 0.8549,
+        "extractive_coverage_min3": 0.7739,
         "longest_novel_span_length": 11,
         "non_verbatim_node_count": 49,
         "non_verbatim_nodes": [
@@ -9893,39 +13842,39 @@
             "text": "no alert-handling instructions changed in this pass; every surviving section's actual guidance is byte-for-byte the same as before, only the file layout and the index changed"
           }
         ],
-        "novel_span_count": 59,
-        "novel_span_count_ge3": 21,
-        "output_token_count": 910,
+        "novel_span_count": 57,
+        "novel_span_count_ge3": 18,
+        "output_token_count": 889,
         "representative_novel_spans": [
           {
-            "end": 727,
+            "end": 707,
             "length": 11,
-            "start": 716,
+            "start": 696,
             "text": "same-class failure in five days prompted a proposal to alert on"
           },
           {
-            "end": 315,
-            "length": 6,
-            "start": 309,
-            "text": "until it ships alert five \u2014"
-          },
-          {
-            "end": 391,
-            "length": 6,
-            "start": 385,
-            "text": "data-platform workstreams v3.14.1 \u2014 launch-crash fix"
-          },
-          {
-            "end": 94,
+            "end": 153,
             "length": 5,
-            "start": 89,
-            "text": "alert three \u2014 stale cache"
+            "start": 148,
+            "text": "letting a stale check pass"
           },
           {
-            "end": 125,
+            "end": 310,
             "length": 5,
-            "start": 120,
-            "text": "alert four \u2014 top priority"
+            "start": 305,
+            "text": "until it ships alert five"
+          },
+          {
+            "end": 384,
+            "length": 5,
+            "start": 379,
+            "text": "data-platform workstreams v3.14.1 launch-crash fix"
+          },
+          {
+            "end": 659,
+            "length": 5,
+            "start": 654,
+            "text": "it and read warehouse_region which"
           }
         ],
         "status": "scored",
@@ -10094,10 +14043,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.9291,
-        "extractive_coverage_min2": 0.6478,
-        "extractive_coverage_min3": 0.4444,
-        "longest_novel_span_length": 31,
+        "extractive_coverage_min1": 0.9265,
+        "extractive_coverage_min2": 0.6544,
+        "extractive_coverage_min3": 0.4632,
+        "longest_novel_span_length": 30,
         "non_verbatim_node_count": 34,
         "non_verbatim_nodes": [
           {
@@ -10305,45 +14254,462 @@
             "text": "three newly split files still need code-owner metadata updated to the right team \u2014 a minor cleanup with no urgency"
           }
         ],
-        "novel_span_count": 50,
-        "novel_span_count_ge3": 20,
-        "output_token_count": 423,
+        "novel_span_count": 48,
+        "novel_span_count_ge3": 18,
+        "output_token_count": 408,
         "representative_novel_spans": [
           {
-            "end": 38,
-            "length": 31,
+            "end": 37,
+            "length": 30,
             "start": 7,
-            "text": "deploy latency stale cache disk space and a dependent-service outage \u2014 cleared within minutes via autoscaling self-resolution or a quick manual fix no lasting impact alert four duplicate charges a payment-retry"
+            "text": "deploy latency stale cache disk space and a dependent-service outage cleared within minutes via autoscaling self-resolution or a quick manual fix no lasting impact alert four duplicate charges a payment-retry"
           },
           {
-            "end": 319,
+            "end": 307,
             "length": 11,
-            "start": 308,
+            "start": 296,
             "text": "same-class failure in five days prompted a proposal to alert on"
           },
           {
-            "end": 184,
-            "length": 6,
-            "start": 178,
-            "text": "another v3.14.4 \u2014 accessibility setting lets"
-          },
-          {
-            "end": 248,
-            "length": 6,
-            "start": 242,
-            "text": "support-tickets-connector \u2014 column renamed priority renamed"
-          },
-          {
-            "end": 267,
+            "end": 177,
             "length": 5,
-            "start": 262,
-            "text": "inventory-connector \u2014 column dropped warehouse_region_legacy"
+            "start": 172,
+            "text": "another v3.14.4 accessibility setting lets"
+          },
+          {
+            "end": 204,
+            "length": 5,
+            "start": 199,
+            "text": "crm-connector column renamed lead_status renamed"
+          },
+          {
+            "end": 238,
+            "length": 5,
+            "start": 233,
+            "text": "support-tickets-connector column renamed priority renamed"
           }
         ],
         "status": "scored",
         "total_semantic_nodes": 39,
         "verbatim_node_count": 5,
         "verbatim_node_rate": 0.1282
+      }
+    },
+    "sonnet-v0.10.0": {
+      "deep": {
+        "status": "missing"
+      },
+      "skim": {
+        "status": "missing"
+      },
+      "standard": {
+        "allowlisted_node_count": 0,
+        "allowlisted_nodes": [],
+        "by_role": {
+          "attribute": {
+            "total": 19,
+            "verbatim": 12,
+            "verbatim_node_rate": 0.6316
+          },
+          "concept": {
+            "total": 5,
+            "verbatim": 1,
+            "verbatim_node_rate": 0.2
+          },
+          "enumerator": {
+            "total": 18,
+            "verbatim": 3,
+            "verbatim_node_rate": 0.1667
+          },
+          "explanation": {
+            "total": 30,
+            "verbatim": 0,
+            "verbatim_node_rate": 0.0
+          }
+        },
+        "empty_node_count": 0,
+        "extractive_coverage_min1": 0.9737,
+        "extractive_coverage_min2": 0.8246,
+        "extractive_coverage_min3": 0.7291,
+        "longest_novel_span_length": 7,
+        "non_verbatim_node_count": 56,
+        "non_verbatim_nodes": [
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 0,
+            "text": "Recap scope"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 1,
+            "text": "Grouping"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 2,
+            "text": "Four workstreams ran in parallel this week and do not intersect; they are grouped only because they happened in the same week."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 3,
+            "text": "Checkout reliability"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 6,
+            "text": "Autoscaler added capacity during a traffic burst; cleared in 3 minutes with no human involvement."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 7,
+            "text": "Deploy latency warning"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 8,
+            "text": "Fired during a routine deploy; resolved on its own once traffic normalized across new pods, about 5 minutes."
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 10,
+            "text": "A cache layer served slightly outdated pricing data; an engineer manually flushed the affected keys and it cleared in about 8 minutes, with no customer-facing impact confirmed afterward."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 11,
+            "text": "Duplicate charges"
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 13,
+            "text": "About 140 customers were charged twice for the same order within a 40-minute window, roughly 09:10 to 09:50."
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 15,
+            "text": "A race condition in the payment-confirmation retry path: two retries fired close enough together that both read the confirmation status before either wrote it, so the check ran against stale state and let a duplicate charge through. The retry path is missing an idempotency check."
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 17,
+            "text": "No alert or monitoring signal caught it, as the retry path's error rate and latency stayed within normal bounds. A support ticket flagged the duplicate charge roughly six hours later and an engineer traced it through the retry path's logs."
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 19,
+            "text": "The full blast radius was confirmed at about 140 customers and all were refunded the same day the ticket came in, before the postmortem was finished."
+          },
+          {
+            "depth": 3,
+            "family": "attr",
+            "index": 20,
+            "text": "Fix status"
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 21,
+            "text": "A design for the idempotency check exists but has not been reviewed; the fix has not shipped."
+          },
+          {
+            "depth": 4,
+            "family": "arrow",
+            "index": 23,
+            "text": "Highest-priority unresolved action for checkout-service, ranked above every other open item on the board, as the race condition is still live in production and could recur at any time until the check ships."
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 25,
+            "text": "A log volume approached capacity; a log-rotation job was triggered manually and it cleared in about 2 minutes."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 26,
+            "text": "Dependency 500 spike"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 27,
+            "text": "Traced to an outage in an unrelated dependent service, not a checkout-service fault; resolved on its own about 6 minutes later."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 28,
+            "text": "Comparison"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 29,
+            "text": "Only the fourth alert had real financial impact, is still unresolved at the code level, and was missed by automated monitoring; the other five were unremarkable operational noise."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 30,
+            "text": "Mobile releases"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 32,
+            "text": "v3.14.1 launch crash"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 33,
+            "text": "Fixed a crash on launch for users on one specific older OS version with a one-line null check; shipped the same day it was found."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 34,
+            "text": "v3.14.2 layout bug"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 35,
+            "text": "A button overlapped the status bar on devices with a particular screen notch shape; purely cosmetic, no functional impact."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 36,
+            "text": "v3.14.3 hotfix"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 37,
+            "text": "Rushed fix for a login-flow regression introduced by v3.14.1's change: the null check was slightly too aggressive and also suppressed a legitimate error state, so v3.14.3 narrowed the condition."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 38,
+            "text": "v3.14.4 animation setting"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 39,
+            "text": "Added a setting to disable a specific animation, in response to accessibility feedback."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 40,
+            "text": "Dependencies"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 41,
+            "text": "v3.14.3 is the only release that depends on an earlier one in the train, v3.14.1. The other releases and the train as a whole are independent of the other workstreams."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 44,
+            "text": "Upstream schema drift: a source system added or renamed a column without notice, the connector's fixed schema mapping broke on ingest, and the load failed until the mapping was updated. Five source connectors in the data-platform ETL pipeline were hit."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 46,
+            "text": "`crm-connector` Monday"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 47,
+            "text": "The source CRM renamed `lead_status` to `pipeline_stage`; the mapping was updated the same day."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 48,
+            "text": "`billing-events-connector` Tuesday"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 49,
+            "text": "A new `currency_code` column was added upstream with no mapping entry; the connector was updated to include it, defaulting historical rows to the existing single-currency assumption."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 50,
+            "text": "`support-tickets-connector` Wednesday"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 51,
+            "text": "Same reason as crm-connector, a renamed column, `priority` to `severity`; fixed the same way, by a mapping update."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 52,
+            "text": "`inventory-connector` Thursday"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 53,
+            "text": "An upstream column, `warehouse_region_legacy`, was dropped entirely rather than renamed; the mapping stopped referencing it and now reads the newer `warehouse_region`, which had existed in parallel for months."
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 54,
+            "text": "`marketing-events-connector` Friday"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 55,
+            "text": "`campaign_id` was renamed to `campaign_uuid`; fixed the same way as the rest."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 57,
+            "text": "As this was the fifth time in as many days that the same failure class hit a different connector, an item was opened to add schema-drift detection that alerts before a connector fails at ingest, not after. That work has not started; it is logged as a next-quarter candidate, not yet scheduled."
+          },
+          {
+            "depth": 0,
+            "family": "dash",
+            "index": 58,
+            "text": "Runbook cleanup"
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 59,
+            "text": "Problem"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 60,
+            "text": "The on-call runbook covered 40 alert types across a dozen services, but its table of contents had not been updated in over a year, so several sections were effectively unreachable without a full-text search."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 61,
+            "text": "Changes"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 62,
+            "text": "split into per-service files"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 63,
+            "text": "added top-level index"
+          },
+          {
+            "depth": 2,
+            "family": "lalpha",
+            "index": 64,
+            "text": "archived nine decommissioned sections"
+          },
+          {
+            "depth": 3,
+            "family": "arrow",
+            "index": 65,
+            "text": "They described alerts for services since fully decommissioned that no longer exist."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 67,
+            "text": "No alert-handling instructions changed; every surviving section's guidance is byte-for-byte the same, and only the file layout and index changed."
+          },
+          {
+            "depth": 1,
+            "family": "attr",
+            "index": 68,
+            "text": "Trigger"
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 69,
+            "text": "A new hire's feedback during their first on-call shift: they could not find the right section under time pressure during a real page. No incident of the runbook causing a mishandled alert prompted it."
+          },
+          {
+            "depth": 2,
+            "family": "arrow",
+            "index": 71,
+            "text": "Three of the newly split-out files still need their code-owner metadata updated to point at the right team; a small cleanup task with no urgency."
+          }
+        ],
+        "novel_span_count": 66,
+        "novel_span_count_ge3": 22,
+        "output_token_count": 838,
+        "representative_novel_spans": [
+          {
+            "end": 468,
+            "length": 7,
+            "start": 461,
+            "text": "only release that depends on an earlier"
+          },
+          {
+            "end": 634,
+            "length": 7,
+            "start": 627,
+            "text": "marketing-events-connector friday campaign_id was renamed to campaign_uuid"
+          },
+          {
+            "end": 363,
+            "length": 6,
+            "start": 357,
+            "text": "mobile releases releases v3.14.1 launch crash"
+          },
+          {
+            "end": 617,
+            "length": 6,
+            "start": 611,
+            "text": "stopped referencing it and now reads"
+          },
+          {
+            "end": 737,
+            "length": 6,
+            "start": 731,
+            "text": "changes split into per-service files added"
+          }
+        ],
+        "status": "scored",
+        "total_semantic_nodes": 72,
+        "verbatim_node_count": 16,
+        "verbatim_node_rate": 0.2222
       }
     },
     "test_class": "pressure-tests"

@@ -650,7 +650,7 @@ for fixture_file in fixture_files:
         validation_failures += 1
         print(f'SC-005 {fixture_file.name}: {type(e).__name__}: {e}')
 
-if validation_failures == 0:
+if validation_failures == 0 and total_records > 0:
     print(f'SC-005 claim-list sweep: {len(fixture_files)} fixtures, {total_records} records, 0 validation failures')
     sys.exit(0)
 else:
@@ -831,8 +831,6 @@ for name in sorted(os.listdir(root)):
         continue
     if c.get("r5_counts", {}).get("expect_r5"):
         continue
-    if "````" in open(os.path.join(d, "expected.md"), encoding="utf-8").read():
-        continue
     print(name + "\t" + str(c["width"]))
 PY
 )
@@ -861,6 +859,15 @@ if [ -f "$fixture_file" ]; then
 else
   assert "bad_label_style_wordy.md exists" 1
 fi
+
+# ---------------------------------------------------------------------------
+# Qualifier-drop check: source text vs. outline
+# ---------------------------------------------------------------------------
+qualifier_dir="$SKILL_DIR/tests/fixtures/qualifier"
+python3 "$SKILL_DIR/tests/qualifier_check.py" "$qualifier_dir/source.md" "$qualifier_dir/good_qualifier.md" >"$smoke_tmp/qualifier_good.out" 2>&1; rc=$?
+[ "$rc" -eq 0 ] && grep -q "PASS (0 dropped, 5 kept" "$smoke_tmp/qualifier_good.out" && assert "good_qualifier.md keeps every qualifier" 0 || assert "good_qualifier.md keeps every qualifier" 1
+python3 "$SKILL_DIR/tests/qualifier_check.py" "$qualifier_dir/source.md" "$qualifier_dir/bad_qualifier.md" >"$smoke_tmp/qualifier_bad.out" 2>&1; rc=$?
+[ "$rc" -eq 1 ] && grep -q "FAIL (4 dropped" "$smoke_tmp/qualifier_bad.out" && assert "bad_qualifier.md reports four drops" 0 || assert "bad_qualifier.md reports four drops" 1
 
 # ---------------------------------------------------------------------------
 # Summary

@@ -139,9 +139,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.807,
-        "extractive_coverage_min2": 0.4185,
-        "extractive_coverage_min3": 0.1838,
+        "extractive_coverage_min1": 0.8177,
+        "extractive_coverage_min2": 0.424,
+        "extractive_coverage_min3": 0.1863,
         "longest_novel_span_length": 19,
         "non_verbatim_node_count": 29,
         "non_verbatim_nodes": [
@@ -321,32 +321,32 @@
           }
         ],
         "novel_span_count": 96,
-        "novel_span_count_ge3": 65,
-        "output_token_count": 767,
+        "novel_span_count_ge3": 64,
+        "output_token_count": 757,
         "representative_novel_spans": [
           {
-            "end": 761,
+            "end": 751,
             "length": 19,
-            "start": 742,
+            "start": 732,
             "text": "baselines even without extra unlabeled data adding large-scale unlabeled pre-training data giga-cm further improves results future work targets additional"
           },
           {
-            "end": 363,
+            "end": 679,
             "length": 15,
-            "start": 348,
-            "text": "— avoids a mask]-token train/inference mismatch keeps the surrounding document comprehensible and preserves copying ability"
-          },
-          {
-            "end": 431,
-            "length": 15,
-            "start": 416,
-            "text": "— 96,834 training / 4,000 validation / 3,452 test examples test = articles from jan"
-          },
-          {
-            "end": 688,
-            "length": 15,
-            "start": 673,
+            "start": 664,
             "text": "of any system except human-written gold summaries a paired t-test on converted ratings shows step"
+          },
+          {
+            "end": 357,
+            "length": 14,
+            "start": 343,
+            "text": "avoids a mask]-token train/inference mismatch keeps the surrounding document comprehensible and preserves copying ability"
+          },
+          {
+            "end": 423,
+            "length": 14,
+            "start": 409,
+            "text": "96,834 training / 4,000 validation / 3,452 test examples test = articles from jan"
           },
           {
             "end": 67,
@@ -570,9 +570,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8339,
-        "extractive_coverage_min2": 0.4702,
-        "extractive_coverage_min3": 0.2445,
+        "extractive_coverage_min1": 0.8498,
+        "extractive_coverage_min2": 0.4792,
+        "extractive_coverage_min3": 0.2492,
         "longest_novel_span_length": 18,
         "non_verbatim_node_count": 19,
         "non_verbatim_nodes": [
@@ -692,8 +692,8 @@
           }
         ],
         "novel_span_count": 40,
-        "novel_span_count_ge3": 27,
-        "output_token_count": 319,
+        "novel_span_count_ge3": 26,
+        "output_token_count": 313,
         "representative_novel_spans": [
           {
             "end": 87,
@@ -708,22 +708,22 @@
             "text": "limited by redundancy and length and human summaries are naturally abstractive anyway"
           },
           {
-            "end": 206,
+            "end": 200,
             "length": 10,
-            "start": 196,
+            "start": 190,
             "text": "evaluation automatic rouge-1/2/l scoring plus human ranking of informativeness fluency"
           },
           {
-            "end": 140,
-            "length": 9,
-            "start": 131,
-            "text": "architecture encoder — roberta-large-initialized 24 layers decoder — shallower"
+            "end": 124,
+            "length": 7,
+            "start": 117,
+            "text": "but share encoder/decoder parameters or target sentence-level"
           },
           {
-            "end": 125,
+            "end": 137,
             "length": 7,
-            "start": 118,
-            "text": "but share encoder/decoder parameters or target sentence-level"
+            "start": 130,
+            "text": "architecture encoder roberta-large-initialized 24 layers decoder shallower"
           }
         ],
         "status": "scored",
@@ -863,9 +863,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8319,
-        "extractive_coverage_min2": 0.4881,
-        "extractive_coverage_min3": 0.269,
+        "extractive_coverage_min1": 0.8364,
+        "extractive_coverage_min2": 0.4907,
+        "extractive_coverage_min3": 0.2726,
         "longest_novel_span_length": 16,
         "non_verbatim_node_count": 36,
         "non_verbatim_nodes": [
@@ -1086,26 +1086,26 @@
             "text": "crosslingual latent variables give only small, non-significant gains because current alignment assumptions leave too few arguments actually aligned; small amounts of direct annotation are markedly more cost-effective than scaling parallel data; future work targets more language pairs, more than two languages jointly, and more inclusive models of role alignment"
           }
         ],
-        "novel_span_count": 124,
+        "novel_span_count": 122,
         "novel_span_count_ge3": 66,
-        "output_token_count": 922,
+        "output_token_count": 917,
         "representative_novel_spans": [
           {
-            "end": 609,
+            "end": 604,
             "length": 16,
-            "start": 593,
+            "start": 588,
             "text": "since this paper's argument-identification f1 85.1% differs from titovcrosslingual's 80.7% possibly because their pipeline discards more"
           },
           {
-            "end": 891,
+            "end": 886,
             "length": 15,
-            "start": 876,
+            "start": 871,
             "text": "give only small non-significant gains because current alignment assumptions leave too few arguments actually aligned"
           },
           {
-            "end": 408,
+            "end": 404,
             "length": 13,
-            "start": 395,
+            "start": 391,
             "text": "arguments identified at f1 85.1% en via lang2011unsupervised's heuristics and 86.5% de via"
           },
           {
@@ -1115,9 +1115,9 @@
             "text": "which is scarce for most languages motivating unsupervised approaches idea a word-aligned"
           },
           {
-            "end": 232,
+            "end": 230,
             "length": 12,
-            "start": 220,
+            "start": 218,
             "text": "role-ordering probability they lack inference & evaluation inference collapsed gibbs sampling draws"
           }
         ],
@@ -1370,9 +1370,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7977,
-        "extractive_coverage_min2": 0.4159,
-        "extractive_coverage_min3": 0.2068,
+        "extractive_coverage_min1": 0.8032,
+        "extractive_coverage_min2": 0.4188,
+        "extractive_coverage_min3": 0.2128,
         "longest_novel_span_length": 16,
         "non_verbatim_node_count": 35,
         "non_verbatim_nodes": [
@@ -1587,14 +1587,14 @@
             "text": "crosslingual latent variables give only small gains because too few arguments are aligned; small amounts of direct annotation are more cost-effective than scaling parallel data; future work targets more language pairs and better alignment models"
           }
         ],
-        "novel_span_count": 60,
+        "novel_span_count": 59,
         "novel_span_count_ge3": 30,
-        "output_token_count": 440,
+        "output_token_count": 437,
         "representative_novel_spans": [
           {
-            "end": 356,
+            "end": 353,
             "length": 16,
-            "start": 340,
+            "start": 337,
             "text": "more data multilingual adding alignments only small non-significant gains over monolingual+europarl likely limited by how few"
           },
           {
@@ -1604,9 +1604,9 @@
             "text": "which is scarce for most languages motivating unsupervised approaches idea a word-aligned"
           },
           {
-            "end": 326,
+            "end": 323,
             "length": 12,
-            "start": 314,
+            "start": 311,
             "text": "and beats titovcrosslingual's reported german f1 adding europarl monolingual only no change"
           },
           {
@@ -1616,9 +1616,9 @@
             "text": "role-ordering probability inference & evaluation inference collapsed gibbs sampling draws"
           },
           {
-            "end": 267,
+            "end": 264,
             "length": 10,
-            "start": 257,
+            "start": 254,
             "text": "semi-supervised transfer pado2009 used graph-based english→german role transfer furstenau2009 used"
           }
         ],
@@ -1744,9 +1744,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8268,
-        "extractive_coverage_min2": 0.4675,
-        "extractive_coverage_min3": 0.251,
+        "extractive_coverage_min1": 0.8353,
+        "extractive_coverage_min2": 0.4723,
+        "extractive_coverage_min3": 0.2535,
         "longest_novel_span_length": 24,
         "non_verbatim_node_count": 27,
         "non_verbatim_nodes": [
@@ -1914,37 +1914,37 @@
           }
         ],
         "novel_span_count": 93,
-        "novel_span_count_ge3": 55,
-        "output_token_count": 785,
+        "novel_span_count_ge3": 53,
+        "output_token_count": 777,
         "representative_novel_spans": [
           {
-            "end": 415,
+            "end": 411,
             "length": 24,
-            "start": 391,
+            "start": 387,
             "text": "larger article count pre-processing pdf-to-text conversion sentence tokenization lowercasing removal of non-word tokens/punctuation/stopwords spacy part-of-speech tagging is applied separately so a word's emotional value"
           },
           {
-            "end": 698,
+            "end": 691,
             "length": 18,
-            "start": 680,
+            "start": 673,
             "text": "scores lower on inspiration and higher on fear by comparison suggesting the inspire don't frighten pattern is specific"
           },
           {
-            "end": 336,
+            "end": 334,
             "length": 16,
-            "start": 320,
+            "start": 318,
             "text": "depechemood over standard text-emotion methods data isis corpus 20 women-targeted articles pulled from dabiq 7 of"
           },
           {
-            "end": 662,
+            "end": 655,
             "length": 12,
-            "start": 650,
+            "start": 643,
             "text": "score highest on inspired and lowest on afraid a pattern that holds"
           },
           {
-            "end": 779,
+            "end": 771,
             "length": 12,
-            "start": 767,
+            "start": 759,
             "text": "text can expose such structural similarities between extremist and mainstream rhetoric offering"
           }
         ],
@@ -2179,9 +2179,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8049,
-        "extractive_coverage_min2": 0.3686,
-        "extractive_coverage_min3": 0.1626,
+        "extractive_coverage_min1": 0.8137,
+        "extractive_coverage_min2": 0.3726,
+        "extractive_coverage_min3": 0.1644,
         "longest_novel_span_length": 16,
         "non_verbatim_node_count": 27,
         "non_verbatim_nodes": [
@@ -2350,19 +2350,13 @@
         ],
         "novel_span_count": 44,
         "novel_span_count_ge3": 29,
-        "output_token_count": 369,
+        "output_token_count": 365,
         "representative_novel_spans": [
           {
-            "end": 215,
+            "end": 214,
             "length": 16,
-            "start": 199,
+            "start": 198,
             "text": "lowercasing stopword/punctuation removal spacy pos tagging so emotion lookup can match a word's grammatical role methods"
-          },
-          {
-            "end": 176,
-            "length": 13,
-            "start": 163,
-            "text": "reader — the distinction this paper's method targets data isis corpus 20 women-targeted"
           },
           {
             "end": 122,
@@ -2371,9 +2365,15 @@
             "text": "utopianism other work compared dabiq/rumiyah's style mostly via expert judgment rather than"
           },
           {
-            "end": 325,
+            "end": 175,
             "length": 12,
-            "start": 313,
+            "start": 163,
+            "text": "reader the distinction this paper's method targets data isis corpus 20 women-targeted"
+          },
+          {
+            "end": 322,
+            "length": 12,
+            "start": 310,
             "text": "baseline which scores lower on inspiration and higher on fear the specific"
           },
           {
@@ -2520,9 +2520,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8305,
-        "extractive_coverage_min2": 0.568,
-        "extractive_coverage_min3": 0.3445,
+        "extractive_coverage_min1": 0.836,
+        "extractive_coverage_min2": 0.5717,
+        "extractive_coverage_min3": 0.3468,
         "longest_novel_span_length": 19,
         "non_verbatim_node_count": 36,
         "non_verbatim_nodes": [
@@ -2743,38 +2743,38 @@
             "text": "explicitly injecting WordNet-derived general knowledge into an end-to-end MRC model's attention mechanisms yields performance comparable to the state of the art while substantially improving both robustness to noise and performance under limited training data; future work plans to draw on larger knowledge bases such as ConceptNet and Freebase to widen the scope and quality of the extracted general knowledge"
           }
         ],
-        "novel_span_count": 152,
-        "novel_span_count_ge3": 58,
-        "output_token_count": 1074,
+        "novel_span_count": 149,
+        "novel_span_count_ge3": 57,
+        "output_token_count": 1067,
         "representative_novel_spans": [
           {
-            "end": 864,
+            "end": 857,
             "length": 19,
-            "start": 845,
+            "start": 838,
             "text": "kar's performance rises only up to k=3 before dropping indicating the extra knowledge becomes noise beyond that point replacing"
           },
           {
-            "end": 122,
+            "end": 121,
             "length": 14,
-            "start": 108,
+            "start": 107,
             "text": "16 types available via nltk's interface e.g hypernym hyponym holonym meronym attribute linking one"
           },
           {
-            "end": 185,
+            "end": 184,
             "length": 13,
-            "start": 172,
+            "start": 171,
             "text": "k without a hop-count limit this set would eventually include nearly all of"
           },
           {
-            "end": 1055,
+            "end": 1048,
             "length": 12,
-            "start": 1043,
+            "start": 1036,
             "text": "and performance under limited training data future work plans to draw on"
           },
           {
-            "end": 392,
+            "end": 386,
             "length": 10,
-            "start": 382,
+            "start": 376,
             "text": "labeled span and inference takes the max of an upper-triangular"
           }
         ],
@@ -3035,9 +3035,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8349,
-        "extractive_coverage_min2": 0.5351,
-        "extractive_coverage_min3": 0.2884,
+        "extractive_coverage_min1": 0.8413,
+        "extractive_coverage_min2": 0.5392,
+        "extractive_coverage_min3": 0.2906,
         "longest_novel_span_length": 21,
         "non_verbatim_node_count": 35,
         "non_verbatim_nodes": [
@@ -3252,9 +3252,9 @@
             "text": "explicitly injecting WordNet-derived general knowledge into an MRC model's attention improves robustness to noise and reduces data hunger without sacrificing accuracy; future work plans to use larger knowledge bases such as ConceptNet and Freebase"
           }
         ],
-        "novel_span_count": 68,
-        "novel_span_count_ge3": 32,
-        "output_token_count": 527,
+        "novel_span_count": 66,
+        "novel_span_count_ge3": 31,
+        "output_token_count": 523,
         "representative_novel_spans": [
           {
             "end": 56,
@@ -3263,15 +3263,15 @@
             "text": "from wordnet and use them understandably and controllably inside an mrc model's attention mechanism rather than encoding external knowledge implicitly into"
           },
           {
-            "end": 373,
+            "end": 369,
             "length": 13,
-            "start": 360,
+            "start": 356,
             "text": "k=3 hidden dimensionality 600 adam optimizer batch size 32 results performance & robustness"
           },
           {
-            "end": 460,
+            "end": 456,
             "length": 12,
-            "start": 448,
+            "start": 444,
             "text": "kar's explicit approach outperforms a prior implicit-encoding approach to using external knowledge"
           },
           {
@@ -3424,9 +3424,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7955,
-        "extractive_coverage_min2": 0.4985,
-        "extractive_coverage_min3": 0.2621,
+        "extractive_coverage_min1": 0.8003,
+        "extractive_coverage_min2": 0.5015,
+        "extractive_coverage_min3": 0.2637,
         "longest_novel_span_length": 19,
         "non_verbatim_node_count": 28,
         "non_verbatim_nodes": [
@@ -3601,7 +3601,7 @@
         ],
         "novel_span_count": 89,
         "novel_span_count_ge3": 48,
-        "output_token_count": 660,
+        "output_token_count": 656,
         "representative_novel_spans": [
           {
             "end": 33,
@@ -3628,10 +3628,10 @@
             "text": "evaluating 19 participating systems and providing the baselines this paper's"
           },
           {
-            "end": 472,
+            "end": 602,
             "length": 10,
-            "start": 462,
-            "text": "prior to unigram extraction feature comparison unigrams alone — favorable"
+            "start": 592,
+            "text": "which favored against but matches the pattern typically seen in"
           }
         ],
         "status": "scored",
@@ -3870,9 +3870,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.7483,
-        "extractive_coverage_min2": 0.3811,
-        "extractive_coverage_min3": 0.1084,
+        "extractive_coverage_min1": 0.7616,
+        "extractive_coverage_min2": 0.3879,
+        "extractive_coverage_min3": 0.1103,
         "longest_novel_span_length": 25,
         "non_verbatim_node_count": 25,
         "non_verbatim_nodes": [
@@ -4029,7 +4029,7 @@
         ],
         "novel_span_count": 37,
         "novel_span_count_ge3": 18,
-        "output_token_count": 286,
+        "output_token_count": 281,
         "representative_novel_spans": [
           {
             "end": 131,
@@ -4044,10 +4044,10 @@
             "text": "which scores the author's general sentiment rather than their stance toward a specific target gap no prior"
           },
           {
-            "end": 194,
-            "length": 17,
-            "start": 177,
-            "text": "per target 10-fold cross-validated after stopword removal feature comparison unigrams — strong favorable results bigrams alone —"
+            "end": 191,
+            "length": 15,
+            "start": 176,
+            "text": "per target 10-fold cross-validated after stopword removal feature comparison unigrams strong favorable results bigrams alone"
           },
           {
             "end": 150,
@@ -4056,9 +4056,9 @@
             "text": "total perfectly balanced 175 favor / 175 against per target release published publicly"
           },
           {
-            "end": 250,
+            "end": 245,
             "length": 9,
-            "start": 241,
+            "start": 236,
             "text": "baselines but consistent with typical sentiment-analysis systems that favor"
           }
         ],
@@ -4659,9 +4659,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8851,
-        "extractive_coverage_min2": 0.6956,
-        "extractive_coverage_min3": 0.5648,
+        "extractive_coverage_min1": 0.8867,
+        "extractive_coverage_min2": 0.6969,
+        "extractive_coverage_min3": 0.5658,
         "longest_novel_span_length": 20,
         "non_verbatim_node_count": 89,
         "non_verbatim_nodes": [
@@ -5200,32 +5200,32 @@
             "text": "open question the authors are interested in whether the approach can continue to scale to deeper models and larger datasets."
           }
         ],
-        "novel_span_count": 183,
-        "novel_span_count_ge3": 71,
-        "output_token_count": 1636,
+        "novel_span_count": 182,
+        "novel_span_count_ge3": 70,
+        "output_token_count": 1633,
         "representative_novel_spans": [
           {
-            "end": 1518,
+            "end": 1515,
             "length": 20,
-            "start": 1498,
+            "start": 1495,
             "text": "were obtained on switchboard but callhome remains a harder subset requiring further work conclusion summary of approach the paper presents"
           },
           {
-            "end": 276,
+            "end": 275,
             "length": 14,
-            "start": 262,
+            "start": 261,
             "text": "contributions the paper states it makes a set of contributions but the itemized list"
           },
           {
-            "end": 295,
+            "end": 294,
             "length": 14,
-            "start": 281,
+            "start": 280,
             "text": "given source text the heading is followed directly by the next section headline results"
           },
           {
-            "end": 911,
+            "end": 909,
             "length": 12,
-            "start": 899,
+            "start": 897,
             "text": "the authors investigated densenet- and densernet-style variants densenet connects each sub-block's output"
           },
           {
@@ -5796,8 +5796,8 @@
         },
         "empty_node_count": 0,
         "extractive_coverage_min1": 0.8221,
-        "extractive_coverage_min2": 0.5544,
-        "extractive_coverage_min3": 0.2897,
+        "extractive_coverage_min2": 0.5559,
+        "extractive_coverage_min3": 0.2912,
         "longest_novel_span_length": 16,
         "non_verbatim_node_count": 76,
         "non_verbatim_nodes": [
@@ -6900,9 +6900,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8975,
-        "extractive_coverage_min2": 0.693,
-        "extractive_coverage_min3": 0.4831,
+        "extractive_coverage_min1": 0.9002,
+        "extractive_coverage_min2": 0.6953,
+        "extractive_coverage_min3": 0.4848,
         "longest_novel_span_length": 14,
         "non_verbatim_node_count": 76,
         "non_verbatim_nodes": [
@@ -7363,20 +7363,20 @@
             "text": "**Acknowledgments** the research was funded in part by the Netherlands Organization for Scientific Research (NWO) under project numbers 639.022.213 and 612.001.218."
           }
         ],
-        "novel_span_count": 241,
-        "novel_span_count_ge3": 93,
-        "output_token_count": 2010,
+        "novel_span_count": 240,
+        "novel_span_count_ge3": 92,
+        "output_token_count": 2005,
         "representative_novel_spans": [
           {
-            "end": 1322,
+            "end": 1319,
             "length": 14,
-            "start": 1308,
+            "start": 1305,
             "text": "naive conclusion and its problem the bleu/aer results might suggest closer attention-alignment correspondence yields"
           },
           {
-            "end": 1352,
+            "end": 1349,
             "length": 11,
-            "start": 1341,
+            "start": 1338,
             "text": "jointly motivating a finer-grained analysis pos-based analysis setup the analysis incorporates"
           },
           {
@@ -7386,15 +7386,15 @@
             "text": "an attention-mechanism error or desired model behavior gap no prior"
           },
           {
-            "end": 1668,
+            "end": 1664,
             "length": 10,
-            "start": 1658,
+            "start": 1654,
             "text": "proxy for attention-alignment closeness in that case verbs verbs show"
           },
           {
-            "end": 1776,
+            "end": 1771,
             "length": 10,
-            "start": 1766,
+            "start": 1761,
             "text": "aligned-word attention share to understand when attention goes to non-aligned"
           }
         ],
@@ -8120,9 +8120,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8467,
-        "extractive_coverage_min2": 0.5628,
-        "extractive_coverage_min3": 0.2953,
+        "extractive_coverage_min1": 0.8504,
+        "extractive_coverage_min2": 0.5655,
+        "extractive_coverage_min3": 0.2972,
         "longest_novel_span_length": 18,
         "non_verbatim_node_count": 79,
         "non_verbatim_nodes": [
@@ -8603,7 +8603,7 @@
         ],
         "novel_span_count": 131,
         "novel_span_count_ge3": 61,
-        "output_token_count": 972,
+        "output_token_count": 969,
         "representative_novel_spans": [
           {
             "end": 50,
@@ -8612,9 +8612,9 @@
             "text": "gap no prior work specifically analyzes what phenomena attention actually captures beyond assuming it equals alignment motivating observation"
           },
           {
-            "end": 727,
+            "end": 726,
             "length": 13,
-            "start": 714,
+            "start": 713,
             "text": "results of alignment-supervised attention training including chen2016guided's domain-specific gains for e-commerce oov terms"
           },
           {
@@ -9398,10 +9398,10 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8752,
-        "extractive_coverage_min2": 0.6399,
-        "extractive_coverage_min3": 0.4522,
-        "longest_novel_span_length": 17,
+        "extractive_coverage_min1": 0.8808,
+        "extractive_coverage_min2": 0.6462,
+        "extractive_coverage_min3": 0.4556,
+        "longest_novel_span_length": 16,
         "non_verbatim_node_count": 88,
         "non_verbatim_nodes": [
           {
@@ -9933,38 +9933,38 @@
             "text": "**Acknowledgments** the research was supported in whole or in part by the Institute of Education Sciences, U.S. Department of Education, through Grant R305A180477 to the University of Pittsburgh; the opinions expressed are the authors' own and do not represent the views of the Institute or the Department of Education."
           }
         ],
-        "novel_span_count": 300,
-        "novel_span_count_ge3": 124,
-        "output_token_count": 2355,
+        "novel_span_count": 301,
+        "novel_span_count_ge3": 120,
+        "output_token_count": 2340,
         "representative_novel_spans": [
           {
-            "end": 404,
-            "length": 17,
-            "start": 387,
-            "text": "— pretraining then fine-tuning bibref1 found domain-transfer training outperformed out-of-domain-only training but could not beat in-domain-only training"
-          },
-          {
-            "end": 1548,
+            "end": 1540,
             "length": 16,
-            "start": 1532,
+            "start": 1524,
             "text": "differ greatly while still allowing some within-cluster diversity and avoiding excessive within-cluster dissimilarity rewriting and scoring"
           },
           {
-            "end": 1480,
+            "end": 400,
             "length": 15,
-            "start": 1465,
+            "start": 385,
+            "text": "then fine-tuning bibref1 found domain-transfer training outperformed out-of-domain-only training but could not beat in-domain-only training"
+          },
+          {
+            "end": 1472,
+            "length": 15,
+            "start": 1457,
             "text": "x has n wordnet synonyms n new summary/reflection versions are created by substituting each synonym"
           },
           {
-            "end": 1807,
+            "end": 1797,
             "length": 14,
-            "start": 1793,
+            "start": 1783,
             "text": "h2 support comparing cnn/dm-only and reflections-only results rows 5–6 17–18 to their tuned counterparts"
           },
           {
-            "end": 831,
+            "end": 825,
             "length": 11,
-            "start": 820,
+            "start": 814,
             "text": "with few or no trained parameters then populated with keywords/snippets via"
           }
         ],
@@ -10614,9 +10614,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8565,
-        "extractive_coverage_min2": 0.5316,
-        "extractive_coverage_min3": 0.2465,
+        "extractive_coverage_min1": 0.8573,
+        "extractive_coverage_min2": 0.5321,
+        "extractive_coverage_min3": 0.2467,
         "longest_novel_span_length": 24,
         "non_verbatim_node_count": 69,
         "non_verbatim_nodes": [
@@ -11037,36 +11037,36 @@
         ],
         "novel_span_count": 152,
         "novel_span_count_ge3": 75,
-        "output_token_count": 1059,
+        "output_token_count": 1058,
         "representative_novel_spans": [
           {
-            "end": 203,
+            "end": 202,
             "length": 24,
-            "start": 179,
+            "start": 178,
             "text": "fragments/grammatical errors uses two-phase pretrain-then-finetune training vs partial retraining or no tuning and unlike bibref1 comparable-sized domains finds tuning does beat in-domain-only training because"
           },
           {
-            "end": 639,
+            "end": 638,
             "length": 20,
-            "start": 619,
+            "start": 618,
             "text": "reflections only and cnn/dm-pretrained then reflection-tuned leave-one-course-out training/testing combined cnn/dm+reflection dictionary used when tuning validation via a random 50% split"
           },
           {
-            "end": 988,
+            "end": 987,
             "length": 13,
-            "start": 975,
+            "start": 974,
             "text": "was preferred most often 49% cs 41% stat2015 versus cnn/dm-only 31% cs 30.9%"
           },
           {
-            "end": 728,
+            "end": 727,
             "length": 10,
-            "start": 718,
+            "start": 717,
             "text": "chosen to keep poi/mp separate while allowing some within-cluster diversity"
           },
           {
-            "end": 909,
+            "end": 908,
             "length": 10,
-            "start": 899,
+            "start": 898,
             "text": "across courses mixed per-metric effects but net positive supports h5"
           }
         ],
@@ -11081,7 +11081,7 @@
     "deep": {
       "compression_ratio": 0.7781,
       "conformance_clean": false,
-      "conformance_violation_count": 145,
+      "conformance_violation_count": 136,
       "conformance_violations": [
         {
           "line": 16,
@@ -11285,53 +11285,8 @@
         },
         {
           "line": 102,
-          "message": "invalid family 'lroman' at depth 1",
+          "message": "invalid family 'lalpha' at depth 1",
           "rule": "R1"
-        },
-        {
-          "line": 94,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 95,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 96,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 97,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 98,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 99,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 100,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 101,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
-        },
-        {
-          "line": 102,
-          "message": "mixed sibling families: {'lalpha', 'lroman'}",
-          "rule": "R6"
         },
         {
           "line": 1,
@@ -11837,9 +11792,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8828,
-        "extractive_coverage_min2": 0.6584,
-        "extractive_coverage_min3": 0.4679,
+        "extractive_coverage_min1": 0.8857,
+        "extractive_coverage_min2": 0.6615,
+        "extractive_coverage_min3": 0.4705,
         "longest_novel_span_length": 14,
         "non_verbatim_node_count": 88,
         "non_verbatim_nodes": [
@@ -12372,38 +12327,38 @@
             "text": "future work future work will focus on training models on long documents directly, i.e. in an end-to-end manner."
           }
         ],
-        "novel_span_count": 274,
+        "novel_span_count": 271,
         "novel_span_count_ge3": 97,
-        "output_token_count": 2090,
+        "output_token_count": 2083,
         "representative_novel_spans": [
           {
-            "end": 691,
+            "end": 687,
             "length": 14,
-            "start": 677,
+            "start": 673,
             "text": "during training fine-tuning variants investigated to study fine-tuning's effect on performance the paper compares"
           },
           {
-            "end": 243,
+            "end": 241,
             "length": 13,
-            "start": 230,
+            "start": 228,
             "text": "enable bert's application to long-text classification via segmentation plus an additional layer over"
           },
           {
-            "end": 1080,
+            "end": 1076,
             "length": 13,
-            "start": 1067,
+            "start": 1063,
             "text": "ratings are binarized at 4.5 satisfied above dissatisfied below which also helps balance"
           },
           {
-            "end": 1665,
+            "end": 1661,
             "length": 10,
-            "start": 1655,
+            "start": 1651,
             "text": "pattern the improvement from robert/tobert over simple averaging/majority-vote is believed"
           },
           {
-            "end": 1701,
+            "end": 1696,
             "length": 10,
-            "start": 1691,
+            "start": 1686,
             "text": "the larger fisher improvement may also relate to less-confident per-segment"
           }
         ],
@@ -13089,9 +13044,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8272,
-        "extractive_coverage_min2": 0.4797,
-        "extractive_coverage_min3": 0.2655,
+        "extractive_coverage_min1": 0.8324,
+        "extractive_coverage_min2": 0.4828,
+        "extractive_coverage_min3": 0.2672,
         "longest_novel_span_length": 19,
         "non_verbatim_node_count": 63,
         "non_verbatim_nodes": [
@@ -13474,9 +13429,9 @@
             "text": "**Conclusions** RoBERT and ToBERT both extend BERT to long-document classification across CSAT, 20newsgroups, and Fisher; ToBERT consistently outperforms RoBERT on both pre-trained and fine-tuned features, and fine-tuned BERT outperforms pre-trained BERT throughout. Both methods beat simple averaging/majority-vote baselines, with the benefit scaling with average document length per task; position embeddings help only marginally (CSAT). Best results are on Fisher, with good CSAT gains over the CNN baseline; both methods are quick to fine-tune with competitive performance. Future work: training directly on long documents end-to-end."
           }
         ],
-        "novel_span_count": 148,
+        "novel_span_count": 147,
         "novel_span_count_ge3": 81,
-        "output_token_count": 1111,
+        "output_token_count": 1104,
         "representative_novel_spans": [
           {
             "end": 67,
@@ -13485,27 +13440,27 @@
             "text": "temporal ordering can matter e.g an angry customer becoming satisfied by call's end so bag-of-words models are ill-suited method"
           },
           {
-            "end": 228,
+            "end": 225,
             "length": 15,
-            "start": 213,
+            "start": 210,
             "text": "and cnn applied to various representations bert and long-sequence prior work bibref17 applies bert to"
           },
           {
-            "end": 468,
+            "end": 462,
             "length": 15,
-            "start": 453,
+            "start": 447,
             "text": "prediction complexity benefit reduces bert's effective complexity to o(n/k · k² = o(nk k ="
           },
           {
-            "end": 633,
+            "end": 627,
             "length": 15,
-            "start": 618,
+            "start": 612,
             "text": "split into 2866 train / 362 validation / 1103 test transcripts obtained via a tdnn-lstm"
           },
           {
-            "end": 616,
+            "end": 610,
             "length": 13,
-            "start": 603,
+            "start": 597,
             "text": "original 1-9 satisfaction ratings binarized at 4.5 satisfied/dissatisfied to balance the skewed distribution"
           }
         ],
@@ -14226,9 +14181,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.8927,
-        "extractive_coverage_min2": 0.7119,
-        "extractive_coverage_min3": 0.54,
+        "extractive_coverage_min1": 0.8947,
+        "extractive_coverage_min2": 0.7136,
+        "extractive_coverage_min3": 0.542,
         "longest_novel_span_length": 15,
         "non_verbatim_node_count": 90,
         "non_verbatim_nodes": [
@@ -14773,20 +14728,20 @@
             "text": "**Acknowledgements** the work was supported by Digital Health and Deep Learning funding (I2R DL2 SSF Project No: A1718g0045) and the Science and Engineering Research Council (SERC Project No: A1818g0044) at A*STAR, Singapore, using resources from the Human Language Technology unit at I2R; telehealth data acquisition was funded by the Economic Development Board (EDB) Singapore Living Lab Fund and Philips Electronics' Hospital to Home Pilot Project (EDB grant S14-1035-RF-LLF H and W); the authors also acknowledge individual colleagues at I2R and Changi General Hospital, plus Eduard Hovy, Bonnie Webber, and anonymous reviewers for feedback."
           }
         ],
-        "novel_span_count": 312,
-        "novel_span_count_ge3": 102,
-        "output_token_count": 2628,
+        "novel_span_count": 310,
+        "novel_span_count_ge3": 101,
+        "output_token_count": 2622,
         "representative_novel_spans": [
           {
-            "end": 1352,
+            "end": 1349,
             "length": 15,
-            "start": 1337,
+            "start": 1334,
             "text": "addresses a different symptom/topic than the one inquired about e.g answering a headache question with"
           },
           {
-            "end": 1548,
+            "end": 1545,
             "length": 13,
-            "start": 1535,
+            "start": 1532,
             "text": "headache so only general symptom-agnostic expressions e.g slight under #extent# are reused across"
           },
           {
@@ -14796,9 +14751,9 @@
             "text": "cannot be retracted once said whereas written responses are typically checked/revised"
           },
           {
-            "end": 1796,
+            "end": 1791,
             "length": 11,
-            "start": 1785,
+            "start": 1780,
             "text": "real-world evaluation-set dialogue respondent role modeling the patient-to-caregiver ratio is set"
           },
           {
@@ -15552,9 +15507,9 @@
           }
         },
         "empty_node_count": 0,
-        "extractive_coverage_min1": 0.853,
-        "extractive_coverage_min2": 0.5478,
-        "extractive_coverage_min3": 0.3209,
+        "extractive_coverage_min1": 0.8562,
+        "extractive_coverage_min2": 0.5498,
+        "extractive_coverage_min3": 0.3221,
         "longest_novel_span_length": 29,
         "non_verbatim_node_count": 59,
         "non_verbatim_nodes": [
@@ -15913,38 +15868,38 @@
             "text": "**Conclusion** The paper formulates a dialogue comprehension task for telehealth symptom monitoring, analyzes linguistic characteristics of real nurse-patient dialogue, builds a linguistically-inspired and clinically-validated simulated dataset, and prototypes a QA system that works well both on simulated data with unseen symptoms and on real-world conversations. Ongoing work targets improving complex reasoning and context understanding, and extending the QA model to summarization and virtual nurse applications."
           }
         ],
-        "novel_span_count": 180,
-        "novel_span_count_ge3": 82,
-        "output_token_count": 1340,
+        "novel_span_count": 179,
+        "novel_span_count_ge3": 81,
+        "output_token_count": 1335,
         "representative_novel_spans": [
           {
-            "end": 633,
+            "end": 632,
             "length": 29,
-            "start": 604,
+            "start": 603,
             "text": "can belong to multiple categories inquiry types open-ended general well-being/symptom detailed prompts yes/no or clarification multi-intent asks about several symptoms at once reconfirmation nurse double-checks details often coreference-related and"
           },
           {
-            "end": 447,
+            "end": 446,
             "length": 15,
-            "start": 432,
+            "start": 431,
             "text": "much healthcare nlp centers on social media/online forums or structured ehr sources like mimic e.g"
           },
           {
-            "end": 862,
+            "end": 861,
             "length": 12,
-            "start": 850,
+            "start": 849,
             "text": "attribute lists iterating all attributes per symptom dialogues end only once all"
           },
           {
-            "end": 915,
+            "end": 914,
             "length": 12,
-            "start": 903,
+            "start": 902,
             "text": "each dialogue's query symptom + attribute gets an automatically generated groundtruth answer"
           },
           {
-            "end": 88,
+            "end": 87,
             "length": 11,
-            "start": 77,
+            "start": 76,
             "text": "dialogue data barely exists so porting reading-comprehension methods directly isn't straightforward"
           }
         ],
