@@ -153,12 +153,12 @@ def prune(graph: dict, level: str) -> dict:
 
 
 def _generate_roman(n: int, uppercase: bool = True) -> str:
-    """Generate roman numeral for n (1-10, typical range)."""
-    if n < 1 or n > 10:
+    """Generate roman numeral for n (1-39, the range the linter reads)."""
+    if n < 1 or n > 39:
         return str(n)  # Fallback for out-of-range
 
-    romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
-    roman = romans[n - 1]
+    ones = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+    roman = 'X' * (n // 10) + ones[n % 10]
     return roman if uppercase else roman.lower()
 
 
@@ -554,9 +554,9 @@ def render(graph: dict, level: str = 'standard') -> str:
     return output
 
 
-# Markers the ladder has for one set of sibling parts. The linter reads roman
-# numerals up to X, and reads a ninth letter, "I.", as a numeral.
-MAX_PARTS = {'ordered-part': 10, 'unordered-part': 8}
+# Markers the ladder has for one set of sibling parts: roman numerals up to
+# XXXIX, which is as far as the linter reads them, and the letters A to Z.
+MAX_PARTS = {'ordered-part': 39, 'unordered-part': 26}
 
 
 def validate_renderable(graph: dict) -> None:

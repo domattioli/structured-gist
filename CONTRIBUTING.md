@@ -12,6 +12,7 @@ Open an issue first for anything that changes behavior: a new rule, a render-mod
 
 - `skills/structured-gist/SKILL.md` is the complete specification. Read it before changing linter behavior.
 - Linter: `python3 skills/structured-gist/tests/lint_outline.py < your_output.md` (16 rules, stdlib only, zero dependencies).
+- Lost qualifiers: `python3 skills/structured-gist/tests/qualifier_check.py source.md outline.md`. An aid only: it finds about one third of the losses.
 - Tests: `python -m pytest -q --ignore=skills/structured-gist/benchmarks/controlled/tests`, then `python -m pytest skills/structured-gist/benchmarks/controlled/tests`. Run both before every PR.
 - Smoke test: `bash skills/structured-gist/tests/smoke.sh`.
 - The linter checks a 64-column budget unless told otherwise. To lint a terminal reply rendered at another width, pass it, for example `--width 92`.

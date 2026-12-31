@@ -279,6 +279,18 @@ def test_generate_limit(cfg_path, tmp_path):
     assert len(rec.calls) == 2
 
 
+@pytest.mark.parametrize("step", [generate, judge])
+@pytest.mark.parametrize("value", ["-1", "-180"])
+def test_negative_limit_is_refused(cfg_path, tmp_path, step, value, capsys):
+    make_run(tmp_path)
+    rec = Recorder(fake_result("```text\n- X\n```"))
+    with pytest.raises(SystemExit) as e:
+        step.main(["--config", str(cfg_path), "--root", str(tmp_path), "--only-case", CASE,
+                   "--only-model", "haiku", "--limit", value], call_fn=rec)
+    assert e.value.code == 2 and "must be 0 or more" in capsys.readouterr().err
+    assert rec.calls == []
+
+
 def test_generate_refuses_codex_without_auth(cfg_path, tmp_path):
     rec = Recorder(fake_result("x"))
     rc = generate.main(["--config", str(cfg_path), "--root", str(tmp_path), "--only-model", "sol",
@@ -327,6 +339,44 @@ def test_judge_invalid_json_retries_once_then_error_file(cfg_path, tmp_path):
     assert not (jdir / "haiku-low.json").exists()
     err = json.loads((jdir / "haiku-low.error.json").read_text(encoding="utf-8"))
     assert err["pass"] == 1 and len(err["attempts"]) == 2
+
+
+def test_regenerated_outline_is_judged_again(cfg, cfg_path, tmp_path, gold, capsys):
+    d = make_run(tmp_path)
+    args = ["--config", str(cfg_path), "--root", str(tmp_path), "--only-judge", "fable"]
+    status = {"now": "retained"}
+    rec = Recorder(lambda *a: fake_result(json.dumps(full_verdict(gold, status=status["now"]))))
+    assert judge.main(args, call_fn=rec) == 0 and len(rec.calls) == 1
+
+    def retention():
+        sweep = score.build(cfg, generate.load_cases(cfg), tmp_path)
+        return sweep["per_judge"]["fable"].get(CASE, {}).get("haiku-low", {}).get("task_weighted_fact_retention")
+    assert retention() == 1.0
+
+    # A new outline replaces the judged one: the old verdict says nothing about it.
+    (d / "standard.md").write_text("```text\n- Something else\n```\n", encoding="utf-8")
+    status["now"] = "omitted"
+    capsys.readouterr()
+    assert retention() is None
+    assert "fable cause-chain-reversal haiku-low: the verdict is for an older outline" in capsys.readouterr().err
+    assert judge.main(args, call_fn=rec) == 0 and len(rec.calls) == 2
+    assert retention() == 0.0
+    judge.main(args, call_fn=rec)
+    assert len(rec.calls) == 2  # current again, resumed
+
+
+def test_stale_pass1_verdict_does_not_go_on_to_pass2(cfg_path, tmp_path, gold):
+    d = make_run(tmp_path)
+    args = ["--config", str(cfg_path), "--root", str(tmp_path), "--only-judge", "fable"]
+    v = json.dumps(full_verdict(gold, halluc=[{"claim": "old claim", "note": ""}]))
+    judge.main(args, call_fn=Recorder(
+        lambda b, m, e, p: fake_result(v if p.startswith(prompts.JUDGE_INSTRUCTION) else "not json")))
+    (d / "standard.md").write_text("```text\n- Something else\n```\n", encoding="utf-8")
+    rec = Recorder(fake_result(json.dumps(full_verdict(gold))))
+    assert judge.main(args, call_fn=rec) == 0
+    assert [c["prompt"].startswith(prompts.JUDGE_INSTRUCTION) for c in rec.calls] == [True]
+    out = json.loads(judge.judged_path(tmp_path, "fable", CASE, "haiku-low").read_text(encoding="utf-8"))
+    assert out["hallucinations"] == [] and out["_meta"]["pass2"] == "not_needed"
 
 
 def test_judge_rejects_verdict_missing_gold_ids(gold):
@@ -421,6 +471,57 @@ def test_score_build_end_to_end(cfg, tmp_path, gold):
     sweep = score.build(cfg, cases, tmp_path)
     assert sweep["unresolved"]["total"] == 0
     assert sweep["resolved"][CASE]["haiku-low"]["task_weighted_fact_retention"] == 1.0
+
+
+def test_tiebreak_template_gains_new_disagreements(cfg, tmp_path, gold):
+    cases = generate.load_cases(cfg)
+    tb_path = tmp_path / "tiebreaks.json"
+    score.build(cfg, cases, tmp_path)  # nothing judged yet
+    assert json.loads(tb_path.read_text(encoding="utf-8")) == {}
+
+    def judged(cell, status):
+        make_run(tmp_path, cell=cell)
+        for j, st in (("fable", "retained"), ("astra", status)):
+            p = judge.judged_path(tmp_path, j, CASE, cell)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(full_verdict(gold, status=st)), encoding="utf-8")
+    fact_ids = {f["id"] for f in gold["facts"]}
+    judged("haiku-low", "partial")
+    score.build(cfg, cases, tmp_path)
+    tb = json.loads(tb_path.read_text(encoding="utf-8"))
+    assert tb == {CASE: {"haiku-low": {i: None for i in fact_ids}}}
+
+    # The operator's verdicts, and entries that match no disagreement, stay.
+    tb[CASE]["haiku-low"] = {i: "retained" for i in fact_ids}
+    tb["other-case"] = {"haiku-low": {"f1": "omitted"}}
+    tb_path.write_text(json.dumps(tb), encoding="utf-8")
+    judged("haiku-high", "omitted")
+    sweep = score.build(cfg, cases, tmp_path)
+    tb[CASE]["haiku-high"] = {i: None for i in fact_ids}
+    assert json.loads(tb_path.read_text(encoding="utf-8")) == tb
+    assert sweep["unresolved"]["by_cell"] == {"haiku-high": len(fact_ids)}
+
+    before = tb_path.read_bytes(), tb_path.stat().st_mtime_ns
+    score.build(cfg, cases, tmp_path)
+    assert (tb_path.read_bytes(), tb_path.stat().st_mtime_ns) == before
+
+
+def test_score_without_runs_keeps_recorded_results(cfg_path, tmp_path):
+    args = ["--config", str(cfg_path), "--root", str(tmp_path)]
+    assert score.main(args) == 0  # nothing generated yet: empty tables
+    assert score.main(args) == 0
+    d = make_run(tmp_path)
+    assert score.main(args) == 0
+
+    def snapshot():
+        files = [tmp_path / "tiebreaks.json", *(tmp_path / "results").iterdir()]
+        return {p.name: p.read_bytes() for p in files}
+    before = snapshot()
+    (d / "standard.md").unlink()  # as in a fresh clone
+    with pytest.raises(SystemExit) as e:
+        score.main(args)
+    assert "no generated outline" in str(e.value)
+    assert snapshot() == before
 
 
 # ------------------------------------------------------------------ plot

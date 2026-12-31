@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import sys
@@ -75,7 +76,9 @@ def _get(url: str, timeout: int = 60, retries: int = 6) -> bytes:
             last_err = e
             wait = 10.0 * (attempt + 1) if e.code == 429 else 2.0 * (attempt + 1)
             time.sleep(wait)
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException) as e:
+            # URLError and timeouts are OSErrors; so is a connection that
+            # drops while the body is being read.
             last_err = e
             time.sleep(2.0 * (attempt + 1))
     raise RuntimeError(f"failed to fetch {url}: {last_err}")
@@ -226,7 +229,11 @@ def fetch_hotpotqa(cache_dir: Path) -> None:
     partial = out_dir / "distractor_validation.jsonl.partial"
     rows = []
     if partial.exists():
-        rows = [json.loads(line) for line in partial.read_text("utf-8").splitlines() if line.strip()]
+        text = partial.read_text("utf-8")
+        whole = text[: text.rfind("\n") + 1]
+        if whole != text:  # an interrupted write cut the last row short
+            partial.write_text(whole, encoding="utf-8")
+        rows = [json.loads(line) for line in whole.splitlines() if line.strip()]
         print(f"[hotpotqa] resuming from partial cache: {len(rows)} rows already fetched")
     offset = len(rows)
     partial.parent.mkdir(parents=True, exist_ok=True)
@@ -238,14 +245,18 @@ def fetch_hotpotqa(cache_dir: Path) -> None:
                 f"&split={HOTPOTQA_HF_SPLIT}&offset={offset}&length={HOTPOTQA_ROWS_PER_PAGE}"
             )
             page_rows = [r["row"] for r in page["rows"]]
+            if not page_rows:
+                raise RuntimeError(f"empty page at row {offset} of {total}")
             for r in page_rows:
                 pf.write(json.dumps(r, sort_keys=True))
                 pf.write("\n")
             pf.flush()
             rows.extend(page_rows)
-            offset += HOTPOTQA_ROWS_PER_PAGE
+            # A page can hold fewer rows than asked for. Counting the rows
+            # received keeps the next request, and a resume, on the right row.
+            offset += len(page_rows)
             if offset % 1000 == 0 or offset >= total:
-                print(f"[hotpotqa] fetched {min(offset, total)}/{total} rows")
+                print(f"[hotpotqa] fetched {offset}/{total} rows")
             time.sleep(0.4)
 
     assert len(rows) == total, f"expected {total} rows, got {len(rows)}"

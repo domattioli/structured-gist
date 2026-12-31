@@ -27,7 +27,9 @@ without `source_supported` (counted as unverified, never as unsupported),
 and the error file records why.
 
 Resume: a judged file whose `_meta.pass2` is "done" or "not_needed" is
-skipped. A file stuck after pass 1 reruns pass 2 only.
+skipped. A file stuck after pass 1 reruns pass 2 only. A file whose
+`_meta.rendering_sha256` does not match the current outline is stale: the
+outline was generated again, so both passes rerun.
 
 Usage:
     python3 judge.py --dry-run
@@ -144,13 +146,22 @@ def merge_support(halluc: list, support: list) -> list:
     return out
 
 
-def needs_work(p: Path) -> str:
+def is_stale(verdict: dict, rendering: str) -> bool:
+    """True when the verdict was given for an outline other than `rendering`.
+    A verdict that records no hash cannot be checked and is not stale."""
+    recorded = verdict.get("_meta", {}).get("rendering_sha256")
+    return recorded is not None and recorded != sha256_text(rendering)
+
+
+def needs_work(p: Path, rendering: str) -> str:
     """'pass1', 'pass2', or '' (done)."""
     if not p.exists():
         return "pass1"
     try:
         data = load_json(p)
     except (json.JSONDecodeError, OSError):
+        return "pass1"
+    if is_stale(data, rendering):
         return "pass1"
     return "" if data.get("_meta", {}).get("pass2") in ("done", "not_needed") else "pass2"
 
@@ -231,10 +242,11 @@ def plan(cfg: dict, cases: list, root: Path, args) -> list:
                 if not meta.exists() or load_json(meta).get("exit_code") != 0:
                     continue
                 cell = cell_name(gen["name"], effort)
+                rendering = read(d / "standard.md")
                 for judge in cfg["judges"]:
                     if args.only_judge and judge["name"] not in args.only_judge:
                         continue
-                    stage = needs_work(judged_path(root, judge["name"], case["id"], cell))
+                    stage = needs_work(judged_path(root, judge["name"], case["id"], cell), rendering)
                     items.append({"judge": judge, "case": case, "cell": cell,
                                   "gen_effort": (gen["name"], effort), "stage": stage})
     return items

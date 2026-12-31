@@ -62,7 +62,7 @@
 | ld-onboarding-doc | kg | 0.3043 | 0.7596 | 1.0000 | 0.6041 | 0.4344 | 0.8767 |
 | ff-server-inventory | direct | 1.0000 | 0.3838 | 0.1667 | 0.6268 | 0.8240 | 0.9231 |
 | ff-server-inventory | kg | 0.9231 | 0.3636 | 1.0000 | 0.8343 | 0.7632 | 0.9216 |
-| ff-release-checklist | direct | 0.7500 | 0.4947 | 0.0769 | 0.4970 | 0.6771 | 0.8222 |
+| ff-release-checklist | direct | 0.7500 | 0.4947 | 1.0000 | 0.7739 | 0.6771 | 0.8222 |
 | ff-release-checklist | kg | 0.6667 | 0.4632 | 1.0000 | 0.7260 | 0.6085 | 0.7292 |
 | ff-team-conventions | direct | 0.6667 | 0.3894 | 1.0000 | 0.7112 | 0.5874 | 0.8485 |
 | ff-team-conventions | kg | 0.5000 | 0.4690 | 1.0000 | 0.6438 | 0.4912 | 0.8214 |
@@ -83,8 +83,8 @@
 ### Per-Mode Statistics
 | Mode | Retention | Brevity | Robustness | Composite | Composite (excl. Conformance) |
 |---|---|---|---|---|---|
-| direct | — | — | — | — | — |
-| kg | — | — | — | — | — |
+| direct | 0.8285 | 0.3762 | 0.2878 | 0.5758 | 0.6992 |
+| kg | 0.7608 | 0.4001 | 0.8417 | 0.7129 | 0.6578 |
 
 ## Verdicts
 

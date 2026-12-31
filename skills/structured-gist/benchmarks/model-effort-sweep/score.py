@@ -13,8 +13,9 @@ Judge disagreement, per item:
     fact status, relation status, question verdict, and `source_supported`
     for a hallucination claim both judges flagged (matched on normalised
     claim text). Every disagreement is listed in results/DISAGREEMENTS.md.
-    tiebreaks.json (in this folder, written as a template of nulls when
-    absent) is where the operator records a verdict:
+    tiebreaks.json (in this folder) is where the operator records a verdict.
+    Each run adds a null for every disagreement the file does not list yet
+    and never changes a value that is already there:
         {case: {cell: {item_id: verdict}}}
     where verdict is a fact/relation status, a question verdict, or
     true/false for a hallucination item.
@@ -30,6 +31,9 @@ Resolution, per item:
     disagreements; their counts enter the resolved value as the mean of
     the two judges' counts.
 
+A verdict for an older outline (its `_meta.rendering_sha256` does not match
+the current standard.md) is left out with a warning, never scored.
+
 Writes:
     results/sweep.json        per judge, resolved, a judge-independent
                               `deterministic` table (every run with an
@@ -41,7 +45,10 @@ Writes:
                               judge metrics over that view's judged runs.
     results/SWEEP_SCORES.md   generated tables
     results/DISAGREEMENTS.md  one row per disagreeing item
-    tiebreaks.json            only when absent
+    tiebreaks.json            when absent, or to add nulls for new disagreements
+
+runs/ and judged/ are not committed, so a fresh clone has scores but no
+outlines. In that state score.py stops and leaves the scores as they are.
 """
 import argparse
 import copy
@@ -53,7 +60,7 @@ from pathlib import Path
 
 from generate import (CONFIG_PATH, HERE, cell_name, load_cases, load_config, load_json,
                       read, run_dir, write_json)
-from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, judged_path
+from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, is_stale, judged_path
 
 SCORING_DIR = HERE.parent / "semantic-compression" / "scoring"
 sys.path.insert(0, str(SCORING_DIR))
@@ -220,12 +227,17 @@ def collect(cfg: dict, cases: list, root: Path, tiebreaks: dict) -> tuple:
                     base["total_tokens"] = base["input_tokens"] + base["output_tokens"]
                 # Judge-independent: recorded for every run with an outline.
                 det_table.setdefault(cid, {})[cell] = dict(base)
+                rendering = read(d / "standard.md")
                 verdicts = {}
                 for j in judges:
                     p = judged_path(root, j, cid, cell)
                     if not p.exists():
                         continue
                     v = load_json(p)
+                    if is_stale(v, rendering):
+                        print(f"warning: {j} {cid} {cell}: the verdict is for an older outline, "
+                              "not scored; rerun judge.py", file=sys.stderr)
+                        continue
                     verdicts[j] = v
                     sem = combine.score_semantic(gold, v)
                     per_judge[j].setdefault(cid, {})[cell] = {
@@ -343,6 +355,10 @@ def build(cfg: dict, cases: list, root: Path) -> dict:
     tb_path = root / TIEBREAKS_NAME
     tiebreaks = load_json(tb_path) if tb_path.exists() else {}
     per_judge, resolved, det_table, disagreements = collect(cfg, cases, root, tiebreaks)
+    recorded = root / "results" / "sweep.json"
+    if not det_table and recorded.exists() and load_json(recorded).get("deterministic"):
+        raise SystemExit(f"error: no generated outline under {root / 'runs'}; "
+                         f"{recorded} holds scores and was left unchanged")
     judges = [j["name"] for j in cfg["judges"]]
     by_cell = {}
     for d in disagreements:
@@ -372,11 +388,12 @@ def build(cfg: dict, cases: list, root: Path) -> dict:
     write_json(results / "sweep.json", sweep)
     write_scores(results / "SWEEP_SCORES.md", sweep, cfg)
     write_disagreements(results / "DISAGREEMENTS.md", disagreements, judges)
-    if not tb_path.exists():
-        template = {}
-        for d in disagreements:
-            template.setdefault(d["case"], {}).setdefault(d["cell"], {})[d["item_id"]] = None
-        write_json(tb_path, template)
+    unlisted = [d for d in disagreements
+                if d["item_id"] not in tiebreaks.get(d["case"], {}).get(d["cell"], {})]
+    for d in unlisted:
+        tiebreaks.setdefault(d["case"], {}).setdefault(d["cell"], {})[d["item_id"]] = None
+    if unlisted or not tb_path.exists():
+        write_json(tb_path, tiebreaks)
     return sweep
 
 

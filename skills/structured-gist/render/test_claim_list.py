@@ -149,8 +149,8 @@ class TestClaimListAssertionVsBareLabelLogic:
 
     def test_attribute_bare_label_no_verb_no_child_emits_no_record(self, import_claim_list):
         """
-        T050a-1: An attribute node whose own text has no verb/predicate and has NO
-        non-summary ↪ child → emits NO record.
+        T050a-1: An attribute node whose own text has no verb/predicate emits NO
+        record of its own, whatever its children are.
 
         Example: "▸ Name" (bare label, no verb)
         """
@@ -176,6 +176,23 @@ class TestClaimListAssertionVsBareLabelLogic:
             "Enumerator children should produce records"
         )
 
+    @pytest.mark.parametrize("label", [
+        # Report and summary preset branches, then the SKILL.md attribute names.
+        "Question", "Method", "Observed", "Inferred", "Next",
+        "Needs operator", "Changed", "Decisions", "State", "Open questions",
+        "Purpose", "Mechanism", "Actor", "Location", "Timing", "Certainty", "Scope", "Trigger",
+        "**Observed**",
+    ])
+    def test_the_skills_own_labels_are_not_claims(self, import_claim_list, label):
+        """
+        "Observed", "Changed" and "Timing" end in -ed/-ing, "Needs operator"
+        and "Open questions" hold a listed verb, so each came out as a claim.
+        """
+        outline_text = f"```text\n- Cache\n    ▸ {label}\n        ↪ readers stay fast\n```\n"
+        jsonl_output = import_claim_list.render_claim_list(outline_text)
+        claims = [json.loads(line)['claim'] for line in jsonl_output.splitlines()]
+        assert claims == ['readers stay fast']
+
     def test_attribute_with_verb_emits_record(self, import_claim_list):
         """
         T050a-2: An attribute node whose own text DOES contain a verb/predicate
@@ -199,10 +216,8 @@ class TestClaimListAssertionVsBareLabelLogic:
 
     def test_attribute_with_explanation_child_emits_child_record(self, import_claim_list):
         """
-        T050a-3: An attribute node with a non-summary ↪ child → emits a record from
-        the CHILD's content instead of the attribute's own text.
-
-        The child is "non-summary" (not a bare restatement). Example:
+        T050a-3: An explanation (↪) under a bare-label attribute emits one record
+        of its own. The label emits none, so the claim appears once. Example:
         Attribute: "▸ Feature"
         Child: "↪ allows users to customize their dashboard"
 
@@ -421,6 +436,106 @@ class TestClaimListSourceSpan:
         assert outline_text.count('\n', 0, span['start']) == expected_line
         # The claim ends its line.
         assert outline_text[span['end']] == '\n'
+
+
+BLOCK = """```text
+- Cache
+    ▸ Limits
+        ↪ Deploys must
+        not run on Friday
+        a. warm the cache
+```
+"""
+
+
+class TestClaimListWrappedLines:
+    """Block mode hard-wraps long lines (R11). The claim is the whole node."""
+
+    def test_wrapped_claim_is_not_cut(self, import_claim_list):
+        """This claim used to come out as "Deploys must"."""
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(BLOCK).splitlines()]
+        assert [r['claim'] for r in records] == ['Deploys must not run on Friday', 'warm the cache']
+        span = records[0]['source_span']
+        assert span['text'] == 'Deploys must\n        not run on Friday'
+        assert BLOCK[span['start']:span['end']] == span['text']
+
+    def test_unfenced_wrap_joins_but_later_prose_does_not(self, import_claim_list):
+        outline_text = (
+            "- Cache\n\n    I. warm it\n    before the cutover\n\nA later paragraph.\nIts second line.\n\n"
+            "    II. drop it\n## Next section\n"
+        )
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it before the cutover', 'drop it']
+
+
+    @pytest.mark.parametrize("next_block", [
+        "1. next thing", "2) next thing", "* star item", "+ plus item", "---", "- - -", "***", "___", "~~~\ncode\n~~~",
+    ])
+    def test_unfenced_claim_stops_at_the_next_markdown_block(self, import_claim_list, next_block):
+        outline_text = f"- Cache\n  I. warm it\n{next_block}\n"
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it']
+
+    def test_unfenced_wrap_may_start_with_a_number(self, import_claim_list):
+        outline_text = "- Cache\n  I. warm it for\n  30 minutes\n"
+        claims = [json.loads(line)['claim'] for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert claims == ['warm it for 30 minutes']
+
+    def test_crlf_text_leaves_no_carriage_return_in_the_claim(self, import_claim_list):
+        crlf = BLOCK.replace('\n', '\r\n')
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(crlf).splitlines()]
+        assert [r['claim'] for r in records] == ['Deploys must not run on Friday', 'warm the cache']
+        for r in records:
+            span = r['source_span']
+            assert crlf[span['start']:span['end']] == span['text']
+
+
+class TestClaimListReadsLikeTheLinter:
+    """Line ends, tabs, long lists and fenced code give the same claims and exact spans."""
+
+    @staticmethod
+    def _claims(module, text):
+        records = [json.loads(line) for line in module.render_claim_list(text).splitlines()]
+        for r in records:
+            span = r['source_span']
+            assert text[span['start']:span['end']] == span['text']
+        return [r['claim'] for r in records]
+
+    @pytest.mark.parametrize("change", [
+        lambda t: '\ufeff' + t,
+        lambda t: t.replace('\n', '\r\n'),
+        lambda t: t.replace('\n', '\r'),
+        lambda t: t.replace('    ', '\t'),
+        lambda t: t.replace('```', '~~~'),
+        lambda t: 'Intro.\n\n' + t.replace('```', '````') + '\n```sh\n- a. not this\n```\n',
+    ], ids=["bom", "crlf", "cr", "tabs", "tildes", "four-ticks"])
+    def test_same_claims(self, import_claim_list, change):
+        assert self._claims(import_claim_list, change(BLOCK)) == ['Deploys must not run on Friday', 'warm the cache']
+
+    @pytest.mark.parametrize("text", [
+        "````text\n- Release\n    I. Build\n```sh\n# - note\na. not a node\n```\n    II. Publish\n````\n",
+        "- **Release**\n  - I. Build\n    ```sh\n    - a. not a node\n    ```\n  - II. Publish\n",
+    ], ids=["block", "responsive"])
+    def test_code_leaf_is_no_claim(self, import_claim_list, text):
+        assert self._claims(import_claim_list, text) == ['Build', 'Publish']
+
+    def test_eleventh_step_is_its_own_claim(self, import_claim_list):
+        assert self._claims(import_claim_list, "- Run\n    X. warm it\n    XI. ship it\n") == ['warm it', 'ship it']
+
+
+class TestClaimListParentIdAcrossForms:
+    """The same outline gives the same parent_ids at every indent and wrap."""
+
+    @pytest.mark.parametrize("outline_text", [
+        BLOCK,
+        BLOCK.replace('Deploys must\n        not', 'Deploys must not'),
+        "- Cache\n  ▸ Limits\n    ↪ Deploys must not run on Friday\n    a. warm the cache\n",
+        "- Cache\n ▸ Limits\n  ↪ Deploys must not run on Friday\n  a. warm the cache\n",
+        "- **Cache**\n  - **Limits**\n    - Deploys must not run on Friday\n    - a. warm the cache\n",
+    ], ids=["block-wrapped", "block", "2-space", "1-space", "responsive"])
+    def test_parent_id_is_depth_and_node_index(self, import_claim_list, outline_text):
+        records = [json.loads(line) for line in import_claim_list.render_claim_list(outline_text).splitlines()]
+        assert [r['parent_id'] for r in records] == ['node_1_1', 'node_1_1']
 
 
 class TestClaimListSchema:

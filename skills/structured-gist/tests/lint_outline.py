@@ -27,6 +27,10 @@ AUTO_MAX_WIDTH = 120
 
 _RESPONSIVE_ITEM = re.compile(r'^(\s*)-\s+(.*)$')
 
+# Roman enumerators, 1 to 39. L., C., D. and M. on their own stay letters.
+_UROMAN = re.compile(r'^(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})\.\s+')
+_LROMAN = re.compile(r'^(?=[ivx])x{0,3}(?:ix|iv|v?i{0,3})\.\s+')
+
 
 def _looks_like_ladder_marker(s: str) -> bool:
     """
@@ -41,11 +45,9 @@ def _looks_like_ladder_marker(s: str) -> bool:
     """
     if s.startswith('▸ ') or s.startswith('↪ ') or s.startswith('→ '):
         return True
-    if re.match(r'^(I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+', s):
+    if _UROMAN.match(s) or _LROMAN.match(s):
         return True
     if re.match(r'^[A-Z]\.\s+', s):
-        return True
-    if re.match(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+', s):
         return True
     if re.match(r'^[a-z]\.\s+', s):
         return True
@@ -175,10 +177,92 @@ def _label_style_rows(raw_lines: List[str]) -> set:
     return rows
 
 
+def _plain_newlines(text: str) -> str:
+    """Drop a byte order mark and turn CRLF/CR into LF: neither is outline content."""
+    return text.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n')
+
+
+_FENCE = re.compile(r'^(`{3,}|~{3,})')
+_LINE = re.compile(r'([^\r\n]*)(\r\n|\r|\n|\Z)')
+
+
+def _closes_fence(line: str, fence: str) -> bool:
+    """True if `line` is a bare fence of the same character, at least as long."""
+    mark = line.rstrip()
+    return mark.startswith(fence) and not mark.strip(fence[0])
+
+
+def outline_source_rows(text: str) -> Tuple[List[Tuple[int, str, bool]], bool]:
+    """
+    Find the outline lines in a text. Returns (rows, is_block_mode).
+
+    A row is (offset, line, follows_blank), with the line as the source has
+    it: text[offset:offset + len(line)] == line. The rows are the non-blank
+    lines of the first fenced block, or of the whole text when there is no
+    fenced block with content. A tilde block must start with a concept. A byte order mark and the line ends (LF, CRLF,
+    CR) are not part of any row.
+    """
+    inside: List[Tuple[int, str, bool]] = []
+    everything: List[Tuple[int, str, bool]] = []
+    fence = ''
+
+    def is_outline() -> bool:
+        # `block` mode is written with backticks. A tilde block counts only
+        # when it opens with a concept, so other code hides no outline.
+        return bool(inside) and (fence[0] == '`' or inside[0][1].lstrip().startswith('- '))
+
+    follows_blank = True
+    pos = len(text) - len(text.lstrip('\ufeff'))
+    while pos < len(text):
+        m = _LINE.match(text, pos)
+        line = m.group(1)
+        if line.strip():
+            everything.append((pos, line, follows_blank))
+            if not fence:
+                opening = _FENCE.match(line)
+                fence = opening.group(1) if opening else ''
+            elif _closes_fence(line, fence):
+                if is_outline():
+                    break
+                inside.clear()
+                fence = ''
+            else:
+                inside.append((pos, line, follows_blank))
+        follows_blank = not line.strip()
+        pos = m.end()
+    return (inside, True) if is_outline() else (everything, False)
+
+
+def code_leaf_rows(lines: List[str]) -> set:
+    """
+    Indexes of the lines that belong to fenced code inside an outline. SKILL.md
+    `## Leaf preservation` and `## Drill-down` make such code an intact leaf,
+    so its lines hold no nodes and no width budget. A fence that never closes
+    is not code: its lines are linted as before.
+    """
+    rows: set = set()
+    i = 0
+    while i < len(lines):
+        m = _FENCE.match(lines[i].lstrip())
+        end = next((j for j in range(i + 1, len(lines))
+                    if _closes_fence(lines[j].lstrip(), m.group(1))), None) if m else None
+        if end is not None:
+            rows.update(range(i, end + 1))
+            i = end
+        i += 1
+    return rows
+
+
+def _expand_indent(line: str, tab: int) -> str:
+    """Leading tabs as spaces. Left as a tab, the line has no known marker and
+    folds into the node above it unchecked."""
+    return re.sub(r'^[ \t]+', lambda m: m.group(0).expandtabs(tab), line)
+
+
 def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     """
     Extract outline lines from text.
-    - If text contains triple-backtick fences, extract lines INSIDE the first fence block.
+    - If text contains a fenced block (backticks or tildes), extract the lines INSIDE the first one.
     - Otherwise, detect `responsive` mode (a genuine GFM list, 2-space-per-rung
       indent, ladder glyph inside each item's content — SKILL.md `## Render
       modes`) vs. plain `inline` lines, and use all non-empty lines either way.
@@ -191,33 +275,18 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
     SKILL.md `## Spacing` + `## Render modes`, so R11 does not apply to
     either).
     """
-    lines = text.split('\n')
-    in_fence = False
-    outline_lines = []
-    fence_pattern = re.compile(r'^```')
-
-    for line in lines:
-        if fence_pattern.match(line):
-            if not in_fence:
-                in_fence = True
-            else:
-                break # end of fence block
-        elif in_fence and line.strip():
-            outline_lines.append(line)
-        elif not in_fence and not in_fence and line.strip():
-            # No fence found yet and line is non-empty; will accumulate if no fence appears
-            pass
-
-    # If we found a fence, return what we extracted (block mode).
-    if outline_lines:
-        return outline_lines, True
+    rows, is_block_mode = outline_source_rows(text)
+    source_lines = [line for _offset, line, _follows_blank in rows]
+    # A tab counts as 4 columns, as in Markdown: one rung in `block`.
+    raw_lines = [_expand_indent(line, 4) for line in source_lines]
+    if is_block_mode:
+        return raw_lines, True
 
     # No fence: either `inline` (raw ladder glyphs, no list wrapper) or
     # `responsive` (real GFM list items, marker glyph inside each item's
     # content). Detect responsive by scanning for a '- ' list item whose
     # content itself starts with a non-dash ladder glyph — a shape `inline`
     # mode never produces (see `_looks_like_ladder_marker`).
-    raw_lines = [line for line in lines if line.strip()]
     label_rows = _label_style_rows(raw_lines)
     is_responsive = bool(label_rows)
     for line in raw_lines:
@@ -234,6 +303,9 @@ def extract_outline_from_text(text: str) -> Tuple[List[str], bool]:
 
     if not is_responsive:
         return raw_lines, False
+
+    # One tab is one rung here too, and a `responsive` rung is 2 spaces.
+    raw_lines = [_expand_indent(line, 2) for line in source_lines]
 
     # Rewrite each responsive GFM list-item line into its block-equivalent
     # form: depth = (list-item's own leading spaces) // 2 (GFM-standard
@@ -313,8 +385,8 @@ def parse_line(line: str, unit: int = 2) -> Tuple[int, str, str]:
         text = s[2:].strip()
         return depth, 'attr', text
 
-    # Check for uppercase roman numeral (I, II, III, ..., X)
-    uroman_match = re.match(r'^(I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+', s)
+    # Check for uppercase roman numeral (I, II, III, ..., XXXIX)
+    uroman_match = _UROMAN.match(s)
     if uroman_match:
         text = s[len(uroman_match.group(0)):].strip()
         return depth, 'uroman', text
@@ -325,8 +397,8 @@ def parse_line(line: str, unit: int = 2) -> Tuple[int, str, str]:
         text = s[len(match.group(0)):].strip()
         return depth, 'ualpha', text
 
-    # Check for lowercase roman numeral (i, ii, iii, ..., x)
-    lroman_match = re.match(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+', s)
+    # Check for lowercase roman numeral (i, ii, iii, ..., xxxix)
+    lroman_match = _LROMAN.match(s)
     if lroman_match:
         text = s[len(lroman_match.group(0)):].strip()
         return depth, 'lroman', text
@@ -448,6 +520,9 @@ def r17_comma_chain(text: str) -> Optional[str]:
     return None
 
 
+_LETTER_FAMILY = {'uroman': 'ualpha', 'lroman': 'lalpha'}
+
+
 def _parse_outline(text: str):
     """
     Shared parse for lint_text and lint_advisories.
@@ -458,6 +533,8 @@ def _parse_outline(text: str):
     marker_indent).
     """
     outline_lines, is_block_mode = extract_outline_from_text(text)
+    code = code_leaf_rows(outline_lines)
+    outline_lines = [line for i, line in enumerate(outline_lines) if i not in code]
     if not outline_lines:
         return None
 
@@ -505,8 +582,18 @@ def _parse_outline(text: str):
 
     # Step 3: Parse all lines (merged_lines only) and apply rules
     parsed = []
+    last_letters: List[str] = [] # last letter marker seen at each open depth ('' = none)
     for i, line in enumerate(merged_lines):
         depth, family, text = parse_line(line, unit=unit)
+        # I., V. and X. read as roman on their own. Right after H., U. or W.
+        # they are the next letter of a lettered list.
+        marker = line.split('.')[0].strip()
+        del last_letters[depth + 1:]
+        last_letters += [''] * (depth + 1 - len(last_letters))
+        if family in _LETTER_FAMILY and last_letters[depth] and marker == chr(ord(last_letters[depth]) + 1):
+            family = _LETTER_FAMILY[family]
+        if family in ('ualpha', 'lalpha'):
+            last_letters[depth] = marker
         parsed.append((i + 1, depth, family, text, line)) # lineno is 1-indexed within merged
 
     return parsed, raw_line_info, is_block_mode
@@ -522,11 +609,13 @@ def lint_text(text: str, width: Optional[str] = None) -> List[Violation]:
                None → use env STRUCTURED_GIST_WIDTH or default 64
 
     Returns:
-        list of (lineno, rule_id, message) violations
+        list of (lineno, rule_id, message) violations. Text without any
+        outline line gives one NO_OUTLINE entry at line 0, never an empty list.
     """
     result = _parse_outline(text)
-    if result is None:
-        return []
+    if result is None or not result[0]:
+        return [(0, 'NO_OUTLINE', "no outline found: no line starts with an outline marker "
+                 "(only the first code block is read when the text has one)")]
     parsed, raw_line_info, is_block_mode = result
 
     violations: List[Violation] = []
@@ -805,7 +894,8 @@ def lint_text(text: str, width: Optional[str] = None) -> List[Violation]:
         # Find connective words NOT inside quotes
         # Strategy: remove all quoted spans, then check for connective words
         t_no_quotes = re.sub(r'"[^"]*"', ' ', t)
-        t_no_quotes = re.sub(r"'[^']*'", ' ', t_no_quotes)
+        # An apostrophe inside a word ("don't") opens or closes no quote
+        t_no_quotes = re.sub(r"(?<!\w)'[^']*'(?!\w)", ' ', t_no_quotes)
 
         # Check for connective words: "because", "since", "so that"
         # These should be word-bounded to avoid matching inside longer words
@@ -948,7 +1038,9 @@ def lint_advisories(text: str, width: Optional[str] = None) -> List[Violation]:
     Returns:
         list of (lineno, rule_id, message) advisories
     """
-    fences = [m.group(0) for m in re.finditer(r'^```[^\n]*\n.*?^```', text, re.MULTILINE | re.DOTALL)]
+    text = _plain_newlines(text)
+    fences = [m.group(0) for m in re.finditer(
+        r'^(`{3,}|~{3,})[^\n]*\n.*?^\1[`~]*[ \t]*$', text, re.MULTILINE | re.DOTALL)]
     blocks = [(f"fence {k}: ", body) for k, body in enumerate(fences, 1)] or [('', text)]
 
     advisories: List[Violation] = []

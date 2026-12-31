@@ -13,5 +13,5 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.22670068
     description: Concept DOI covering all released versions
-version: 0.13.0
-date-released: 2026-12-26
+version: 0.14.0
+date-released: 2026-12-31
