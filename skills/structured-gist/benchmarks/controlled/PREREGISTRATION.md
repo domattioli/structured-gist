@@ -49,8 +49,8 @@ Generator: `claude-opus-5-5` at `medium` effort, through the
 id; a resolved id that differs from the pinned id is refused and not scored
 (FR-021).
 
-Skill: `SKILL.md` version `0.13.0`, SHA-256
-`b2195a3c5b2e2b6f711a2ec77ea0f9b3cd8634111724c9b4a32a0489a6c279ee`. `reference/render-modes.md` SHA-256
+Skill: `SKILL.md` version `0.14.0`, SHA-256
+`3a32b495322964a94cab172d812a55335411e7857335e15e774a95fc4b51b163`. `reference/render-modes.md` SHA-256
 `ecb5ae00b4493cb701d401fc5332aec9e11a186e57df089e63029828bc220ca1`.
 
 Prompt files in `prompts/` (SHA-256 of the exact bytes):
@@ -368,3 +368,10 @@ in the next window with the same confirmed estimate.
   `reference/render-modes.md` is unchanged. Reason: release 0.13.0 changed
   the version field only; the rest of the skill text is the same. No prompt,
   method, metric, threshold, case or judge id changed.
+- 2026-12-31. Change: skill arm re-pinned to `SKILL.md` version `0.14.0`
+  (SHA-256 `3a32b4953229...`, was `b2195a3c5b2e...` at `0.13.0`).
+  `reference/render-modes.md` is unchanged. Reason: release 0.14.0 changed
+  the version field only; the rest of the skill text is the same. The linter
+  now also checks outlines that it used to skip, for example outlines with tab
+  indents. No linter rule was added. No prompt, method, metric, threshold,
+  case or judge id changed.

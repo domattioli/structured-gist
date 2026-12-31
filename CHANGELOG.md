@@ -4,6 +4,10 @@ Release notes for tagged versions. The release workflow publishes the section th
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-31
+
+The skill text and the 16 linter rules are the same as in 0.13.0. The linter now checks outlines that it used to skip, and the claims command reports whether a claim is hedged or negated (#59, #60). A file that passed the linter in 0.13.0 can fail now.
+
 ### Added
 
 - Benchmark: `hedge_survival.py` measures how many hedges ("likely", "must") on kept claims are still in the outline (#17). It refuses to score until the operator signs off the word list, so there are no results yet.
