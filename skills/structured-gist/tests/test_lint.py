@@ -577,6 +577,28 @@ class TestBadFixtures:
         assert resolve_width('auto') == DEFAULT_MAX_LINE_WIDTH
 
 
+class TestNoOutline:
+    """A text without an outline must not pass as a clean one."""
+
+    @pytest.mark.parametrize('text', [
+        '', '\n \n', 'Just prose.\nMore prose.\n', '# Title\n\nText.\n',
+        '```bash\nls -la\n```\n', '```bash\nls -la\n```\n\n```text\n- Top\n    I. one\n```\n',
+    ], ids=['empty', 'blank', 'prose', 'heading', 'shell-block', 'shell-block-first'])
+    def test_text_without_outline_is_one_error(self, text, tmp_path):
+        assert [(n, rule) for n, rule, _ in lint_text(text)] == [(0, 'NO_OUTLINE')]
+        path = tmp_path / 'x.md'
+        path.write_text(text, encoding='utf-8')
+        linter = str(Path(__file__).parent / 'lint_outline.py')
+        for args, stdin in (([str(path)], None), ([], text)):
+            result = subprocess.run([sys.executable, linter, *args], input=stdin,
+                                    capture_output=True, text=True)
+            assert result.returncode == 1
+            assert 'NO_OUTLINE' in result.stdout and 'FAIL' in result.stdout
+
+    def test_one_concept_is_an_outline(self):
+        assert lint_text('- Top\n') == []
+
+
 class TestNormativeBlocks:
     """Test that EVERY fenced block in normative files lints cleanly."""
 
@@ -601,10 +623,10 @@ class TestNormativeBlocks:
         )
         block_violations = _lint_all_blocks(str(self_explain_file))
 
-        for block_index, violations in block_violations.items():
-            assert not violations, (
-                f"self-explain.md block {block_index} has violations: {violations}"
-            )
+        # Block 0 is the outline. Block 1 is a shell transcript, so the linter
+        # must say that it holds no outline.
+        assert [[rule for _, rule, _ in block_violations[i]] for i in sorted(block_violations)] == [
+            [], ['NO_OUTLINE']], block_violations
 
     def test_render_modes_responsive_right_example_clean(self):
         """The RIGHT responsive example in reference/render-modes.md lints cleanly."""
@@ -1076,3 +1098,28 @@ class TestNeedsOperator:
         recap = "```text\n- Session summary\n    ▸ Next\n        i. tag the release\n```\n"
         assert 'Needs operator' not in recap
         assert lint_text(recap) == []
+
+
+class TestLongLetterList:
+    """I., V. and X. are letters inside a lettered list, romans elsewhere."""
+
+    @pytest.fixture
+    def fixtures_dir(self):
+        return Path(__file__).parent / 'fixtures'
+
+    def test_letters_after_h_u_and_w_stay_letters(self, fixtures_dir):
+        assert lint_file(str(fixtures_dir / 'good_long_letter_list.md')) == []
+
+    def test_roman_two_after_letter_h_is_still_a_mix(self, fixtures_dir):
+        violations = lint_file(str(fixtures_dir / 'bad_long_letter_list_roman.md'))
+        assert {rule for _, rule, _ in violations} == {'R6'}
+
+    @pytest.mark.parametrize('markers', [('A', 'I'), ('A', 'B', 'V'), ('H', 'I', 'II')])
+    def test_roman_that_does_not_follow_its_letter_is_still_a_mix(self, markers):
+        outline = '- Top\n' + ''.join(f'    {m}. item\n' for m in markers)
+        assert {rule for _, rule, _ in lint_text(outline)} == {'R6'}
+
+    def test_letter_list_does_not_reach_into_the_next_parent(self):
+        letters = ''.join(f'    {c}. item\n' for c in 'ABCDEFGH')
+        outline = f'- One\n{letters}- Two\n    I. first\n    A. second\n'
+        assert [v[0] for v in lint_text(outline) if v[1] == 'R6'] == [11, 12]

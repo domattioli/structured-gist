@@ -45,7 +45,7 @@ jsonl_output = render_claim_list(outline_text)
 
 - **Explanation nodes** (`↪` family, `arrow`): ALWAYS emit a record from their own text.
 - **Enumerator nodes** (`I.`, `A.`, `i.`, `a.` families): ALWAYS emit a record from their own text.
-- **Attribute nodes** (`▸` family): Emit ONLY if the attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.). A bare label emits nothing. Its `↪` child carries the claim and emits it once, with the attribute as `parent_id`.
+- **Attribute nodes** (`▸` family): Emit ONLY if the attribute's own text contains a verb/predicate (structural test: contains auxiliary verbs like "is/are/has/have", common verbs, words ending in -ed/-ing, etc.). A bare label emits nothing. One word is always a label ("Observed", "Timing"), and so are the preset branch names "Needs operator" and "Open questions". Its `↪` child carries the claim and emits it once, with the attribute as `parent_id`.
 - **Concept nodes** (`-` family, `dash`): NEVER emit a record, regardless of their text.
 
 **Derived View** (FR-020):
@@ -70,7 +70,8 @@ Defines required fields, types, and legal enum values for both `modality` and `p
 
 - **No external dependencies**: The skill remains dependency-free at runtime. The render target uses only Python 3 stdlib.
 - **Incremental addition**: New render targets can be added to this directory without modifying the core linter or pipeline.
-- **Stability**: Parent IDs are stable across re-renders of unchanged outlines, enabling reliable linking and referencing of claims.
+- **Stability**: Parent IDs are stable across re-renders of unchanged outlines, enabling reliable linking and referencing of claims. An ID is `node_<depth>_<index>`, where the index counts outline nodes from 0, so re-wrapping a line or changing the render mode does not change it. A node without a parent has the ID `root`.
+- **Wrapped lines**: A claim that block mode wraps over several lines is one record. `claim` joins the lines with single spaces. `source_span.text` is the exact source slice, line breaks and indent included.
 
 ## Testing
 

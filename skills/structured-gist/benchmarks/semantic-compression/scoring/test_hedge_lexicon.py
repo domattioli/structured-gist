@@ -15,7 +15,12 @@ NAMES = sorted(CATEGORIES)
 
 # Pruned by the operator: their common sense is not a hedge. Longer phrases
 # that contain one ("some of", "questionable") are separate terms and stay.
-PRUNED = {"can", "about", "around", "some", "many", "quite", "rather", "question", "doubt"}
+PRUNED = {"can", "about", "around", "some", "many", "quite", "rather", "question", "doubt",
+          "fails to", "cannot be"}
+
+# Too common to count in a source, but the operator accepts them in an outline
+# as what is left of a hedge: "approximately 140" -> "~140", "some of" -> "some".
+OUTLINE_ONLY = {"approximators": ["about", "some", "~"], "quantifier_hedges": ["some"]}
 
 # Words that carry both an uncertainty and an obligation sense.
 BOTH_AXES = {"may", "should", "shall"}
@@ -57,7 +62,8 @@ CITATIONS = {
     "tentative_language": [SALAGER_MEYER],
     "quantifier_hedges": [SALAGER_MEYER],
     "negation_hedges": [KILICOGLU_BERGLER],
-    "deontic_modals": [PALMER, RFC_2119],
+    "deontic_obligation": [PALMER, RFC_2119],
+    "deontic_permission": [PALMER, RFC_2119],
 }
 
 
@@ -68,7 +74,7 @@ def test_status_is_draft_or_reviewed():
 @pytest.mark.parametrize("name", NAMES)
 def test_category_shape(name):
     entry = CATEGORIES[name]
-    assert set(entry) == {"axis", "citation", "description", "terms"}
+    assert set(entry) - {"outline_terms"} == {"axis", "citation", "description", "terms"}
     assert entry["axis"] in {"epistemic", "deontic"}
     assert entry["description"].strip()
     assert entry["terms"]
@@ -90,8 +96,18 @@ def test_pruned_words_are_absent(name):
 def test_deontic_axis_holds_only_the_operator_list():
     deontic = {n: e["terms"] for n, e in CATEGORIES.items() if e["axis"] == "deontic"}
     assert deontic == {
-        "deontic_modals": ["must", "shall", "should", "may", "required", "optional"]
+        "deontic_obligation": ["must", "shall", "should", "required"],
+        "deontic_permission": ["may", "optional"],
     }
+
+
+def test_outline_only_words_are_the_operator_list():
+    assert {n: e["outline_terms"] for n, e in CATEGORIES.items() if "outline_terms" in e} == OUTLINE_ONLY
+
+
+def test_words_the_operator_added_are_present():
+    terms = {t for e in CATEGORIES.values() for t in e["terms"]}
+    assert {"unconfirmed", "unlikely", "suggests", "appears to", "seems to"} <= terms
 
 
 def test_a_term_repeats_only_across_axes():
