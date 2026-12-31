@@ -30,6 +30,9 @@ Resolution, per item:
     disagreements; their counts enter the resolved value as the mean of
     the two judges' counts.
 
+A verdict for an older outline (its `_meta.rendering_sha256` does not match
+the current standard.md) is left out with a warning, never scored.
+
 Writes:
     results/sweep.json        per judge, resolved, a judge-independent
                               `deterministic` table (every run with an
@@ -53,7 +56,7 @@ from pathlib import Path
 
 from generate import (CONFIG_PATH, HERE, cell_name, load_cases, load_config, load_json,
                       read, run_dir, write_json)
-from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, judged_path
+from judge import FACT_STATUSES, Q_VERDICTS, REL_STATUSES, is_stale, judged_path
 
 SCORING_DIR = HERE.parent / "semantic-compression" / "scoring"
 sys.path.insert(0, str(SCORING_DIR))
@@ -220,12 +223,17 @@ def collect(cfg: dict, cases: list, root: Path, tiebreaks: dict) -> tuple:
                     base["total_tokens"] = base["input_tokens"] + base["output_tokens"]
                 # Judge-independent: recorded for every run with an outline.
                 det_table.setdefault(cid, {})[cell] = dict(base)
+                rendering = read(d / "standard.md")
                 verdicts = {}
                 for j in judges:
                     p = judged_path(root, j, cid, cell)
                     if not p.exists():
                         continue
                     v = load_json(p)
+                    if is_stale(v, rendering):
+                        print(f"warning: {j} {cid} {cell}: the verdict is for an older outline, "
+                              "not scored; rerun judge.py", file=sys.stderr)
+                        continue
                     verdicts[j] = v
                     sem = combine.score_semantic(gold, v)
                     per_judge[j].setdefault(cid, {})[cell] = {
