@@ -20,6 +20,7 @@ first).
 """
 from __future__ import annotations
 
+import http.client
 import json
 import sys
 from pathlib import Path
@@ -39,6 +40,7 @@ from corpus_lib import (  # noqa: E402
 from select_qmsum import _resolve_span, build_pool as qmsum_build_pool, select as qmsum_select  # noqa: E402
 from select_qasper import _answer_text, _distance_bucket, _norm  # noqa: E402
 from select_hotpotqa import build_pool as hotpot_build_pool  # noqa: E402
+import fetch_sources  # noqa: E402
 import verify_corpus  # noqa: E402
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -304,3 +306,80 @@ def test_full_corpus_rebuild_is_byte_identical():
     assert before.keys() == after.keys()
     mismatches = [str(p) for p in before if before[p] != after[p]]
     assert mismatches == []
+
+
+# ---------------------------------------------------------------------------
+# fetch_sources: interrupted HotpotQA downloads (fake server, no network)
+# ---------------------------------------------------------------------------
+
+HOTPOT_ROWS = [{"id": f"r{i}"} for i in range(250)]
+
+
+def _fake_hotpot_server(monkeypatch, short_page_at=None, lost_at=None):
+    def get_json(url, timeout=60):
+        if "/api/datasets/" in url:
+            return {"sha": "abc"}
+        query = dict(part.split("=") for part in url.split("?")[1].split("&"))
+        offset, length = int(query["offset"]), int(query["length"])
+        if lost_at is not None and length > 1 and offset >= lost_at:
+            raise RuntimeError("connection lost")
+        page = HOTPOT_ROWS[offset:offset + length]
+        if offset == short_page_at:
+            page = page[:60]
+        return {"num_rows_total": len(HOTPOT_ROWS), "rows": [{"row": r} for r in page]}
+    monkeypatch.setattr(fetch_sources, "_get_json", get_json)
+    monkeypatch.setattr(fetch_sources, "_get", lambda *a, **k: b"")
+    monkeypatch.setattr(fetch_sources.time, "sleep", lambda s: None)
+
+
+def _fetched_hotpot_rows(cache_dir):
+    text = (cache_dir / "hotpotqa" / "distractor_validation.jsonl").read_text("utf-8")
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def test_hotpotqa_short_page_loses_no_rows(monkeypatch, tmp_path):
+    _fake_hotpot_server(monkeypatch, short_page_at=100)
+    fetch_sources.fetch_hotpotqa(tmp_path)
+    assert _fetched_hotpot_rows(tmp_path) == HOTPOT_ROWS
+
+
+@pytest.mark.parametrize("cut", [0, 6])
+def test_hotpotqa_resumes_after_an_interrupted_write(monkeypatch, tmp_path, cut):
+    _fake_hotpot_server(monkeypatch, lost_at=200)
+    with pytest.raises(RuntimeError):
+        fetch_sources.fetch_hotpotqa(tmp_path)
+    partial = tmp_path / "hotpotqa" / "distractor_validation.jsonl.partial"
+    text = partial.read_text("utf-8")
+    partial.write_text(text[: len(text) - cut], encoding="utf-8")
+    _fake_hotpot_server(monkeypatch)
+    fetch_sources.fetch_hotpotqa(tmp_path)
+    assert _fetched_hotpot_rows(tmp_path) == HOTPOT_ROWS
+
+
+def test_hotpotqa_empty_page_stops_instead_of_looping(monkeypatch, tmp_path):
+    _fake_hotpot_server(monkeypatch)
+    real = fetch_sources._get_json
+    monkeypatch.setattr(fetch_sources, "_get_json",
+                        lambda url, timeout=60: {"rows": []} if "offset=100&" in url else real(url))
+    with pytest.raises(RuntimeError, match="empty page at row 100 of 250"):
+        fetch_sources.fetch_hotpotqa(tmp_path)
+
+
+def test_get_retries_a_connection_dropped_mid_body(monkeypatch):
+    replies = [ConnectionResetError("reset"), http.client.IncompleteRead(b"par"), b"whole body"]
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            reply = replies.pop(0)
+            if isinstance(reply, Exception):
+                raise reply
+            return reply
+    monkeypatch.setattr(fetch_sources.urllib.request, "urlopen", lambda req, timeout: Response())
+    monkeypatch.setattr(fetch_sources.time, "sleep", lambda s: None)
+    assert fetch_sources._get("https://example.invalid/x") == b"whole body"
