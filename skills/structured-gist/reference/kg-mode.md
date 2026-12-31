@@ -28,7 +28,7 @@ graph rather than fresh judgment calls.
 
 Node types map 1:1 to the role ladder: `concept` (root only, ≤3 words),
 `attribute` (`▸`, ≤4 words), `ordered-part` / `unordered-part` (enumerators,
-≤6 words, `rank` required on ordered), `explanation` (`↪`, uncapped prose).
+≤6 words, `rank`, a number, required on ordered), `explanation` (`↪`, uncapped prose).
 
 Edge types: `has-attribute` (never from an attribute — R8), `composed-of`
 (parts; a part may have sub-parts only where they render at depth 2),
