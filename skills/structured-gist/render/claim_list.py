@@ -22,12 +22,14 @@ from io import StringIO
 
 try:
     # Installed package: lint_outline sits beside this module
-    from .lint_outline import parse_line, extract_outline_from_text, lint_text
+    from .lint_outline import parse_line, extract_outline_from_text, lint_text, \
+        outline_source_rows, code_leaf_rows
 except ImportError:
     # Script or flat import: add parent directory to path for lint_outline import
     sys.path.insert(0, str(Path(__file__).parent.parent / 'tests'))
 
-    from lint_outline import parse_line, extract_outline_from_text, lint_text
+    from lint_outline import parse_line, extract_outline_from_text, lint_text, \
+        outline_source_rows, code_leaf_rows
 
 
 # Load and cache the schema
@@ -186,35 +188,13 @@ _BLOCK_START = re.compile(
 )
 
 
-def _source_rows(outline_text: str, is_block_mode: bool) -> List[Tuple[int, str, bool]]:
-    """
-    (offset, line, follows_blank) for each line extract_outline_from_text
-    returned, in the same order: the non-blank lines of the first fence, or of
-    the whole text when there is no fenced outline. The lines are the source's
-    own, before the responsive-mode rewrite.
-    """
-    rows = []
-    inside = not is_block_mode
-    follows_blank = True
-    offset = 0
-    for line in outline_text.split('\n'):
-        if is_block_mode and line.startswith('```'):
-            if inside:
-                break
-            inside = True
-        elif inside and line.strip():
-            rows.append((offset, line, follows_blank))
-        follows_blank = not line.strip()
-        offset += len(line) + 1
-    return rows
-
-
 def _parse_nodes(outline_text: str) -> List[Tuple[int, str, str, int, int]]:
     """
     Parse an outline into (depth, family, text, start, end) nodes, where
     outline_text[start:end] is the node text in the source.
 
-    Two steps match lint_outline: a line without a marker continues the node
+    The steps match lint_outline: fenced code inside the outline holds no
+    nodes, a line without a marker continues the node
     above it, and the indent unit is read from the outline (4 spaces in block
     mode, 2 in inline). In an unfenced text a markerless line continues a node
     only when it directly follows it, so prose around the outline stays out.
@@ -222,7 +202,13 @@ def _parse_nodes(outline_text: str) -> List[Tuple[int, str, str, int, int]]:
     lines, is_block_mode = extract_outline_from_text(outline_text)
     merged = []  # [line, start, end]
     node_open = False
-    for line, (offset, source, follows_blank) in zip(lines, _source_rows(outline_text, is_block_mode)):
+    rows, _ = outline_source_rows(outline_text)
+    code = code_leaf_rows(lines)
+    for i, (line, (offset, source, follows_blank)) in enumerate(zip(lines, rows)):
+        if i in code:
+            # Fenced code is an intact leaf: no claim, and no text of one
+            node_open = False
+            continue
         _, family, text = parse_line(line)
         if family != 'unknown':
             # The text ends its line, so its last occurrence there is the node.

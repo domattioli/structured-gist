@@ -490,6 +490,39 @@ class TestClaimListWrappedLines:
             assert crlf[span['start']:span['end']] == span['text']
 
 
+class TestClaimListReadsLikeTheLinter:
+    """Line ends, tabs, long lists and fenced code give the same claims and exact spans."""
+
+    @staticmethod
+    def _claims(module, text):
+        records = [json.loads(line) for line in module.render_claim_list(text).splitlines()]
+        for r in records:
+            span = r['source_span']
+            assert text[span['start']:span['end']] == span['text']
+        return [r['claim'] for r in records]
+
+    @pytest.mark.parametrize("change", [
+        lambda t: '\ufeff' + t,
+        lambda t: t.replace('\n', '\r\n'),
+        lambda t: t.replace('\n', '\r'),
+        lambda t: t.replace('    ', '\t'),
+        lambda t: t.replace('```', '~~~'),
+        lambda t: 'Intro.\n\n' + t.replace('```', '````') + '\n```sh\n- a. not this\n```\n',
+    ], ids=["bom", "crlf", "cr", "tabs", "tildes", "four-ticks"])
+    def test_same_claims(self, import_claim_list, change):
+        assert self._claims(import_claim_list, change(BLOCK)) == ['Deploys must not run on Friday', 'warm the cache']
+
+    @pytest.mark.parametrize("text", [
+        "````text\n- Release\n    I. Build\n```sh\n# - note\na. not a node\n```\n    II. Publish\n````\n",
+        "- **Release**\n  - I. Build\n    ```sh\n    - a. not a node\n    ```\n  - II. Publish\n",
+    ], ids=["block", "responsive"])
+    def test_code_leaf_is_no_claim(self, import_claim_list, text):
+        assert self._claims(import_claim_list, text) == ['Build', 'Publish']
+
+    def test_eleventh_step_is_its_own_claim(self, import_claim_list):
+        assert self._claims(import_claim_list, "- Run\n    X. warm it\n    XI. ship it\n") == ['warm it', 'ship it']
+
+
 class TestClaimListParentIdAcrossForms:
     """The same outline gives the same parent_ids at every indent and wrap."""
 

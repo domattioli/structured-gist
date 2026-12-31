@@ -718,6 +718,39 @@ class TestNormativeBlocks:
             )
 
 
+class TestCodeInsideOutline:
+    """Fenced code inside an outline is a leaf: not linted, and not the end of the outline."""
+
+    _DIR = Path(__file__).parent / 'fixtures'
+
+    def test_code_leaf_is_not_linted(self):
+        assert lint_file(str(self._DIR / 'good_code_leaf.md')) == []
+
+    def test_outline_after_the_code_is_linted(self):
+        rules = {rule for _, rule, _ in lint_file(str(self._DIR / 'bad_code_leaf.md'))}
+        assert rules == {'R1', 'R6'}
+
+    def test_drill_down_quotes_lint_clean(self):
+        """The expected drill-down replies quote their source in a ```` fence."""
+        quoted = [p for p in sorted((self._DIR / 'drilldown').glob('*/expected.md'))
+                  if '````' in p.read_text(encoding='utf-8')]
+        assert quoted
+        for path in quoted:
+            assert lint_file(str(path)) == [], path.parent.name
+
+    def test_code_leaf_that_never_closes_is_still_linted(self):
+        outline = '- Release\n    ↪ run\n    ```sh\n    a. lowercase\n'
+        assert 'R1' in {rule for _, rule, _ in lint_text(outline)}
+
+    def test_tilde_fence_is_block_mode(self):
+        outline = '- Release\n    I. Build\n        ↪ ' + 'x' * 60
+        assert [r for _, r, _ in lint_text(f'~~~text\n{outline}\n~~~\n')] == ['R11']
+
+    def test_advisory_reads_past_the_code(self):
+        outline = '````text\n- Release\n```sh\nmake\n```\n    ↪ one, two, three\n````\n'
+        assert len(lint_advisories(outline)) == 1
+
+
 class TestFidelity:
     """Test the deterministic fidelity check (D5) over declared statements."""
 
@@ -792,6 +825,10 @@ class TestFidelity:
         assert self._check(tmp_path, '        i. spike during cache warm-up',
                            '            a. correlated with load',
                            '                ↪ restarts may help') == self._NOT_ATTACHED
+
+    def test_plain_hedge_next_to_a_negated_one_is_clean(self, tmp_path):
+        assert self._check(tmp_path, '        i. errors may spike during cache warm-up',
+                           '            ↪ correlated with load, and may not last') == []
 
     @pytest.mark.parametrize('negated', ['may not', 'may never'])
     def test_negated_hedge_violates_unless_the_source_negates_it(self, tmp_path, negated):
@@ -962,6 +999,10 @@ class TestTabIndent:
         outline = '- Plan\n    ▸ Steps\n\t\ti. Build\n    \tii. Ship\n'
         assert lint_text(outline) == []
         assert [r for _, r, _ in lint_text(outline.replace('ii. Ship', 'b. Ship'))] == ['R6', 'R6']
+
+    def test_responsive_tab_is_one_rung(self):
+        assert lint_text('- **Plan**\n\t- **Steps**\n\t\t- i. Build\n\t\t- ii. Ship\n') == []
+        assert [r for _, r, _ in lint_text('- **Plan**\n\t- a. Build\n')] == ['R1']
 
     def test_tab_inside_the_text_is_kept(self):
         lines, _ = extract_outline_from_text('- Plan\n\tI. a\tb\n')

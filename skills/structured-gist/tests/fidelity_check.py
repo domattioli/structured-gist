@@ -143,7 +143,9 @@ def check_fidelity(path: str) -> list[str]:
     attached = [_attached_text(lines, i) for i in claim_nodes]
     if not all(hedge_re.search(t) for t in attached):
         violations.append("hedge not attached to claim (in claim text or attached ↪)")
-    if any(negated_re.search(t) for t in attached) and not negated_re.search(decl["source"]):
+    # A second, negated use next to a plain one ("may spike", "may not last") is fine.
+    only_negated = [t for t in attached if hedge_re.search(t) and not hedge_re.search(negated_re.sub(" ", t))]
+    if only_negated and not negated_re.search(decl["source"]):
         violations.append("hedge is negated in the outline but not in the source")
 
     # Check 3: relation preservation.

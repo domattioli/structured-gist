@@ -437,8 +437,8 @@ class TestWordcountMonotonicity:
 
 class TestPartCount:
     """
-    An 11th ordered part rendered as "11. text", which is not a ladder marker:
-    the linter read it as more text of part ten. Unordered parts use the letters
+    A part past the last numeral renders as "40. text", which is not a ladder
+    marker: the linter reads it as more text of the part before. Unordered parts use the letters
     A to Z; the linter reads the ninth, "I.", as a letter in such a list.
     """
 
@@ -451,7 +451,7 @@ class TestPartCount:
             'edges': [{'from': 'c', 'to': f'p{i}', 'type': 'composed-of'} for i in range(count)],
         }
 
-    @pytest.mark.parametrize("part_type,limit", [('ordered-part', 10), ('unordered-part', 26)])
+    @pytest.mark.parametrize("part_type,limit", [('ordered-part', 39), ('unordered-part', 26)])
     def test_limit(self, part_type, limit):
         from kg import GraphError
         from kg_render import render, validate_renderable
